@@ -41,7 +41,6 @@ const POPULAR_LANGUAGES = [
 // ─── Business Types ───────────────────────────────────────────────────────────
 const BUSINESS_TYPES = [
   "Universities / Higher Education Institutions",
-  "Private Limited Company",
   "Public Limited Company",
   "Partnership Firm",
   "Sole Proprietorship",
