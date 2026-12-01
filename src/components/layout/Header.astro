@@ -32,8 +32,8 @@ const isHome = pathname === '/' || pathname === '';
           {(!Astro.url.searchParams.get('tab') || Astro.url.searchParams.get('tab') === 'all') && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
         </a>
         <a href="/?tab=visas" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${Astro.url.searchParams.get('tab') === 'visas' ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
-          <img src="/icons/categories/visas.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="Visas" />
-          <span>Visas</span>
+          <img src="/icons/categories/visas.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="PR" />
+          <span>PR</span>
           {Astro.url.searchParams.get('tab') === 'visas' && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
         </a>
         <a href="/jobs" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${Astro.url.searchParams.get('tab') === 'jobs' ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
