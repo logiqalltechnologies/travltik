@@ -1282,31 +1282,40 @@ export function ToursPortal() {
                     onClick={() => setSelectedTour(null)}
                 >
                     <div
-                        className="bg-white rounded-3xl max-w-2xl w-full p-4 sm:p-6 relative shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto flex flex-col cursor-default"
+                        className="bg-white rounded-[28px] max-w-2xl w-full p-4 sm:p-6 relative shadow-[0_28px_70px_-15px_rgba(15,23,42,0.45)] border border-[rgba(67,15,122,0.14)] my-auto max-h-[92vh] overflow-y-auto flex flex-col cursor-default"
                         onClick={(e) => e.stopPropagation()}
                     >
                         <button
                             onClick={() => setSelectedTour(null)}
-                            className="absolute top-3 right-3 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold flex items-center justify-center transition-all z-20 outline-none shadow-sm cursor-pointer"
+                            aria-label="Close modal"
+                            className="absolute top-6 right-6 w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#1b1233] font-bold flex items-center justify-center transition-all z-20 outline-none shadow-lg border border-black/5 cursor-pointer hover:scale-105"
                         >
                             ✕
                         </button>
 
-                        {/* Banner Image Container */}
-                        <div className="relative rounded-2xl overflow-hidden mb-4 border border-slate-100 shadow-sm bg-white w-full flex items-center justify-center shrink-0">
-                            <img src={selectedTour.poster || selectedTour.image} alt={selectedTour.name} className="w-full h-auto max-h-[320px] sm:max-h-[420px] object-contain rounded-xl" />
+                        {/* Full-Bleed Luxury Banner Image Container */}
+                        <div className="relative rounded-2xl overflow-hidden mb-5 border border-[rgba(67,15,122,0.12)] shadow-md bg-[#0b041c] w-full h-[220px] sm:h-[290px] shrink-0">
+                            <img src={selectedTour.poster || selectedTour.image} alt={selectedTour.name} className="w-full h-full object-cover object-center" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-[#0b041c]/80 via-[#0b041c]/15 to-transparent pointer-events-none" />
+                            <div className="absolute bottom-3.5 left-4 right-4 flex items-center justify-between gap-2 pointer-events-none">
+                                <span className="text-[10.5px] font-black text-white bg-white/20 backdrop-blur-md border border-white/30 px-3 py-1 rounded-full uppercase tracking-wider shadow-sm">
+                                    {selectedTour.sport ? `${selectedTour.sport.toUpperCase()} TOUR` : "FEATURED PACKAGE"}
+                                </span>
+                                {selectedTour.days && (
+                                    <span className="text-[11px] font-bold text-white/95 bg-black/45 backdrop-blur-md px-3 py-1 rounded-full border border-white/15">
+                                        {selectedTour.days} Days · {selectedTour.nights} Nights
+                                    </span>
+                                )}
+                            </div>
                         </div>
 
                         <div className="text-left space-y-4">
                             <div>
-                                <span className="text-[10px] font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full uppercase tracking-wider inline-block">
-                                    {selectedTour.sport ? `${selectedTour.sport.toUpperCase()} TOUR` : "FEATURED PACKAGE"}
-                                </span>
-                                <h2 className="font-sans font-extrabold text-lg sm:text-xl text-[#0c1a2e] mt-2 leading-snug">{selectedTour.name}</h2>
-                                <p className="text-xs text-slate-500 font-medium mt-1 leading-relaxed">{selectedTour.description}</p>
+                                <h2 className="font-sans font-black text-xl sm:text-2xl text-[#1b1233] tracking-tight leading-snug">{selectedTour.name}</h2>
+                                <p className="text-xs sm:text-[13px] text-[#64748b] font-medium mt-1.5 leading-relaxed">{selectedTour.description}</p>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-3 bg-slate-50 p-3.5 sm:p-4 rounded-2xl border border-slate-100">
+                            <div className="grid grid-cols-2 gap-3 bg-[#faf8fd] p-4 rounded-2xl border border-[rgba(67,15,122,0.10)]">
                                 <div>
                                     <span className="text-[9px] sm:text-[10px] font-bold text-slate-400 uppercase tracking-widest block mb-0.5">Package Price</span>
                                     <span className="font-sans font-black text-base sm:text-lg text-[#0c1a2e]">₹{selectedTour.price?.toLocaleString()}</span>
