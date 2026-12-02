@@ -2,6 +2,14 @@
 // src/pages/service-provider/dashboard.astro
 import Layout from '../../layouts/Layout.astro';
 import { ConsultantDashboard } from '../../components/interactive/ConsultantDashboard';
+import { verifySession } from '../../backend/auth';
+
+const token = Astro.cookies.get('travltik_sid')?.value;
+const authResult = token ? await verifySession(token) : null;
+if (!authResult || authResult.type !== 'expert') {
+  const redirectTarget = `${Astro.url.pathname}${Astro.url.search}`;
+  return Astro.redirect(`/login?redirect=${encodeURIComponent(redirectTarget)}`);
+}
 ---
 
 <Layout 

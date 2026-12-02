@@ -66,6 +66,11 @@ export function ConsultantDashboard() {
         fetch('/api/auth/me')
             .then(r => r.json())
             .then(authRes => {
+                if (!authRes?.user) {
+                    const target = `${window.location.pathname}${window.location.search}`;
+                    window.location.href = `/login?redirect=${encodeURIComponent(target)}`;
+                    return;
+                }
                 if (authRes?.user?.serviceCategory) {
                     setServiceCategory(authRes.user.serviceCategory);
                     setFormServiceCategory(authRes.user.serviceCategory);
