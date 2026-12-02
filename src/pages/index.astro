@@ -3178,10 +3178,6 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
   <div class="mqs" style="padding:10px 0 26px;overflow:hidden;"><div class="mq" id="mq1"></div><div class="mq r" id="mq2"></div></div>
 </section>
 
-<!-- STATS -->
-<div class="stats" style="position:relative;z-index:5;"><div class="wrap"><div class="sg rv">
-<div><b><span data-c="1500" data-s="+">1,500+</span></b><span>Early movers</span></div><div><b><span data-c="150" data-s="+">150+</span></b><span>Verified consultants</span></div><div><b><span data-c="193" data-s="+">193+</span></b><span>Countries covered</span></div><div><b>100%<span style="font-size:22px;color:var(--g)"> Escrow</span></b><span>Milestone protected</span></div><div><b>4.8<span style="font-size:22px;color:var(--g)"> / 5</span></b><span>Average rating</span></div></div></div></div>
-
 <!-- SEARCH / DISCOVERY -->
 <section class="srch" id="search" data-animate-on-scroll style="padding-top:40px;">
   <div class="wrap">
@@ -3897,7 +3893,7 @@ $('#cg').innerHTML=CN.map(c=>{
       <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
     </svg>
   </button>
-  <div style="position:relative;width:92px;height:92px;margin-bottom:14px">${rAv(c)}<span class="on" style="position:absolute;right:2px;bottom:4px;width:16px;height:16px;border-radius:50%;background:var(--g);border:3px solid #fff"></span></div><h4>${c.name}</h4><div class="rl">${c.role}</div><span class="bdg lic">${ic('shield')}${c.badge}</span>${c.rating?`<div class="rt" style="margin-top:14px">${stars(5)}${c.rating}${c.reviews?` <small>(${c.reviews} reviews)</small>`:''}</div>`:''}${c.languages&&c.languages.length>0?`<div class="lg">${c.languages.map(l=>`<span>${l}</span>`).join('')}</div>`:'<div class="lg" style="min-height:26px"></div>'}<div class="st"><div><b>${leftVal}</b><small>${leftLabel}</small></div><div><b style="color:var(--g2)">${rightVal}</b><small>${rightLabel}</small></div></div><a class="btn g s" href="${profileUrl}" onclick="event.stopPropagation()">Book consultation</a></article>`;
+  <div style="position:relative;width:92px;height:92px;margin-bottom:14px">${rAv(c)}<span class="on" style="position:absolute;right:2px;bottom:4px;width:16px;height:16px;border-radius:50%;background:var(--g);border:3px solid #fff"></span></div><h4>${c.name}</h4><div class="rl">${c.role}</div><span class="bdg lic">${ic('shield')}${c.badge}</span>${c.rating?`<div class="rt" style="margin-top:14px">${stars(5)}${c.rating}${c.reviews?` <small>(${c.reviews} reviews)</small>`:''}</div>`:''}${c.languages&&c.languages.length>0?`<div class="lg">${c.languages.map(l=>`<span>${l}</span>`).join('')}</div>`:'<div class="lg" style="min-height:26px"></div>'}<a class="btn g s" style="margin-top:16px" href="${profileUrl}" onclick="event.stopPropagation()">Book consultation</a></article>`;
 }).join('');
 /* classifieds & offers */
 const CL=[
@@ -5034,10 +5030,10 @@ if (showcaseDbExperts.length > 0 && SHOWCASE_DATA.experts) {
     return {
       title: (c.name || '').toUpperCase(),
       flag,
-      expertFlags,
       sub: c.role || 'Immigration Consultant',
       badge: c.isVerified ? 'VERIFIED' : '',
-      col1Val: c.experience || (c.countriesCount ? `${c.countriesCount} ${c.countriesCount === 1 ? 'COUNTRY' : 'COUNTRIES'}` : ''),
+      col1Val: '',
+      hideMetaLeft: true,
       rating: c.rating ? String(c.rating) : null,
       href: `/expert/${c.id}`,
       img: c.image || '',
@@ -5079,17 +5075,8 @@ function renderAirbnbCard(it) {
   const mediaHtml = it.img
     ? `<img src="${it.img}" alt="${cleanTitle}" class="airbnb-home-card-img" loading="lazy" ${onErrAttr}/>${it.initials ? fallbackMonogram.replace('display:flex;', 'display:none;') : ''}`
     : fallbackMonogram;
-  const metaLeftText = it.col1Val || it.col3Val || (it.rating === null ? '' : 'Verified');
-  let metaLeftHtml = metaLeftText ? `<span>${metaLeftText}</span>` : '';
-  if (Array.isArray(it.expertFlags) && it.expertFlags.length > 0) {
-    const shownFlags = it.expertFlags.slice(0, 5).map(f =>
-      f.code === 'globe'
-        ? `<span title="${f.name}" style="font-size:13px;line-height:1;">🌍</span>`
-        : `<img src="https://flagcdn.com/w40/${f.code}.png" alt="${f.name}" title="${f.name}" style="width:17px;height:12px;border-radius:2px;object-fit:cover;box-shadow:0 1px 2px rgba(0,0,0,0.14);" loading="lazy"/>`
-    ).join('');
-    const extraCount = it.expertFlags.length > 5 ? `<span style="font-size:11px;font-weight:700;color:#64748b;">+${it.expertFlags.length - 5}</span>` : '';
-    metaLeftHtml = `<span style="display:inline-flex;align-items:center;gap:4px;">${shownFlags}${extraCount}</span>`;
-  }
+  const metaLeftText = it.hideMetaLeft ? '' : (it.col1Val || it.col3Val || (it.rating === null ? '' : 'Verified'));
+  const metaLeftHtml = metaLeftText ? `<span>${metaLeftText}</span>` : '';
   const ratingVal = it.rating === null ? null : (it.rating || '4.95');
   return `
     <a href="${it.href}" class="airbnb-home-card" onclick="if(event.target.closest('.airbnb-home-heart')||event.target.closest('.airbnb-home-share')){event.preventDefault();return false;}">
