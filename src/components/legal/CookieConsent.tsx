@@ -9,6 +9,10 @@ export function CookieConsent() {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
+      const path = window.location.pathname;
+      const isAuthRoute = /^\/(login|signup|register|forgot-password|reset-password)(\/|$)/i.test(path);
+      if (isAuthRoute) return;
+
       const consent = localStorage.getItem('cookie_consent');
       if (!consent) {
         // Small delay for natural entrance after page loads
