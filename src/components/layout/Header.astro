@@ -52,15 +52,17 @@ const isHome = pathname === '/' || pathname === '';
           {(pathname.startsWith('/tours') || Astro.url.searchParams.get('tab') === 'tours') && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
         </a>
         <a href="/find-experts" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${(pathname.startsWith('/find-experts') || pathname.startsWith('/expert') || Astro.url.searchParams.get('tab') === 'experts') ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
-          <img src="/icons/categories/experts.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="Experts" />
-          <span>Experts</span>
+          <img src="/icons/categories/experts.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="Find Experts" />
+          <span>Find Experts</span>
           {(pathname.startsWith('/find-experts') || pathname.startsWith('/expert') || Astro.url.searchParams.get('tab') === 'experts') && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
         </a>
       </nav>
     )}
 
-    <!-- 3. RIGHT: Compact Search Button + Airbnb-Style Menu Pill -->
+    <!-- 3. RIGHT: Tools, Contact, Compact Search Button + Airbnb-Style Menu Pill -->
     <div class="flex items-center gap-2 sm:gap-3 shrink-0 font-sans">
+      <a href="/ai-tools" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold text-[#222222] hover:bg-black/[0.04] transition" title="AI Immigration Tools">Tools</a>
+      <a href="/support" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold text-[#222222] hover:bg-black/[0.04] transition" title="Contact Us & 24/7 Support">Contact</a>
       
       <!-- Compact Search Button -->
       <button 

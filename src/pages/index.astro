@@ -2638,9 +2638,9 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
       <nav class="airbnb-desktop-cat-nav" aria-label="Categories">
         <ul class="airbnb-cat-tabs">
           <li>
-            <button type="button" class="airbnb-cat-tab active" data-tab="experts" aria-label="Experts">
-              <img src="/icons/categories/experts.svg" class="cat-nav-icon" alt="Experts" />
-              <span class="cat-nav-label">Experts</span>
+            <button type="button" class="airbnb-cat-tab active" data-tab="experts" aria-label="Find Experts">
+              <img src="/icons/categories/experts.svg" class="cat-nav-icon" alt="Find Experts" />
+              <span class="cat-nav-label">Find Experts</span>
             </button>
           </li>
           <li>
@@ -2672,6 +2672,7 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
 
       <!-- Right Side Actions -->
       <div class="airbnb-right-box">
+        <a href="/ai-tools" class="airbnb-host-link" title="AI Immigration Tools">Tools</a>
         <a href="/support" class="airbnb-host-link" title="Contact Us & 24/7 Support">Contact</a>
         <button type="button" class="airbnb-user-pill-btn" id="airbnb-user-pill-btn" aria-label="User Menu" aria-haspopup="true">
           <svg class="i" style="width:16px;height:16px;"><use href="#menu"/></svg>
@@ -2867,7 +2868,7 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
         <!-- Field 3: Location -->
         <div class="airbnb-pill-segment c-drop" id="pill-from-drop">
           <div class="pill-label-row">
-            <label>Location</label>
+            <label>At Location</label>
           </div>
           <button type="button" class="pill-drop-btn c-drop-trigger" id="pill-from-btn">
             <span class="pill-drop-val" id="pill-from-val-text"><img src="https://flagcdn.com/w40/in.png" class="flag-icon" alt="India"> India</span>
@@ -2921,9 +2922,9 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
     <nav class="airbnb-mobile-cat-row" aria-label="Categories Mobile">
       <ul class="airbnb-cat-tabs">
         <li>
-          <button type="button" class="airbnb-cat-tab active" data-tab="experts" aria-label="Experts">
-            <img src="/icons/categories/experts.svg" class="cat-nav-icon" alt="Experts" />
-            <span class="cat-nav-label">Experts</span>
+          <button type="button" class="airbnb-cat-tab active" data-tab="experts" aria-label="Find Experts">
+            <img src="/icons/categories/experts.svg" class="cat-nav-icon" alt="Find Experts" />
+            <span class="cat-nav-label">Find Experts</span>
           </button>
         </li>
         <li>
@@ -2955,10 +2956,6 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
   </div>
 </header>
 <main>
-<!-- CLASSIFIEDS FEED -->
-<section class="cls" id="classifieds" data-animate-on-scroll><div class="wrap"><div class="clh"><div class="sh rv"><span class="eyebrow">Classifieds</span><h2>Find latest and <span class="grad">best offers</span></h2><p>Find latest and best offers from trusted users</p></div><a class="btn p" href="/service-provider/dashboard?tab=classifieds&action=new"><svg class="i"><use href="#plus"/></svg>Post an ad</a></div>
-<div class="cf" id="cf"></div><div class="clg" id="clg"></div>
-</div></section>
 <!-- HERO BANNER SECTION (Move abroad. Pay only when milestones are done.) -->
 <section class="travltik-hero-section" id="hero-milestones">
   <div class="wrap">
@@ -2998,6 +2995,11 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
     </div>
   </div>
 </section>
+
+<!-- CLASSIFIEDS FEED -->
+<section class="cls" id="classifieds" data-animate-on-scroll><div class="wrap"><div class="clh"><div class="sh rv"><span class="eyebrow">Classifieds</span><h2>Find latest and <span class="grad">best offers</span></h2><p>Find latest and best offers from trusted users</p></div></div>
+<div class="cf" id="cf"></div><div class="clg" id="clg"></div>
+</div></section>
 
 <!-- 5-PILLAR TRUST BAR (Under Hero) -->
 <section class="travltik-trust-bar-section" data-animate-on-scroll>
@@ -3537,8 +3539,8 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
         <span class="mob-tab-label">All</span>
       </button>
       <button type="button" class="mob-sheet-tab" data-tab="experts" role="tab">
-        <img src="/icons/categories/experts.svg" class="cat-nav-icon" style="height:20px;width:auto;max-width:24px;object-fit:contain" alt="Experts" />
-        <span class="mob-tab-label">Experts</span>
+        <img src="/icons/categories/experts.svg" class="cat-nav-icon" style="height:20px;width:auto;max-width:24px;object-fit:contain" alt="Find Experts" />
+        <span class="mob-tab-label">Find Experts</span>
       </button>
       <button type="button" class="mob-sheet-tab" data-tab="universities" role="tab">
         <img src="/icons/categories/universities.svg" class="cat-nav-icon" style="height:20px;width:auto;max-width:24px;object-fit:contain" alt="Universities" />
@@ -3950,12 +3952,12 @@ const CL=[
   {title:'Escorted Tour By Partners',sub:'Europamundo | Cosmos | Globus | Trafalgar & More..',extra:'',btnText:'View More',btnType:'pill',theme:'light',bgImg:'/images/offers/escorted_tour.jpg',overlay:'linear-gradient(180deg,rgba(255,255,255,0.92) 0%,rgba(255,255,255,0.5) 45%,rgba(255,255,255,0) 75%)',cat:'Tours',href:'/tours'},
   {title:'Skilled Work Permits & Jobs',sub:'Germany Opportunity Card • UK Skilled Worker • Gulf Jobs',extra:'',btnText:'Explore Jobs',btnType:'pill',theme:'light',bgImg:'/images/offers/skilled_jobs.jpg',overlay:'linear-gradient(180deg,rgba(255,255,255,0.95) 0%,rgba(255,255,255,0.6) 45%,rgba(255,255,255,0) 75%)',cat:'Jobs',href:'/jobs'},
   {title:'Buy Forex & Earn Travel Rewards',sub:'Up to ₹ 3000.00 worth of Loyalty Points',extra:'',btnText:'',btnType:'circle',theme:'light',bgImg:'/images/offers/buy_forex_rewards.jpg',overlay:'linear-gradient(180deg,rgba(255,255,255,0.94) 0%,rgba(255,255,255,0.5) 45%,rgba(255,255,255,0) 75%)',cat:'Forex',href:'/forex'},
-  {title:'Looking for Flights?',sub:'Find Your Best Fare Here!',extra:'Fly More, Pay Less – Book Your Flight Now ✈',btnText:'View More',btnType:'pill',theme:'dark',bgImg:'/images/offers/looking_flights.jpg',overlay:'linear-gradient(180deg,rgba(8,27,61,0.92) 0%,rgba(8,27,61,0.5) 50%,rgba(8,27,61,0) 80%)',cat:'Flights',href:'/flights'},
+  {title:'Move Abroad with Zero Risk.',sub:'Pay only when your visa milestones are completed. 100% Escrow Protected.',extra:'',btnText:'Check Eligibility',btnType:'pill',theme:'dark',bgImg:'/images/hero_luxury_relocation.jpg',overlay:'linear-gradient(180deg,rgba(15,23,42,0.9) 0%,rgba(15,23,42,0.58) 55%,rgba(15,23,42,0.28) 100%)',cat:'Visas',href:'/find-experts'},
   {title:'Order Forex Online',sub:'Delivered Home with Zero Convenience Fee',extra:'',btnText:'Buy Now',btnType:'pill',theme:'dark',bgImg:'/images/offers/order_forex_online.jpg',overlay:'linear-gradient(180deg,rgba(20,24,33,0.88) 0%,rgba(20,24,33,0.45) 45%,rgba(20,24,33,0) 75%)',cat:'Forex',href:'/forex'},
   {title:'Dubai',sub:'Feel the Wonder, Live the Luxury.',extra:'Starting at ₹ 34 500.00',btnText:'View More',btnType:'pill',theme:'dark',bgImg:'/images/offers/dubai_special.jpg',overlay:'linear-gradient(180deg,rgba(10,22,50,0.9) 0%,rgba(10,22,50,0.5) 50%,rgba(10,22,50,0) 80%)',cat:'Tours',href:'/tours?destination=Dubai'}
 ];
 let cat='All';
-const cats=['All','Tours','Jobs','Flights','Forex'];
+const cats=['All','Tours','Jobs','Visas','Forex'];
 const drawC=()=>{
   $('#cf').innerHTML=cats.map(c=>`<button class="chip ${c==cat?'on':''}" data-c="${c}">${c}<small>${c=='All'?CL.length:CL.filter(x=>x.cat==c).length}</small></button>`).join('');
   $('#clg').innerHTML=CL.filter(x=>cat=='All'||x.cat==cat).map((x,i)=>`
@@ -4793,20 +4795,6 @@ const SHOWCASE_DATA = {
         img: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=800&h=1200&fit=crop&q=90'
       },
       {
-        title: 'GLOBAL FLIGHTS',
-        flag: 'ca',
-        sub: 'Student Baggage & PR Fares',
-        badge: 'EXCLUSIVE DISCOUNTS',
-        col1Label: 'TYPE',
-        col1Val: 'AIRLINE TICKET',
-        col2Label: 'EXTRA',
-        col2Val: '+23KG BAG',
-        col3Label: 'OFFER',
-        col3Val: '15% OFF',
-        href: '/flights',
-        img: 'https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=800&h=1200&fit=crop&q=90'
-      },
-      {
         title: 'EUROPE TOUR DEAL',
         flag: 'eu',
         sub: 'Cosmos & Europamundo Packages',
@@ -5079,6 +5067,7 @@ if (showcaseDbExperts.length > 0 && SHOWCASE_DATA.experts) {
     return {
       title: (c.name || '').toUpperCase(),
       flag,
+      expertFlags,
       sub: c.role || 'Immigration Consultant',
       badge: c.isVerified ? 'VERIFIED' : '',
       col1Val: c.niche || '',
@@ -5126,6 +5115,16 @@ function renderAirbnbCard(it) {
     : fallbackMonogram;
   const metaLeftText = it.hideMetaLeft ? '' : (it.col1Val || it.col3Val || (it.rating === null ? '' : 'Verified'));
   const metaLeftHtml = metaLeftText ? `<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${metaLeftText}</span>` : '';
+  let ratingFlagsHtml = '';
+  if (Array.isArray(it.expertFlags) && it.expertFlags.length > 0) {
+    const shownFlags = it.expertFlags.slice(0, 4).map(f =>
+      f.code === 'globe'
+        ? `<span title="${f.name}" style="font-size:12px;line-height:1;">🌍</span>`
+        : `<img src="https://flagcdn.com/w40/${f.code}.png" alt="${f.name}" title="${f.name}" style="width:15px;height:11px;border-radius:2px;object-fit:cover;box-shadow:0 1px 2px rgba(0,0,0,0.14);" loading="lazy"/>`
+    ).join('');
+    const extraCount = it.expertFlags.length > 4 ? `<span style="font-size:10.5px;font-weight:700;color:#64748b;">+${it.expertFlags.length - 4}</span>` : '';
+    ratingFlagsHtml = `<span style="display:inline-flex;align-items:center;gap:3px;margin-left:4px;flex-shrink:0;">${shownFlags}${extraCount}</span>`;
+  }
   const ratingVal = it.rating === null ? null : (it.rating || '4.95');
   return `
     <a href="${it.href}" class="airbnb-home-card" onclick="if(event.target.closest('.airbnb-home-heart')||event.target.closest('.airbnb-home-share')){event.preventDefault();return false;}">
@@ -5154,7 +5153,7 @@ function renderAirbnbCard(it) {
         <div class="airbnb-home-card-meta">
           ${metaLeftHtml}
           ${metaLeftHtml && ratingVal ? `<span style="color:#94a3b8">·</span>` : ''}
-          ${ratingVal ? `<span class="airbnb-home-rating"><span class="airbnb-home-rating-star">★</span> ${ratingVal}</span>` : ''}
+          ${ratingVal ? `<span class="airbnb-home-rating"><span class="airbnb-home-rating-star">★</span> ${ratingVal}${ratingFlagsHtml}</span>` : ''}
         </div>
       </div>
     </a>
@@ -5205,13 +5204,13 @@ function renderShowcase(tab = 'experts', filterQuery = '') {
               <span>${cat.title}</span>
               <span class="cat-row-arrow">→</span>
             </a>
-            <div class="airbnb-cat-nav-btns">
-              <button type="button" class="airbnb-cat-nav-btn" onclick="window.scrollCatTrack('track-${cat.id}', -1)" aria-label="Previous">‹</button>
-              <button type="button" class="airbnb-cat-nav-btn" onclick="window.scrollCatTrack('track-${cat.id}', 1)" aria-label="Next">›</button>
-            </div>
           </div>
           <div class="airbnb-cat-cards-track" id="track-${cat.id}">
             ${items.map(renderAirbnbCard).join('')}
+          </div>
+          <div class="airbnb-cat-nav-btns" style="justify-content:flex-end;margin-top:10px;">
+            <button type="button" class="airbnb-cat-nav-btn" onclick="window.scrollCatTrack('track-${cat.id}', -1)" aria-label="Previous">‹</button>
+            <button type="button" class="airbnb-cat-nav-btn" onclick="window.scrollCatTrack('track-${cat.id}', 1)" aria-label="Next">›</button>
           </div>
         </div>
       `;
@@ -5889,7 +5888,7 @@ const qsPlaceholders = {
   jobs: 'e.g., Software engineer, Registered nurse sponsorship',
   insurance: 'e.g., Schengen travel medical insurance',
   lawyers: 'e.g., Immigration appeals, judicial review counsel',
-  more: 'Search visa services, universities, flights or forex...'
+  more: 'Search visa services, universities, jobs or forex...'
 };
 
 $$('.qs-tab').forEach(btn => {
