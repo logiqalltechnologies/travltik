@@ -1,0 +1,100 @@
+---
+import { getPool } from '../../backend/db';
+import { ensureIeltsSchema } from '../../backend/ielts-db';
+
+let tests: any[] = [];
+try {
+  const pool = getPool();
+  await ensureIeltsSchema(pool);
+  const res = await pool.query(
+    `SELECT id, title, type, section, duration_minutes AS "durationMinutes", created_at AS "createdAt"
+     FROM ielts_tests
+     ORDER BY created_at ASC`
+  );
+  tests = res.rows || [];
+} catch (err) {
+  console.warn('[IeltsMockSection] DB fetch warning:', err);
+}
+---
+
+<section class="max-w-7xl mx-auto py-14 px-4 sm:px-6" id="ielts-mock-tests">
+  <div class="text-center mb-10">
+    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-[#430f7a] bg-[#f4eff9] border border-[rgba(67,15,122,0.14)] px-3.5 py-1 rounded-full mb-3">
+      <span class="w-2 h-2 rounded-full bg-[#00b070]"></span> AI-POWERED IELTS PRACTICE
+    </span>
+    <h2 class="text-3xl sm:text-4xl font-black text-[#1b1233] tracking-tight mb-3">
+      Master Your IELTS Exam
+    </h2>
+    <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base">
+      Take real Listening, Reading, and Writing mock tests, get Gemini AI-powered band scoring, and track your readiness for Band 8+.
+    </p>
+  </div>
+
+  {tests.length > 0 ? (
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {tests.map((test) => (
+        <div class="bg-white p-6 rounded-[24px] border-[1.5px] border-[rgba(67,15,122,0.12)] shadow-[0_12px_32px_-14px_rgba(67,15,122,0.12)] hover:border-[rgba(67,15,122,0.28)] hover:-translate-y-1 transition-all flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full bg-[#f4eff9] text-[#430f7a] border border-[rgba(67,15,122,0.14)]">
+                {String(test.section || 'SECTION').toUpperCase()}
+              </span>
+              <span class="text-xs font-bold text-slate-500">
+                ⏱ {test.durationMinutes} Mins
+              </span>
+            </div>
+            <h3 class="text-lg font-extrabold text-[#1b1233] leading-snug">{test.title}</h3>
+            <p class="text-xs font-medium text-slate-500 mt-1.5 capitalize">{test.type} Mock Test · Real DB &amp; AI Scoring</p>
+          </div>
+
+          <button
+            type="button"
+            class="w-full mt-6 py-3 px-4 bg-[#430f7a] hover:bg-[#370c63] text-white rounded-xl font-bold text-sm transition cursor-pointer shadow-sm"
+            data-ielts-start={test.id}
+          >
+            Start Mock Test →
+          </button>
+        </div>
+      ))}
+    </div>
+  ) : (
+    <div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500 font-medium">
+      Mock tests are currently loading from the database. Please refresh in a moment.
+    </div>
+  )}
+</section>
+
+<script is:inline>
+  document.querySelectorAll('[data-ielts-start]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const testId = btn.getAttribute('data-ielts-start');
+      if (!testId) return;
+      const origText = btn.textContent;
+      btn.setAttribute('disabled', 'true');
+      btn.textContent = 'Starting test...';
+      try {
+        const res = await fetch('/api/ielts/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ testId })
+        });
+        if (res.status === 401) {
+          window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          sessionStorage.setItem('ieltsTest', JSON.stringify(data));
+          window.location.href = '/ielts/test';
+          return;
+        }
+        alert('Could not start mock test. Please try again.');
+      } catch (e) {
+        alert('Network error starting mock test.');
+      } finally {
+        btn.removeAttribute('disabled');
+        btn.textContent = origText;
+      }
+    });
+  });
+</script>

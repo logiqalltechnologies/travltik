@@ -2,6 +2,7 @@
 // src/pages/universities.astro
 import Layout from '../layouts/Layout.astro';
 import { UniversitiesPortal } from '../components/interactive/UniversitiesPortal';
+import IeltsMockSection from '../components/training/IeltsMockSection.astro';
 ---
 
 <Layout 
@@ -9,4 +10,5 @@ import { UniversitiesPortal } from '../components/interactive/UniversitiesPortal
   description="Search top universities in Germany, Cyprus, Mauritius, Russia, Canada, and UK. View tuition fees, eligibility, and visa pathways."
 >
   <UniversitiesPortal client:only="react" />
+  <IeltsMockSection />
 </Layout>

@@ -1,0 +1,14 @@
+---
+// src/pages/ielts/test.astro
+import Layout from '../../layouts/Layout.astro';
+import { IELTSTestEngine } from '../../components/training/IELTSTestEngine';
+---
+
+<Layout
+  title="IELTS Mock Test Engine | Abroad Zen"
+  description="Take timed IELTS Listening, Reading, and Writing mock tests with instant Gemini AI band scoring."
+  hideHeader={true}
+  hideFooter={true}
+>
+  <IELTSTestEngine client:only="react" />
+</Layout>
