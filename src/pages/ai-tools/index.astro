@@ -16,7 +16,8 @@ import {
   Lock,
   Globe2,
   Users,
-  MessageSquare
+  MessageSquare,
+  GraduationCap
 } from 'lucide-react';
 
 const tools = [
@@ -127,6 +128,24 @@ const tools = [
       "Printable & downloadable PDF compliance summaries"
     ],
     pricing: "Always Free"
+  },
+  {
+    id: "university-training",
+    title: "IELTS & University Prep Mock Engine",
+    category: "training",
+    categoryLabel: "University & Training",
+    description: "Practice full-length and sectional IELTS Listening, Reading, and Writing mock tests with instant Gemini AI band scoring.",
+    href: "/training/ielts",
+    badge: "AI Band Scoring",
+    badgeColor: "bg-rose-50 text-rose-800 border-rose-200",
+    icon: GraduationCap,
+    iconColor: "text-rose-600 bg-rose-50 border-rose-100",
+    features: [
+      "Split-screen Listening, Reading & Writing exam interface with timer",
+      "Instant objective scoring plus Gemini AI Band 9 essay evaluation",
+      "Designed for university admissions & PR language readiness"
+    ],
+    pricing: "Free Mock Tests"
   }
 ];
 ---
@@ -209,7 +228,10 @@ const tools = [
       <!-- Filter Bar Tabs -->
       <div class="flex items-center justify-center gap-2 flex-wrap mb-10">
         <button type="button" class="tool-filter-btn px-4 py-2 rounded-full font-bold text-xs sm:text-sm transition-all bg-brand text-white shadow-sm" data-category="all" onclick="filterTools('all', this)">
-          🌟 All AI Tools (6)
+          🌟 All AI Tools (7)
+        </button>
+        <button type="button" class="tool-filter-btn px-4 py-2 rounded-full font-semibold text-xs sm:text-sm transition-all bg-white text-slate-600 border border-slate-200 hover:border-brand" data-category="training" onclick="filterTools('training', this)">
+          🎓 University & Training
         </button>
         <button type="button" class="tool-filter-btn px-4 py-2 rounded-full font-semibold text-xs sm:text-sm transition-all bg-white text-slate-600 border border-slate-200 hover:border-brand" data-category="biometrics" onclick="filterTools('biometrics', this)">
           📸 Biometrics & Photos
