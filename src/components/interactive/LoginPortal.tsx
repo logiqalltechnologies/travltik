@@ -140,7 +140,7 @@ function LoginPortalContent() {
             }
             const res = await Promise.race([
                 signInWithGoogle('seeker', 'login', turnstileToken),
-                new Promise((_, reject) => setTimeout(() => reject(new Error("Google sign-in timed out. Please try again.")), 30000))
+                new Promise((_, reject) => setTimeout(() => reject(new Error("Google sign-in timed out. Please try again.")), 120000))
             ]) as any;
 
             if (res?.status === 'redirecting') {

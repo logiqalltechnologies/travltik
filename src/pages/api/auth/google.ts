@@ -165,26 +165,25 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
-    // Send Welcome Email for new Google users
+    // Send Welcome Email for new Google users (non-blocking so login response returns immediately)
     if (isNewUser) {
-      try {
-        const { sendWelcomeEmail } = await import('../../../lib/email');
+      import('../../../lib/email').then(({ sendWelcomeEmail }) => {
         const firstName = userRole === 'expert'
           ? (user.business_name || profileDisplayName || 'Consultant')
           : (user.first_name || profileDisplayName || 'Traveller');
         const displayName = userRole === 'expert'
           ? (user.business_name || profileDisplayName || 'Consultant')
           : `${user.first_name || ''} ${user.last_name || ''}`.trim() || profileDisplayName || 'Traveller';
-        
-        await sendWelcomeEmail({
+
+        return sendWelcomeEmail({
           firstName,
           displayName,
           email: user.email,
           userType: userRole,
         });
-      } catch (emailErr) {
+      }).catch((emailErr) => {
         console.error('[GoogleAuth] Welcome email invocation failed:', emailErr);
-      }
+      });
     }
 
     const token = await createSession(user.id, userRole);
