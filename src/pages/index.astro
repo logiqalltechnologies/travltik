@@ -1458,7 +1458,7 @@ section{padding:96px 0;position:relative}
 }
 .az-nav-dropdown{
   position:absolute;
-  top:calc(100% + 8px);
+  top:calc(100% + 6px);
   left:0;
   min-width:236px;
   background:#ffffff;
@@ -1470,6 +1470,15 @@ section{padding:96px 0;position:relative}
   flex-direction:column;
   gap:2px;
   z-index:260;
+}
+.az-nav-dropdown::before{
+  content:"";
+  position:absolute;
+  top:-14px;
+  left:-16px;
+  right:-16px;
+  height:18px;
+  background:transparent;
 }
 .az-nav-item:hover .az-nav-dropdown,
 .az-nav-item.open .az-nav-dropdown{
@@ -3195,14 +3204,6 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
                 <div class="pill-menu-eyebrow">Suggested destinations</div>
                 <div class="c-drop-search-wrap">
                   <input type="text" class="c-drop-search" placeholder="Type to filter country..." onclick="event.stopPropagation()" />
-                </div>
-                <div class="c-drop-opt on" data-v="">
-                  <div class="pill-icon-tile" style="background:#eff6ff;">🌐</div>
-                  <div class="pill-text-block">
-                    <div class="pill-item-title">All Countries</div>
-                    <div class="pill-item-sub">Explore 193+ destinations</div>
-                  </div>
-                  <svg class="i chk"><use href="#check"/></svg>
                 </div>
                 {ALL_COUNTRIES.map((c) => (
                   <div class="c-drop-opt" data-v={c.name} data-f={c.code}>
