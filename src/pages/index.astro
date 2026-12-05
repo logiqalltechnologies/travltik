@@ -5916,14 +5916,14 @@ if (mobSheetSearchBtn) {
 let activeHeroTab = 'visas';
 const heroTabCtaLabels = {
   visas: 'Find expert help',
-  tours: 'Explore trips & plans',
-  services: 'Explore travel services',
+  tours: 'Find travel & visa experts',
+  services: 'Find service experts',
   community: 'Join community discussions'
 };
 const heroTabDefaults = {
   visas: { val: 'Tourist visa', label: 'Tourist visa' },
   tours: { val: 'Holiday Tours & Travel', label: 'Tours & Trip Planning' },
-  services: { val: 'AI Immigration Tools', label: 'AI Tools & Eligibility' },
+  services: { val: 'Visa & PR Applications', label: 'Work & PR Visas' },
   community: { val: 'Licensed Immigration Experts', label: 'Licensed Experts' }
 };
 
@@ -5997,83 +5997,58 @@ if (azHeaderSearchBtn) {
   });
 }
 
-// Search submit button
+// Search submit button — routes hero selections to /find-experts with exact filters
 const goBtn = $('#go');
 if (goBtn) {
   goBtn.onclick = () => {
     const qVal = ($('#q') ? $('#q').value.trim() : '');
-    const destVal = ($('#dest-val') && $('#dest-val').value.trim()) || ($('#dest-val-input') ? $('#dest-val-input').value.trim() : '');
+    const destValRaw = ($('#dest-val') && $('#dest-val').value.trim()) || ($('#dest-val-input') ? $('#dest-val-input').value.trim() : '');
+    const destVal = (destValRaw && destValRaw !== 'Select Country' && destValRaw !== 'Choose a country' && destValRaw !== 'All Countries') ? destValRaw : '';
     const fromVal = ($('#from-val') && $('#from-val').value.trim()) || ($('#from-val-input') ? $('#from-val-input').value.trim() : 'India');
 
     if (activeHeroTab === 'community') {
-      window.location.href = '/community';
+      const cParams = new URLSearchParams();
+      if (destVal) cParams.set('country', destVal);
+      if (fromVal) cParams.set('from', fromVal);
+      window.location.href = '/community' + (cParams.toString() ? '?' + cParams.toString() : '');
       return;
     }
 
-    if (activeAirbnbTab === 'jobs' || qVal.toLowerCase().includes('job')) {
-      const jParams = new URLSearchParams();
-      if (qVal) {
-        jParams.set('search', qVal);
-        jParams.set('q', qVal);
-      }
-      if (destVal && destVal !== 'Select Country') {
-        jParams.set('country', destVal);
-        jParams.set('destination', destVal);
-      }
-      window.location.href = '/jobs' + (jParams.toString() ? '?' + jParams.toString() : '');
-      return;
-    }
-
-    if (activeAirbnbTab === 'universities' || qVal.toLowerCase().includes('universit')) {
-      const uParams = new URLSearchParams();
-      if (qVal) {
-        uParams.set('search', qVal);
-        uParams.set('q', qVal);
-      }
-      if (destVal && destVal !== 'Select Country') {
-        uParams.set('country', destVal);
-        uParams.set('destination', destVal);
-      }
-      window.location.href = '/universities' + (uParams.toString() ? '?' + uParams.toString() : '');
-      return;
-    }
-
-    if (activeHeroTab === 'tours' || activeAirbnbTab === 'tours' || qVal.toLowerCase().includes('tour')) {
-      const tParams = new URLSearchParams();
-      if (destVal && destVal !== 'Select Country') tParams.set('destination', destVal);
-      if (qVal) tParams.set('search', qVal);
-      window.location.href = '/tours' + (tParams.toString() ? '?' + tParams.toString() : '');
-      return;
-    }
-
-    if (qVal.toLowerCase().includes('ai tool') || qVal.toLowerCase().includes('ai immigration')) {
-      window.location.href = '/ai-tools';
-      return;
-    }
-
-    if (qVal.toLowerCase().includes('escrow')) {
-      window.location.href = '/escrow';
-      return;
-    }
-
-    if (activeAirbnbTab === 'offers') {
-      window.location.href = '/find-experts?filter=offers' + (qVal ? '&q=' + encodeURIComponent(qVal) : '');
-      return;
-    }
-
-    // Default: Find Expert Help
     const params = new URLSearchParams();
-    if (qVal) {
+    const qLower = qVal.toLowerCase();
+
+    if (qLower === 'tourist visa' || qLower.includes('tourist')) {
+      params.set('category', 'Visit');
+      params.set('purpose', 'Tourist visa');
+    } else if (qLower === 'visa & pr applications' || qLower.includes('pr application') || qLower.includes('work & pr')) {
+      params.set('category', 'PR');
+      params.set('purpose', 'Work & PR Visas');
+    } else if (qLower === 'global universities' || qLower.includes('universit') || qLower.includes('study')) {
+      params.set('category', 'Student Visa');
+      params.set('purpose', 'Universities & Study');
+    } else if (qLower === 'direct job drives 2026' || qLower.includes('job') || qLower.includes('work permit')) {
+      params.set('category', 'Work Permit');
+      params.set('purpose', 'Jobs & Work Permits');
+    } else if (qLower === 'holiday tours & travel' || qLower.includes('tour')) {
+      params.set('category', 'Visit');
+      params.set('service', 'tours');
+      params.set('purpose', 'Tours & Trip Planning');
+    } else if (qLower === 'licensed immigration experts' || qLower.includes('licensed')) {
+      params.set('category', 'All');
+      params.set('purpose', 'Licensed Experts');
+    } else if (qVal) {
       params.set('q', qVal);
       params.set('search', qVal);
     }
-    if (destVal && destVal !== 'Select Country') {
+
+    if (destVal) {
       params.set('country', destVal);
       params.set('destination', destVal);
     }
     if (fromVal) {
       params.set('from', fromVal);
     }
+
     window.location.href = '/find-experts' + (params.toString() ? '?' + params.toString() : '');
   };
 }
@@ -6136,12 +6111,6 @@ if (pillDestDrop) {
     opt.addEventListener('click', () => {
       const v = opt.dataset.v || '';
       renderShowcase(activeAirbnbTab, v);
-      const scEl = $('#airbnb-showcase');
-      if (scEl) {
-        setTimeout(() => {
-          scEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 150);
-      }
     });
   });
 }

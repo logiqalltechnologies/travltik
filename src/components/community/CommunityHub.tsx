@@ -1,7 +1,7 @@
 // src/components/community/CommunityHub.tsx
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Search, Bell, Mail, ChevronDown, CheckCheck,
+  Search, Mail, ChevronDown, CheckCheck,
   Smile, Send, MoreVertical,
   Users, X, ArrowLeft, Check, LogOut,
   ExternalLink, MessageSquare, Shield, ShieldAlert, CheckCircle2, Sparkles,
@@ -668,49 +668,51 @@ export default function CommunityHub() {
   return (
     <div className="h-screen w-full flex flex-col bg-[#faf8ff] text-[#1b1233] font-sans overflow-hidden">
 
-      {/* ── TOP HEADER (AbroadZen Landing Page Style) ── */}
-      <header className="h-[72px] bg-white/95 backdrop-blur-md border-b border-[#eceaf4] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shrink-0 z-30 shadow-[0_2px_14px_-6px_rgba(67,15,122,0.08)]">
+      {/* ── TOP HEADER (AbroadZen Community — Centered Logo, No Bell) ── */}
+      <header className="h-[72px] bg-white/95 backdrop-blur-md border-b border-[#eceaf4] px-3 sm:px-6 lg:px-8 grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-4 shrink-0 z-30 shadow-[0_2px_14px_-6px_rgba(67,15,122,0.08)]">
         
-        {/* Left: Brand Badge + Mobile Drawer Toggle + Global Search */}
-        <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 max-w-2xl">
+        {/* Left: Mobile Drawer Toggle & Desktop Search */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 justify-self-start w-full max-w-sm">
           <button
             type="button"
             onClick={() => setShowLeftSidebarMobile(!showLeftSidebarMobile)}
             className="md:hidden p-2 text-[#430f7a] hover:bg-[#f7f2fe] rounded-xl transition-colors cursor-pointer shrink-0"
             title="Toggle chat channels"
+            aria-label="Toggle chat channels"
           >
             <Users className="w-5 h-5" />
           </button>
 
-          {/* Abroad Zen Official Brand Logo */}
-          <a href="/" className="flex items-center gap-2.5 mr-1 sm:mr-3 shrink-0 group" title="Return to Abroad Zen Home">
-            <img
-              src="/logo.png?v=24"
-              alt="AbroadZen"
-              className="h-8 sm:h-9 w-auto max-h-[40px] object-contain transition-transform duration-200 group-hover:scale-[1.03]"
-            />
-            <div className="hidden sm:flex items-center pl-3 border-l border-slate-200">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#430f7a] bg-[#eee3fc] border border-[#dccaf7] px-2.5 py-0.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
-                Community
-              </span>
-            </div>
-          </a>
+          <button
+            type="button"
+            onClick={() => setShowLeftSidebarMobile(true)}
+            className="md:hidden p-2 text-[#6b34b3] hover:bg-[#f7f2fe] rounded-xl transition-colors cursor-pointer shrink-0"
+            title="Search channels"
+            aria-label="Search channels"
+          >
+            <Search className="w-[18px] h-[18px]" />
+          </button>
 
-          {/* Search Pill Input */}
-          <div className="relative flex-1 max-w-md min-w-0">
+          {/* Desktop Search Pill Input */}
+          <div className="hidden md:block relative flex-1 min-w-0">
             <Search className="w-4 h-4 text-[#6b34b3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={globalSearch}
-              onChange={(e) => setGlobalSearch(e.target.value)}
-              placeholder="Search discussions, visa topics, members..."
-              className="w-full pl-9 pr-8 py-2 bg-[#f7f2fe]/70 hover:bg-[#f7f2fe] focus:bg-white border border-[#eee3fc] focus:border-[#6b34b3] focus:ring-2 focus:ring-[#430f7a]/10 rounded-full text-xs sm:text-[13px] font-medium text-[#1b1233] placeholder-[#675f80] outline-none transition-all"
+              onChange={(e) => {
+                setGlobalSearch(e.target.value);
+                setRoomSearchQuery(e.target.value);
+              }}
+              placeholder="Search channels & topics..."
+              className="w-full pl-9 pr-8 py-2 bg-[#f7f2fe]/70 hover:bg-[#f7f2fe] focus:bg-white border border-[#eee3fc] focus:border-[#6b34b3] focus:ring-2 focus:ring-[#430f7a]/10 rounded-full text-[13px] font-medium text-[#1b1233] placeholder-[#675f80] outline-none transition-all"
             />
             {globalSearch && (
               <button
                 type="button"
-                onClick={() => setGlobalSearch('')}
+                onClick={() => {
+                  setGlobalSearch('');
+                  setRoomSearchQuery('');
+                }}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[#675f80] hover:text-[#430f7a] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
@@ -719,23 +721,28 @@ export default function CommunityHub() {
           </div>
         </div>
 
-        {/* Right Actions: Quick Links, Notifications, User Profile */}
-        <div className="flex items-center gap-2 sm:gap-3 relative shrink-0">
-          <div className="hidden lg:flex items-center gap-1 mr-1">
-            <a href="/find-experts" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">Find Experts</a>
-            <a href="/visa" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">AI Visa Engine</a>
-            <a href="/ai-tools" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">Tools</a>
+        {/* Center: AbroadZen Official Brand Logo (Centered only on /community) */}
+        <a href="/" className="justify-self-center flex items-center gap-2.5 shrink-0 group" title="Return to Abroad Zen Home">
+          <img
+            src="/logo.png?v=24"
+            alt="AbroadZen"
+            className="h-8 sm:h-9 w-auto max-h-[38px] object-contain transition-transform duration-200 group-hover:scale-[1.03]"
+          />
+          <div className="hidden xl:flex items-center pl-2.5 border-l border-slate-200">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#430f7a] bg-[#eee3fc] border border-[#dccaf7] px-2.5 py-0.5 rounded-full">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
+              Community
+            </span>
           </div>
-          
-          {/* Notification Bell */}
-          <button
-            type="button"
-            className="relative p-2 text-[#430f7a] rounded-full hover:bg-[#f7f2fe] transition-colors cursor-pointer"
-            title="Notifications"
-          >
-            <Bell className="w-5 h-5 stroke-[1.9]" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#00b070] rounded-full ring-2 ring-white" />
-          </button>
+        </a>
+
+        {/* Right Actions: Quick Links & User Profile (No Notification Icon) */}
+        <div className="flex items-center justify-end gap-1.5 sm:gap-2.5 justify-self-end relative shrink-0">
+          <div className="hidden xl:flex items-center gap-1 mr-1">
+            <a href="/find-experts" className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition whitespace-nowrap">Find Experts</a>
+            <a href="/visa" className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition whitespace-nowrap">AI Visa Engine</a>
+            <a href="/ai-tools" className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition whitespace-nowrap">Tools</a>
+          </div>
 
           {/* User Profile Pill OR Login Buttons */}
           {isAuthLoading ? (
@@ -744,7 +751,7 @@ export default function CommunityHub() {
             <div className="relative">
               <div
                 onClick={() => setShowUserDropdown(!showUserDropdown)}
-                className="flex items-center gap-2.5 pl-2 sm:pl-3 border-l border-slate-200/80 cursor-pointer hover:opacity-90 transition-opacity select-none"
+                className="flex items-center gap-2.5 pl-1 xl:pl-3 xl:border-l border-slate-200/80 cursor-pointer hover:opacity-90 transition-opacity select-none"
               >
                 <div className="relative">
                   {currentUser.avatar ? (
@@ -811,16 +818,16 @@ export default function CommunityHub() {
               )}
             </div>
           ) : (
-            <div className="flex items-center gap-2 pl-2 sm:pl-3 border-l border-slate-200/80">
+            <div className="flex items-center gap-1.5 sm:gap-2 pl-1 xl:pl-3 xl:border-l border-slate-200/80">
               <a
                 href="/login?return=/community"
-                className="px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 rounded-xl transition-all shadow-2xs whitespace-nowrap cursor-pointer"
+                className="hidden sm:inline-flex px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:text-slate-950 border border-slate-200 hover:border-slate-300 bg-white hover:bg-slate-50 rounded-xl transition-all shadow-2xs whitespace-nowrap cursor-pointer"
               >
                 Log in
               </a>
               <a
                 href="/signup?return=/community"
-                className="px-4 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-[#6b34b3] to-[#430f7a] hover:brightness-105 rounded-xl transition-all shadow-[0_6px_16px_-4px_rgba(67,15,122,0.4)] whitespace-nowrap cursor-pointer"
+                className="px-3 sm:px-4 py-1.5 text-[11px] sm:text-xs font-bold text-white bg-gradient-to-r from-[#6b34b3] to-[#430f7a] hover:brightness-105 rounded-xl transition-all shadow-[0_6px_16px_-4px_rgba(67,15,122,0.4)] whitespace-nowrap cursor-pointer"
               >
                 Sign Up
               </a>
