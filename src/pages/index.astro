@@ -1384,9 +1384,9 @@ section{padding:96px 0;position:relative}
   margin:0 auto;
   padding:0 32px;
   height:74px;
-  display:flex;
+  display:grid;
+  grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);
   align-items:center;
-  justify-content:space-between;
   gap:20px;
   box-sizing:border-box;
 }
@@ -1395,11 +1395,13 @@ section{padding:96px 0;position:relative}
   align-items:center;
   gap:18px;
   flex-shrink:0;
+  justify-self:start;
 }
 .az-primary-nav{
-  margin-left:auto;
-  margin-right:8px;
-  flex:0 1 auto;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  justify-self:center;
   min-width:0;
 }
 .az-header-logo{
@@ -1512,7 +1514,9 @@ section{padding:96px 0;position:relative}
 .az-header-right{
   display:flex;
   align-items:center;
-  gap:12px;
+  justify-content:flex-end;
+  justify-self:end;
+  gap:10px;
   flex:0 0 auto;
   position:relative;
 }
@@ -2074,7 +2078,7 @@ section{padding:96px 0;position:relative}
 @media(max-width:1100px){
   .az-logo-divider,.az-primary-nav,.az-nav-list{display:none}
   .az-mobile-burger{display:inline-flex}
-  .az-header-inner{padding:0 20px}
+  .az-header-inner{display:flex;justify-content:space-between;padding:0 20px}
   .az-hero-skyline-img{width:85%;opacity:0.65}
   .az-hero-left-fade{background:linear-gradient(90deg,#ffffff 0%,rgba(255,255,255,0.95) 45%,rgba(248,245,255,0.65) 75%,rgba(239,232,254,0.2) 100%)}
 }

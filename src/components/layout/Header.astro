@@ -9,10 +9,10 @@ const isHome = pathname === '/' || pathname === '';
 
 <!-- Atlys-Style Clean Sticky Header matching Landing Page Theme -->
 <header id="main-header" class="sticky top-0 left-0 w-full z-40 bg-white backdrop-blur-md border-b border-[rgba(67,15,122,0.08)] shadow-[0_4px_20px_-8px_rgba(67,15,122,0.08)] transition-all duration-200">
-  <div class="max-w-[1360px] mx-auto px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
+  <div class="max-w-[1360px] mx-auto px-4 sm:px-8 h-[72px] flex min-[1220px]:grid min-[1220px]:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center justify-between gap-4">
     
     <!-- 1. LEFT: Abroad Zen Brand Logo -->
-    <div class="flex items-center gap-3 min-[1220px]:gap-5 shrink-0">
+    <div class="flex items-center gap-3 min-[1220px]:gap-5 shrink-0 justify-self-start">
       <a href="/" class="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#581db5] rounded-lg shrink-0" aria-label="Abroad Zen Home">
         <img 
           id="header-logo-img" 
@@ -25,7 +25,7 @@ const isHome = pathname === '/' || pathname === '';
       <span class="hidden min-[1220px]:block w-px h-6 bg-slate-200 shrink-0" aria-hidden="true"></span>
     </div>
 
-    <nav class="hidden min-[1220px]:flex items-center gap-0.5 xl:gap-1 ml-auto mr-1 xl:mr-2 min-w-0 shrink" aria-label="Primary Navigation">
+    <nav class="hidden min-[1220px]:flex items-center justify-center justify-self-center gap-0.5 xl:gap-1 min-w-0 shrink" aria-label="Primary Navigation">
       <a href="/find-experts" class="inline-flex items-center px-2 xl:px-3 py-2 rounded-xl text-[12.5px] xl:text-[13.5px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition whitespace-nowrap shrink-0">Find Experts</a>
 
       <div class="relative group shrink-0">
@@ -79,7 +79,7 @@ const isHome = pathname === '/' || pathname === '';
     </nav>
 
     <!-- 3. RIGHT: Search Icon + Log In / Sign Up Buttons / User Avatar Dropdown -->
-    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 font-sans">
+    <div class="flex items-center justify-end justify-self-end gap-1.5 sm:gap-2.5 shrink-0 font-sans">
       <!-- Compact Search Button -->
       <button 
         id="atlys-search-trigger" 
