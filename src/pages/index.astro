@@ -191,26 +191,26 @@ section{padding:96px 0;position:relative}
 /* Airbnb Unified Header */
 .airbnb-header-wrap{position:sticky;top:0;z-index:100;background:#ffffff;border-bottom:1px solid rgba(67,15,122,0.08);box-shadow:0 4px 20px -8px rgba(67,15,122,0.08);transition:all .2s ease}
 .airbnb-header-inner{max-width:1440px;width:100%;margin:0 auto;padding:0 36px;box-sizing:border-box}
-.airbnb-top-row{display:flex;align-items:center;justify-content:space-between;height:76px;padding:0;gap:24px}
+.airbnb-top-row{display:flex;align-items:center;justify-content:space-between;min-height:76px;padding:12px 0 6px;gap:20px}
 .airbnb-logo{display:flex;align-items:center;flex:0 0 auto}
-.airbnb-logo img{height:40px;max-height:42px;width:auto;display:block;object-fit:contain}
-.airbnb-cat-tabs{display:flex;align-items:center;justify-content:center;gap:28px;margin:0;padding:0;list-style:none;flex:1}
-.airbnb-cat-tab{display:inline-flex;align-items:center;gap:8px;padding:10px 2px;background:transparent;border:none;color:#475569;font-weight:600;font-size:14.5px;position:relative;cursor:pointer;transition:color .2s ease;white-space:nowrap;user-select:none}
-.airbnb-cat-tab:hover{color:#0f172a;background:transparent}
-.airbnb-cat-tab.active{color:#430f7a;font-weight:700;background:transparent;box-shadow:none;border:none}
-.airbnb-cat-tab::after{content:"";position:absolute;bottom:-2px;left:0;right:0;height:2.5px;background:#7c3aed;border-radius:99px;transform:scaleX(0);transition:transform .22s cubic-bezier(.2,0,0,1)}
+.airbnb-logo img{height:42px;max-height:44px;width:auto;display:block;object-fit:contain}
+.airbnb-cat-tabs{display:flex;align-items:center;justify-content:center;gap:34px;margin:0;padding:0;list-style:none;flex:1}
+.airbnb-cat-tab{display:inline-flex;align-items:center;gap:10px;padding:10px 4px 14px 4px;background:transparent;border:none;color:#4b4268;font-weight:600;font-size:15px;position:relative;cursor:pointer;transition:all .2s ease;white-space:nowrap;user-select:none}
+.airbnb-cat-tab:hover{color:#1b1233;background:transparent}
+.airbnb-cat-tab.active{color:#1b1233;font-weight:800;background:transparent;box-shadow:none;border:none}
+.airbnb-cat-tab::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:#1b1233;border-radius:99px;transform:scaleX(0);transition:transform .22s cubic-bezier(.2,0,0,1)}
 .airbnb-cat-tab.active::after{transform:scaleX(1)}
-.cat-nav-icon{height:18px;width:18px;display:block;flex-shrink:0;color:currentColor;transition:transform .2s cubic-bezier(.16,1,.3,1),color .2s ease}
-.airbnb-cat-tab:hover .cat-nav-icon{transform:translateY(-1px)}
+.cat-nav-icon{height:32px;width:32px;max-width:34px;max-height:34px;object-fit:contain;display:block;flex-shrink:0;transition:transform .22s cubic-bezier(.16,1,.3,1),filter .22s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.06))}
+.airbnb-cat-tab:hover .cat-nav-icon{transform:translateY(-2px) scale(1.09);filter:drop-shadow(0 4px 10px rgba(67,15,122,0.15))}
 .cat-nav-label{font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.015em;line-height:1}
 
-.airbnb-right-box{display:flex;align-items:center;justify-content:flex-end;gap:20px;flex:0 0 auto;position:relative}
-.airbnb-host-link{display:inline-flex;align-items:center;font-size:14px;font-weight:600;color:#334155;padding:8px 10px;border-radius:9999px;text-decoration:none;transition:background-color .15s ease,color .15s ease;white-space:nowrap;line-height:1}
-.airbnb-host-link:hover{background-color:rgba(15,23,42,0.05);color:#0f172a}
+.airbnb-right-box{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:0 0 auto;position:relative}
+.airbnb-host-link{font-size:14px;font-weight:600;color:#222222;padding:10px 14px;border-radius:9999px;text-decoration:none;transition:background-color .15s ease;white-space:nowrap}
+.airbnb-host-link:hover{background-color:rgba(0,0,0,0.04)}
 .airbnb-globe-pill{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#222222;background:none;border:none;cursor:pointer;transition:background-color .15s ease}
 .airbnb-globe-pill:hover{background-color:rgba(0,0,0,0.04)}
-.airbnb-user-pill-btn{display:inline-flex;align-items:center;gap:10px;padding:5px 6px 5px 14px;min-height:42px;background:#ffffff;border:1px solid #e2e8f0;border-radius:9999px;cursor:pointer;transition:all .2s ease;color:#1b1233}
-.airbnb-user-pill-btn:hover{box-shadow:0 4px 12px rgba(15,23,42,0.08);border-color:#cbd5e1}
+.airbnb-user-pill-btn{display:inline-flex;align-items:center;gap:11px;padding:6px 8px 6px 16px;min-height:44px;background:#ffffff;border:1px solid #ede9f6;border-radius:9999px;cursor:pointer;transition:all .2s ease;color:#1b1233}
+.airbnb-user-pill-btn:hover{box-shadow:0 4px 16px rgba(67,15,122,0.12);border-color:#dccaf7}
 .airbnb-user-pill-btn svg.i{width:16px;height:16px;stroke-width:2.4;color:#1b1233}
 .airbnb-user-avatar{width:32px;height:32px;border-radius:50%;background:#370c63;color:#ffffff;display:grid;place-items:center;font-size:12px;font-weight:700;overflow:hidden}
 .airbnb-dropdown-menu{position:absolute;top:calc(100% + 12px);right:0;width:256px;background:#ffffff;border-radius:20px;border:1px solid #ede9f6;box-shadow:0 12px 36px rgba(67,15,122,0.15);padding:6px 0;display:none;flex-direction:column;z-index:200;font-family:'Plus Jakarta Sans',system-ui,sans-serif}
@@ -502,8 +502,8 @@ section{padding:96px 0;position:relative}
 
 .airbnb-pill-divider{
   width:1px;
-  height:34px;
-  background-color:#cbd5e1;
+  height:32px;
+  background-color:#dddddd;
   align-self:center;
   flex-shrink:0;
   transition:opacity .15s ease;
@@ -539,7 +539,7 @@ section{padding:96px 0;position:relative}
   border:none;
   cursor:pointer;
   transition:all .25s cubic-bezier(0.2,0,0,1);
-  box-shadow:0 4px 10px -2px rgba(15,23,42,0.18),0 2px 4px -1px rgba(15,23,42,0.08) !important;
+  box-shadow:0 4px 16px rgba(88,29,181,0.45) !important;
   flex-shrink:0;
 }
 .airbnb-round-search-btn .btn-text{
@@ -2652,46 +2652,36 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
         <a href="/"><img src="/logo.png?v=24" alt="AbroadZen" /></a>
       </div>
 
-      <!-- Center Category Navigation (Clean Monochrome Lucide-style SVG Icons) -->
+      <!-- Center Category Navigation (TravlTik Core Platform Categories with Custom 3D Icons) -->
       <nav class="airbnb-desktop-cat-nav" aria-label="Categories">
         <ul class="airbnb-cat-tabs">
           <li>
             <button type="button" class="airbnb-cat-tab active" data-tab="experts" aria-label="Find Experts">
-              <svg class="cat-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
-              </svg>
+              <img src="/icons/categories/experts.svg" class="cat-nav-icon" alt="Find Experts" />
               <span class="cat-nav-label">Find Experts</span>
             </button>
           </li>
           <li>
             <button type="button" class="airbnb-cat-tab" data-tab="universities" aria-label="Universities">
-              <svg class="cat-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>
-              </svg>
+              <img src="/icons/categories/universities.svg" class="cat-nav-icon" alt="Universities" />
               <span class="cat-nav-label">Universities</span>
             </button>
           </li>
           <li>
             <button type="button" class="airbnb-cat-tab" data-tab="jobs" aria-label="Jobs">
-              <svg class="cat-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>
-              </svg>
+              <img src="/icons/categories/jobs.svg" class="cat-nav-icon" alt="Jobs" />
               <span class="cat-nav-label">Jobs</span>
             </button>
           </li>
           <li>
             <button type="button" class="airbnb-cat-tab" data-tab="tours" aria-label="Tours">
-              <svg class="cat-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-              </svg>
+              <img src="/icons/categories/tours.svg" class="cat-nav-icon" alt="Tours" />
               <span class="cat-nav-label">Tours</span>
             </button>
           </li>
           <li>
             <button type="button" class="airbnb-cat-tab" data-tab="visas" aria-label="Residency">
-              <svg class="cat-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>
-              </svg>
+              <img src="/icons/categories/visas.svg" class="cat-nav-icon" alt="Residency" />
               <span class="cat-nav-label">Residency</span>
             </button>
           </li>
@@ -2999,7 +2989,7 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
           Abroad Zen makes moving abroad simple, transparent, and risk-free. You only pay when each milestone is successfully completed.
         </p>
         <div class="travltik-hero-cta-group animate-fade-in-up delay-400">
-          <a href="#airbnb-showcase" class="travltik-hero-btn-primary">
+          <a href="/visa" class="travltik-hero-btn-primary">
             Start Your Journey <span class="travltik-arr">→</span>
           </a>
           <a href="/escrow" class="travltik-hero-btn-secondary">
