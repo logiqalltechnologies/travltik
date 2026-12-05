@@ -1537,30 +1537,55 @@ section{padding:96px 0;position:relative}
   width:19px;
   height:19px;
 }
-.az-signin-btn{
+.az-auth-btns{
   display:inline-flex;
   align-items:center;
-  gap:8px;
-  padding:10px 20px;
-  border-radius:12px;
+  gap:7px;
+  flex-shrink:0;
+}
+.az-login-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:7px 13px;
+  border-radius:10px;
+  background:#ffffff;
+  border:1px solid #dccaf7;
+  color:#1b1233 !important;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.2;
+  text-decoration:none;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease,transform .15s ease;
+  white-space:nowrap;
+}
+.az-login-btn:hover{
+  background:#f7f2fe;
+  border-color:#9a6bdc;
+  color:#430f7a !important;
+}
+.az-signup-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:8px 14px;
+  border-radius:10px;
   background:linear-gradient(135deg,#6b34b3 0%,#430f7a 100%);
   color:#ffffff !important;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:14px;
+  font-size:13px;
   font-weight:700;
+  line-height:1.2;
   text-decoration:none;
-  box-shadow:0 6px 18px -4px rgba(67,15,122,0.45);
+  box-shadow:0 4px 14px -3px rgba(67,15,122,0.42);
   transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
   white-space:nowrap;
 }
-.az-signin-btn:hover{
+.az-signup-btn:hover{
   transform:translateY(-1px);
-  box-shadow:0 10px 24px -4px rgba(67,15,122,0.55);
+  box-shadow:0 7px 18px -3px rgba(67,15,122,0.52);
   filter:brightness(1.06);
-}
-.az-signin-btn svg{
-  width:16px;
-  height:16px;
 }
 .az-mobile-burger{
   display:none;
@@ -2036,16 +2061,17 @@ section{padding:96px 0;position:relative}
   .az-header-inner{padding:0 22px;gap:12px}
   .az-header-left{gap:14px}
   .az-nav-list{gap:2px}
-  .az-nav-trigger{padding:8px 9px;font-size:13px}
+  .az-nav-trigger{padding:8px 8px;font-size:13px}
 }
-@media(max-width:1180px){
+@media(max-width:1200px){
   .az-header-inner{padding:0 18px;gap:10px}
   .az-header-left{gap:10px}
   .az-header-logo img{height:34px}
   .az-nav-trigger{padding:7px 7px;font-size:12.5px;gap:4px}
-  .az-signin-btn{padding:8px 14px;font-size:13px}
+  .az-login-btn{padding:6px 11px;font-size:12.5px}
+  .az-signup-btn{padding:7px 12px;font-size:12.5px}
 }
-@media(max-width:1060px){
+@media(max-width:1100px){
   .az-logo-divider,.az-primary-nav,.az-nav-list{display:none}
   .az-mobile-burger{display:inline-flex}
   .az-header-inner{padding:0 20px}
@@ -2061,9 +2087,15 @@ section{padding:96px 0;position:relative}
   .az-trust-pill{justify-content:flex-start}
 }
 @media(max-width:640px){
-  .az-header-inner{height:64px;padding:0 16px}
-  .az-header-logo img{height:34px}
-  .az-signin-btn{padding:8px 14px;font-size:13px}
+  .az-header-inner{height:64px;padding:0 12px;gap:8px}
+  .az-header-logo img{height:30px}
+  .az-header-right{gap:6px}
+  .az-header-search-btn{width:34px;height:34px}
+  .az-header-search-btn svg{width:17px;height:17px}
+  .az-auth-btns{gap:5px}
+  .az-login-btn{padding:6px 10px;font-size:12px;border-radius:9px}
+  .az-signup-btn{padding:7px 11px;font-size:12px;border-radius:9px}
+  .az-mobile-burger{width:36px;height:36px;border-radius:9px}
   .az-hero-section{padding:20px 0 0}
   .az-hero-inner{padding:6px 16px 32px}
   .az-hero-skyline-img{width:100%;opacity:0.25}
@@ -2072,6 +2104,13 @@ section{padding:96px 0;position:relative}
   .az-hero-sub{font-size:14.5px;margin-bottom:18px}
   .az-trust-strip-grid{grid-template-columns:1fr;gap:10px;padding:0 16px}
   .az-hero-wave-svg{height:24px}
+}
+@media(max-width:380px){
+  .az-header-logo img{height:26px}
+  .az-header-search-btn{width:32px;height:32px}
+  .az-login-btn{padding:5px 8px;font-size:11.5px}
+  .az-signup-btn{padding:6px 9px;font-size:11.5px}
+  .az-mobile-burger{width:34px;height:34px}
 }
 /* hero - Airbnb clean pure white */
 .hero{padding:40px 0 80px;background:#ffffff;overflow:hidden}
@@ -3139,11 +3178,11 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
         </svg>
       </button>
 
-      <!-- Logged Out Sign In Pill -->
-      <a href="/login" class="az-signin-btn" id="az-header-signin-btn">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/></svg>
-        <span>Sign in</span>
-      </a>
+      <!-- Logged Out Compact Auth Buttons -->
+      <div class="az-auth-btns" id="az-header-auth-btns">
+        <a href="/login" class="az-login-btn" id="az-header-login-btn">Log in</a>
+        <a href="/signup" class="az-signup-btn" id="az-header-signup-btn">Sign up</a>
+      </div>
 
       <!-- Logged In User Pill (Shown automatically by syncHomeAuth) -->
       <button type="button" class="airbnb-user-pill-btn" id="airbnb-user-pill-btn" aria-label="User Menu" aria-haspopup="true" style="display:none;">
@@ -6596,14 +6635,14 @@ if (userPillBtn && userMenu) {
 
     const loggedOutView = document.getElementById('home-menu-logged-out');
     const loggedInView = document.getElementById('home-menu-logged-in');
-    const signInBtn = document.getElementById('az-header-signin-btn');
+    const authBtnsWrap = document.getElementById('az-header-auth-btns');
     const usernameEl = document.getElementById('home-menu-username');
     const dashLink = document.getElementById('home-menu-dashboard-link');
     const avatarLetters = document.getElementById('home-user-avatar-letters');
     const defaultIcon = document.getElementById('home-user-default-icon');
 
     if (isLoggedIn) {
-      if (signInBtn) signInBtn.style.display = 'none';
+      if (authBtnsWrap) authBtnsWrap.style.display = 'none';
       if (userPillBtn) userPillBtn.style.display = 'inline-flex';
       let displayName = 'User';
       let displayLetters = 'U';
@@ -6645,7 +6684,7 @@ if (userPillBtn && userMenu) {
       if (mobAccLink) mobAccLink.setAttribute('href', dashboardHref);
       if (mobAccSpan) mobAccSpan.textContent = 'Account';
     } else {
-      if (signInBtn) signInBtn.style.display = 'inline-flex';
+      if (authBtnsWrap) authBtnsWrap.style.display = 'inline-flex';
       if (userPillBtn) userPillBtn.style.display = 'none';
       if (loggedOutView) loggedOutView.style.display = 'flex';
       if (loggedInView) loggedInView.style.display = 'none';
