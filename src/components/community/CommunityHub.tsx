@@ -206,7 +206,7 @@ export default function CommunityHub() {
       lastMessageSnippet: 'Official Canada immigration & expat room',
       lastMessageTime: '',
       unreadCount: 0,
-      bannerImage: 'https://images.unsplash.com/photo-1517935703635-2719079c221a?q=80&w=800&auto=format&fit=crop',
+      bannerImage: '/images/univ_toronto_night.png',
       description: 'Official community hub for Canada PR, Express Entry, work permits, study visas, housing, and provincial nominee programs.',
       isJoined: true,
       totalMembersCountText: 'Group Members',
@@ -225,7 +225,7 @@ export default function CommunityHub() {
       lastMessageSnippet: 'Chancenkarte, Blue Card & IT careers',
       lastMessageTime: '',
       unreadCount: 0,
-      bannerImage: 'https://images.unsplash.com/photo-1467269204594-9661b134dd2b?q=80&w=800&auto=format&fit=crop',
+      bannerImage: '/images/tum_munich_tech_campus.jpg',
       description: 'Opportunity Card (Chancenkarte), EU Blue Card, CV translation, German language learning, and tech recruitment in Germany.',
       isJoined: true,
       totalMembersCountText: 'Group Members',
@@ -244,7 +244,7 @@ export default function CommunityHub() {
       lastMessageSnippet: 'UK Skilled Worker & Graduate routes',
       lastMessageTime: '',
       unreadCount: 0,
-      bannerImage: 'https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?q=80&w=800&auto=format&fit=crop',
+      bannerImage: '/images/univ_ucl_night.png',
       description: 'UK Skilled Worker visas, Graduate visa routes, NHS sponsorships, housing in London, Manchester, and career discussions.',
       isJoined: false,
       totalMembersCountText: 'Group Members',
@@ -263,7 +263,7 @@ export default function CommunityHub() {
       lastMessageSnippet: 'Subclass 189/190/491 & skills updates',
       lastMessageTime: '',
       unreadCount: 0,
-      bannerImage: 'https://images.unsplash.com/photo-1506973035872-a4ec16b8e8d9?q=80&w=800&auto=format&fit=crop',
+      bannerImage: '/images/univ_melb_night.png',
       description: 'Subclass 189/190/491 points-tested visas, ACS/Engineers Australia assessments, job search, and settlement in Sydney/Melbourne.',
       isJoined: true,
       totalMembersCountText: 'Group Members',
@@ -282,7 +282,7 @@ export default function CommunityHub() {
       lastMessageSnippet: 'Dubai Golden Visas & freelance permits',
       lastMessageTime: '',
       unreadCount: 0,
-      bannerImage: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?q=80&w=800&auto=format&fit=crop',
+      bannerImage: '/images/offers/dubai_special.jpg',
       description: 'Dubai Golden Visas, freezone company formation, freelance permits, banking setup, and tax-friendly living in UAE.',
       isJoined: false,
       totalMembersCountText: 'Group Members',
@@ -291,17 +291,17 @@ export default function CommunityHub() {
     },
     {
       id: 'travel',
-      title: 'Travel, Flights & Visas',
+      title: 'Global Travel & Relocation',
       type: 'group',
       iconType: 'plane',
       flagComponent: <TravelRoundel />,
       memberCount: 'Active Hub',
       activeStatus: 'Live Chat',
-      lastMessageSnippet: 'Flight deals, transit visas & travel tips',
+      lastMessageSnippet: 'Relocation guides, transit visas & tips',
       lastMessageTime: '',
       unreadCount: 0,
-      bannerImage: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?q=80&w=800&auto=format&fit=crop',
-      description: 'Flight companions, stopovers, visa-free destinations for Indian passport holders, and budget itinerary hacks.',
+      bannerImage: '/images/hero_landmarks_skyline.jpg',
+      description: 'Pre-departure checklists, transit visas, visa-free routes, and relocation tips from experienced global movers.',
       isJoined: true,
       totalMembersCountText: 'Group Members',
       memberAvatars: [],
@@ -318,7 +318,7 @@ export default function CommunityHub() {
       lastMessageSnippet: 'Indian groceries, culture & community meetups',
       lastMessageTime: '',
       unreadCount: 0,
-      bannerImage: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=800&auto=format&fit=crop',
+      bannerImage: '/images/offers/escorted_tour.jpg',
       description: 'Finding Indian groceries abroad, vegetarian food, cultural festivals, healthcare registration, and expat meetups.',
       isJoined: false,
       totalMembersCountText: 'Group Members',
@@ -666,51 +666,52 @@ export default function CommunityHub() {
   const EMOJIS = ['👍', '❤️', '🎉', '🔥', '👏', '🙏', '💯', '✨', '🇨🇦', '🇩🇪', '🇬🇧', '🇦🇺', '✈️', '💼', '🏡', '🤝'];
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#F8FAFC] text-slate-900 font-sans overflow-hidden select-none">
+    <div className="h-screen w-full flex flex-col bg-[#faf8ff] text-[#1b1233] font-sans overflow-hidden">
 
-      {/* ── TOP HEADER (Clean, Polished, Modern) ── */}
-      <header className="h-16 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between shrink-0 z-30 shadow-xs">
+      {/* ── TOP HEADER (AbroadZen Landing Page Style) ── */}
+      <header className="h-[72px] bg-white/95 backdrop-blur-md border-b border-[#eceaf4] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 shrink-0 z-30 shadow-[0_2px_14px_-6px_rgba(67,15,122,0.08)]">
         
         {/* Left: Brand Badge + Mobile Drawer Toggle + Global Search */}
-        <div className="flex items-center gap-3 sm:gap-4 flex-1 max-w-xl">
+        <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 max-w-2xl">
           <button
             type="button"
             onClick={() => setShowLeftSidebarMobile(!showLeftSidebarMobile)}
-            className="md:hidden p-2 text-slate-600 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer"
+            className="md:hidden p-2 text-[#430f7a] hover:bg-[#f7f2fe] rounded-xl transition-colors cursor-pointer shrink-0"
             title="Toggle chat channels"
           >
             <Users className="w-5 h-5" />
           </button>
 
           {/* Abroad Zen Official Brand Logo */}
-          <a href="/" className="flex items-center gap-2.5 mr-2 sm:mr-4 shrink-0 group" title="Return to Abroad Zen Home">
+          <a href="/" className="flex items-center gap-2.5 mr-1 sm:mr-3 shrink-0 group" title="Return to Abroad Zen Home">
             <img
-              src="/logo.png?v=17"
-              alt="Abroad Zen"
-              className="h-8 sm:h-9 w-auto max-h-[38px] object-contain transition-transform duration-200 group-hover:scale-105"
+              src="/logo.png?v=24"
+              alt="AbroadZen"
+              className="h-8 sm:h-9 w-auto max-h-[40px] object-contain transition-transform duration-200 group-hover:scale-[1.03]"
             />
-            <div className="hidden sm:flex items-center pl-2.5 border-l border-slate-200/90">
-              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50/90 border border-emerald-200/80 px-2 py-0.5 rounded-full shadow-2xs">
+            <div className="hidden sm:flex items-center pl-3 border-l border-slate-200">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#430f7a] bg-[#eee3fc] border border-[#dccaf7] px-2.5 py-0.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
                 Community
               </span>
             </div>
           </a>
 
           {/* Search Pill Input */}
-          <div className="relative w-full max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <div className="relative flex-1 max-w-md min-w-0">
+            <Search className="w-4 h-4 text-[#6b34b3] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={globalSearch}
               onChange={(e) => setGlobalSearch(e.target.value)}
               placeholder="Search discussions, visa topics, members..."
-              className="w-full pl-9 pr-8 py-2 bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 focus:border-[#00A86B] focus:ring-2 focus:ring-emerald-500/10 rounded-full text-xs text-slate-800 placeholder-slate-400 outline-none transition-all shadow-2xs"
+              className="w-full pl-9 pr-8 py-2 bg-[#f7f2fe]/70 hover:bg-[#f7f2fe] focus:bg-white border border-[#eee3fc] focus:border-[#6b34b3] focus:ring-2 focus:ring-[#430f7a]/10 rounded-full text-xs sm:text-[13px] font-medium text-[#1b1233] placeholder-[#675f80] outline-none transition-all"
             />
             {globalSearch && (
               <button
                 type="button"
                 onClick={() => setGlobalSearch('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#675f80] hover:text-[#430f7a] cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -718,17 +719,22 @@ export default function CommunityHub() {
           </div>
         </div>
 
-        {/* Right Actions: Notifications, Live Status, Real User Profile */}
-        <div className="flex items-center gap-2 sm:gap-3.5 relative">
+        {/* Right Actions: Quick Links, Notifications, User Profile */}
+        <div className="flex items-center gap-2 sm:gap-3 relative shrink-0">
+          <div className="hidden lg:flex items-center gap-1 mr-1">
+            <a href="/find-experts" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">Find Experts</a>
+            <a href="/visa" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">AI Visa Engine</a>
+            <a href="/ai-tools" className="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">Tools</a>
+          </div>
           
           {/* Notification Bell */}
           <button
             type="button"
-            className="relative p-2 text-slate-600 hover:text-slate-900 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
+            className="relative p-2 text-[#430f7a] rounded-full hover:bg-[#f7f2fe] transition-colors cursor-pointer"
             title="Notifications"
           >
-            <Bell className="w-5 h-5 stroke-[1.8]" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full ring-2 ring-white" />
+            <Bell className="w-5 h-5 stroke-[1.9]" />
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-[#00b070] rounded-full ring-2 ring-white" />
           </button>
 
           {/* User Profile Pill OR Login Buttons */}
@@ -814,7 +820,7 @@ export default function CommunityHub() {
               </a>
               <a
                 href="/signup?return=/community"
-                className="px-4 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 rounded-xl transition-all shadow-sm hover:shadow-emerald-500/20 whitespace-nowrap cursor-pointer"
+                className="px-4 py-1.5 text-xs font-bold text-white bg-gradient-to-r from-[#6b34b3] to-[#430f7a] hover:brightness-105 rounded-xl transition-all shadow-[0_6px_16px_-4px_rgba(67,15,122,0.4)] whitespace-nowrap cursor-pointer"
               >
                 Sign Up
               </a>
@@ -835,22 +841,31 @@ export default function CommunityHub() {
 
       {/* ── 3-COLUMN MAIN LAYOUT ── */}
       <div className="flex-1 flex overflow-hidden relative">
+        {(showLeftSidebarMobile || showRightDetailsMobile) && (
+          <div
+            onClick={() => {
+              setShowLeftSidebarMobile(false);
+              setShowRightDetailsMobile(false);
+            }}
+            className="fixed inset-0 bg-[#1b1233]/40 backdrop-blur-[2px] z-30 xl:hidden"
+          />
+        )}
 
         {/* COLUMN 1: LEFT SIDEBAR (Official Curated Chat Channels) */}
         <aside
           className={`
-            fixed md:relative inset-y-0 left-0 z-40 w-[300px] sm:w-[320px] bg-white border-r border-slate-200/80
+            fixed md:relative inset-y-0 left-0 z-40 w-[285px] lg:w-[310px] bg-white border-r border-[#eceaf4]
             flex flex-col shrink-0 transition-transform duration-300 md:translate-x-0 shadow-xs md:shadow-none
             ${showLeftSidebarMobile ? 'translate-x-0 shadow-2xl' : '-translate-x-full md:translate-x-0'}
           `}
         >
           {/* Header: Clean Channel Title with Active Counter (NO Create Button) */}
-          <div className="p-4 flex items-center justify-between border-b border-slate-100">
+          <div className="p-4 flex items-center justify-between border-b border-[#f1eef9]">
             <div className="flex items-center gap-2">
-              <h2 className="text-sm font-bold text-slate-900 tracking-tight">
+              <h2 className="text-sm font-extrabold text-[#1b1233] tracking-tight">
                 Expat Channels
               </h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7]">
                 {rooms.length} Active
               </span>
             </div>
@@ -858,28 +873,28 @@ export default function CommunityHub() {
             <div className="flex items-center gap-1.5 text-slate-400">
               <span className="relative flex h-2 w-2">
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-[#00b070]"></span>
               </span>
-              <span className="text-[10px] font-semibold text-emerald-600">Live Hub</span>
+              <span className="text-[10px] font-bold text-[#008f5a]">Live Hub</span>
             </div>
           </div>
 
           {/* Search conversations input */}
-          <div className="px-3.5 py-2.5 border-b border-slate-100">
+          <div className="px-3.5 py-2.5 border-b border-[#f1eef9]">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-3.5 h-3.5 text-[#6b34b3] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={roomSearchQuery}
                 onChange={(e) => setRoomSearchQuery(e.target.value)}
                 placeholder="Search channels..."
-                className="w-full pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200/90 focus:border-[#00A86B] focus:bg-white rounded-xl text-xs text-slate-800 placeholder-slate-400 outline-none transition-all"
+                className="w-full pl-8 pr-3 py-1.5 bg-[#f7f2fe]/70 border border-[#eee3fc] focus:border-[#6b34b3] focus:bg-white rounded-xl text-xs font-medium text-[#1b1233] placeholder-[#675f80] outline-none transition-all"
               />
             </div>
           </div>
 
           {/* Category Tabs: All | Direct | Groups */}
-          <div className="flex items-center border-b border-slate-100 px-4 text-xs font-semibold text-slate-500">
+          <div className="flex items-center border-b border-[#f1eef9] px-4 text-xs font-semibold text-[#675f80]">
             {(['All', 'Direct', 'Groups'] as const).map((tab) => {
               const isActive = activeCategoryTab === tab;
               return (
@@ -887,13 +902,13 @@ export default function CommunityHub() {
                   key={tab}
                   type="button"
                   onClick={() => setActiveCategoryTab(tab)}
-                  className={`py-2 px-3 transition-colors relative cursor-pointer ${
-                    isActive ? 'text-slate-900 font-bold' : 'text-slate-500 hover:text-slate-800'
+                  className={`py-2.5 px-3 transition-colors relative cursor-pointer ${
+                    isActive ? 'text-[#430f7a] font-extrabold' : 'text-[#675f80] hover:text-[#1b1233]'
                   }`}
                 >
                   <span>{tab}</span>
                   {isActive && (
-                    <div className="absolute bottom-0 left-2 right-2 h-0.5 bg-[#00A86B] rounded-full" />
+                    <div className="absolute bottom-0 left-2 right-2 h-0.5 bg-gradient-to-r from-[#430f7a] to-[#6b34b3] rounded-full" />
                   )}
                 </button>
               );
@@ -901,7 +916,7 @@ export default function CommunityHub() {
           </div>
 
           {/* Official Channel List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100/80 no-scrollbar">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#f5f2fc] no-scrollbar">
             {filteredRooms.map((room) => {
               const isSelected = room.id === activeRoomId;
               return (
@@ -911,13 +926,13 @@ export default function CommunityHub() {
                   className={`
                     px-3.5 py-3 flex items-center gap-3 cursor-pointer transition-all relative
                     ${isSelected 
-                      ? 'bg-emerald-50/60 border-l-[3px] border-[#00A86B]' 
-                      : 'hover:bg-slate-50/80 bg-white border-l-[3px] border-transparent'
+                      ? 'bg-gradient-to-r from-[#f7f2fe] to-[#fbf9ff] border-l-[3px] border-[#430f7a]' 
+                      : 'hover:bg-[#faf8ff] bg-white border-l-[3px] border-transparent'
                     }
                   `}
                 >
                   {/* Flag Roundel / Icon */}
-                  <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-slate-200/80 shadow-2xs flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-[#eee3fc] shadow-2xs flex items-center justify-center">
                     {room.flagComponent ? (
                       room.flagComponent
                     ) : (
@@ -928,23 +943,23 @@ export default function CommunityHub() {
                   {/* Title & Real Snippet */}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-1 mb-0.5">
-                      <h3 className={`text-xs truncate ${isSelected ? 'font-black text-slate-900' : 'font-bold text-slate-800'}`}>
+                      <h3 className={`text-xs truncate ${isSelected ? 'font-extrabold text-[#430f7a]' : 'font-bold text-[#1b1233]'}`}>
                         {room.title}
                       </h3>
                       {room.lastMessageTime && (
-                        <span className="text-[10px] text-slate-400 font-medium shrink-0">
+                        <span className="text-[10px] text-[#675f80] font-medium shrink-0">
                           {room.lastMessageTime}
                         </span>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-500 truncate leading-snug">
+                    <p className="text-[11px] text-[#675f80] truncate leading-snug">
                       {room.lastMessageSnippet}
                     </p>
                   </div>
 
                   {/* Active Indicator Dot */}
                   {isSelected && (
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#00A86B] shrink-0" />
+                    <div className="w-2 h-2 rounded-full bg-[#430f7a] shrink-0 shadow-[0_0_8px_rgba(67,15,122,0.4)]" />
                   )}
                 </div>
               );
@@ -953,12 +968,12 @@ export default function CommunityHub() {
         </aside>
 
         {/* COLUMN 2: CENTER (Live Chat Messages & Input Composer) */}
-        <main className="flex-1 flex flex-col bg-[#FAFBFD] min-w-0 border-r border-slate-200/80 relative">
+        <main className="flex-1 flex flex-col bg-gradient-to-b from-[#faf8ff] via-[#fdfcff] to-[#f7f2fe]/50 min-w-0 border-r border-[#eceaf4] relative">
 
           {/* Active Room Header */}
-          <div className="h-16 px-4 sm:px-6 border-b border-slate-200/80 flex items-center justify-between bg-white shrink-0 shadow-2xs">
+          <div className="h-16 px-4 sm:px-6 border-b border-[#eceaf4] flex items-center justify-between bg-white/95 backdrop-blur-sm shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-slate-200 shadow-2xs flex items-center justify-center">
+              <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 border border-[#eee3fc] shadow-2xs flex items-center justify-center">
                 {activeRoom.flagComponent ? (
                   activeRoom.flagComponent
                 ) : (
@@ -968,25 +983,25 @@ export default function CommunityHub() {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h1 className="text-sm sm:text-base font-bold text-slate-900 truncate">
+                  <h1 className="text-sm sm:text-base font-extrabold text-[#1b1233] truncate">
                     {activeRoom.title}
                   </h1>
-                  <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
-                    <CheckCircle2 className="w-3 h-3" />
+                  <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#eee3fc] text-[#430f7a] text-[10px] font-extrabold border border-[#dccaf7]">
+                    <CheckCircle2 className="w-3 h-3 text-[#430f7a]" />
                     <span>Verified</span>
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                  {totalMembersCount} registered expats • <span className="text-emerald-600 font-semibold">Active Community</span>
+                <p className="text-[11px] text-[#675f80] font-medium mt-0.5">
+                  {totalMembersCount} registered expats • <span className="text-[#008f5a] font-bold">Active Community</span>
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1 sm:gap-2 text-slate-500">
+            <div className="flex items-center gap-1 sm:gap-2 text-[#430f7a]">
               <button
                 type="button"
                 onClick={() => setShowRightDetailsMobile(!showRightDetailsMobile)}
-                className="p-2 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
+                className="p-2 hover:text-[#430f7a] hover:bg-[#f7f2fe] rounded-xl transition-colors cursor-pointer"
                 title="View Channel Details & Members"
               >
                 <Info className="w-4 h-4" />
@@ -999,38 +1014,45 @@ export default function CommunityHub() {
             
             {/* If NO messages exist in this room yet -> Show Beautiful Clean Empty State */}
             {activeMessages.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center p-6 sm:p-10 max-w-md mx-auto my-auto">
-                <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-md mb-4 flex items-center justify-center bg-slate-50 ring-4 ring-emerald-500/10">
-                  {activeRoom.flagComponent ? (
-                    activeRoom.flagComponent
-                  ) : (
-                    <img src={activeRoom.bannerImage} alt={activeRoom.title} className="w-full h-full object-cover" />
-                  )}
-                </div>
+              <div className="h-full flex flex-col items-center justify-center text-center p-6 sm:p-10 max-w-lg mx-auto my-auto">
+                <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-[#eee3fc] shadow-[0_24px_60px_-18px_rgba(67,15,122,0.16)] p-7 sm:p-9 w-full flex flex-col items-center">
+                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-white shadow-md mb-4 flex items-center justify-center bg-[#f7f2fe] ring-4 ring-[#eee3fc]">
+                    {activeRoom.flagComponent ? (
+                      activeRoom.flagComponent
+                    ) : (
+                      <img src={activeRoom.bannerImage} alt={activeRoom.title} className="w-full h-full object-cover" />
+                    )}
+                  </div>
 
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 mb-1.5">
-                  Welcome to {activeRoom.title}
-                </h3>
-                
-                <p className="text-xs text-slate-500 leading-relaxed mb-6">
-                  Official community discussion hub for verified expats and travellers. Ask visa queries, share timeline experiences, or discuss settlement advice below!
-                </p>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#eee3fc] text-[#430f7a] text-[10.5px] font-extrabold uppercase tracking-wider mb-3">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
+                    Official Expat Channel
+                  </span>
 
-                <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setInputText("Hello everyone! Glad to join this community 👋")}
-                    className="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200/80 hover:border-emerald-300 text-slate-700 hover:text-emerald-800 text-xs font-semibold transition-all cursor-pointer shadow-2xs"
-                  >
-                    👋 "Hello everyone! Glad to join"
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setInputText("What are current visa processing times?")}
-                    className="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200/80 hover:border-emerald-300 text-slate-700 hover:text-emerald-800 text-xs font-semibold transition-all cursor-pointer shadow-2xs"
-                  >
-                    ⏱️ "What are current visa processing times?"
-                  </button>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-[#1b1233] mb-2 tracking-tight">
+                    Welcome to {activeRoom.title}
+                  </h3>
+                  
+                  <p className="text-xs sm:text-[13px] text-[#675f80] leading-relaxed mb-6">
+                    Official community discussion hub for verified expats and travellers. Ask visa queries, share timeline experiences, or discuss settlement advice below!
+                  </p>
+
+                  <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2.5 w-full">
+                    <button
+                      type="button"
+                      onClick={() => setInputText("Hello everyone! Glad to join this community 👋")}
+                      className="px-4 py-2.5 rounded-xl bg-[#faf8ff] hover:bg-[#f7f2fe] border border-[#eee3fc] hover:border-[#c4a6f0] text-[#1b1233] hover:text-[#430f7a] text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                    >
+                      👋 "Hello everyone! Glad to join"
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setInputText("What are current visa processing times?")}
+                      className="px-4 py-2.5 rounded-xl bg-[#faf8ff] hover:bg-[#f7f2fe] border border-[#eee3fc] hover:border-[#c4a6f0] text-[#1b1233] hover:text-[#430f7a] text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                    >
+                      ⏱️ "What are current visa processing times?"
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -1047,7 +1069,7 @@ export default function CommunityHub() {
                     return (
                       <div key={msg.id} className="flex items-end justify-end gap-2.5 pl-8 sm:pl-16 animate-in fade-in duration-150">
                         <div className="flex flex-col items-end max-w-[85%] sm:max-w-md">
-                          <div className="bg-gradient-to-r from-emerald-600 to-teal-600 text-white rounded-2xl rounded-tr-xs px-4 py-2.5 text-xs sm:text-sm shadow-xs leading-relaxed whitespace-pre-wrap">
+                          <div className="bg-gradient-to-r from-[#6b34b3] to-[#430f7a] text-white rounded-2xl rounded-tr-xs px-4 py-2.5 text-xs sm:text-sm shadow-sm leading-relaxed whitespace-pre-wrap">
                             {msg.text}
                           </div>
                           
@@ -1169,13 +1191,13 @@ export default function CommunityHub() {
                   }
                 }}
                 placeholder={currentUser.isLoggedIn ? "Type a message..." : "Type a message... (Sign in to chat)"}
-                className="flex-1 bg-slate-50 hover:bg-slate-100/70 focus:bg-white border border-slate-200/90 focus:border-[#00A86B] focus:ring-2 focus:ring-emerald-500/10 rounded-full px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none transition-all shadow-2xs"
+                className="flex-1 bg-[#f7f2fe]/70 hover:bg-[#f7f2fe] focus:bg-white border border-[#eee3fc] focus:border-[#6b34b3] focus:ring-2 focus:ring-[#430f7a]/10 rounded-full px-4 py-2.5 text-xs sm:text-sm text-[#1b1233] placeholder-[#675f80] outline-none transition-all"
               />
 
               <button
                 type="button"
                 onClick={handleSendMessage}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white flex items-center justify-center shadow-md shadow-emerald-500/20 transition-all active:scale-95 cursor-pointer shrink-0"
+                className="w-10 h-10 rounded-full bg-gradient-to-r from-[#6b34b3] to-[#430f7a] hover:brightness-110 text-white flex items-center justify-center shadow-[0_6px_18px_-4px_rgba(67,15,122,0.45)] transition-all active:scale-95 cursor-pointer shrink-0"
                 title="Send Message"
               >
                 <Send className="w-4 h-4 translate-x-0.5" />
@@ -1187,19 +1209,20 @@ export default function CommunityHub() {
         {/* COLUMN 3: RIGHT SIDEBAR (Real Group Details & Verified Travellers) */}
         <aside
           className={`
-            fixed xl:relative inset-y-0 right-0 z-40 w-[300px] sm:w-[320px] lg:w-[340px] bg-white border-l border-slate-200/80
+            fixed xl:relative inset-y-0 right-0 z-40 w-[300px] lg:w-[330px] bg-white border-l border-[#eceaf4]
             flex flex-col shrink-0 overflow-y-auto transition-transform duration-300 xl:translate-x-0 no-scrollbar shadow-xs xl:shadow-none
             ${showRightDetailsMobile ? 'translate-x-0 shadow-2xl' : 'translate-x-full xl:translate-x-0'}
           `}
         >
-          {/* Banner Hero */}
-          <div className="relative w-full h-36 sm:h-40 bg-slate-900 overflow-hidden shrink-0">
+          {/* Banner Hero with Safe Royal Gradient Backdrop */}
+          <div className="relative w-full h-36 sm:h-40 bg-gradient-to-br from-[#430f7a] via-[#6b34b3] to-[#2e0957] overflow-hidden shrink-0">
             <img
               src={activeRoom.bannerImage}
               alt={activeRoom.title}
               className="w-full h-full object-cover"
+              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1b1233]/75 via-[#430f7a]/20 to-transparent" />
             
             <button
               type="button"
@@ -1211,7 +1234,7 @@ export default function CommunityHub() {
           </div>
 
           <div className="px-5 relative">
-            <div className="w-14 h-14 rounded-full border-4 border-white shadow-md -mt-7 bg-white overflow-hidden flex items-center justify-center">
+            <div className="w-14 h-14 rounded-full border-4 border-white shadow-lg -mt-7 bg-white overflow-hidden flex items-center justify-center relative z-10">
               {activeRoom.flagComponent ? (
                 activeRoom.flagComponent
               ) : (
@@ -1221,17 +1244,17 @@ export default function CommunityHub() {
 
             <div className="mt-3">
               <div className="flex items-center gap-1.5">
-                <h2 className="text-base font-bold text-slate-900 leading-tight">
+                <h2 className="text-base font-extrabold text-[#1b1233] leading-tight">
                   {activeRoom.title}
                 </h2>
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-[#00b070] shrink-0" />
               </div>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
+              <p className="text-xs text-[#675f80] font-medium mt-0.5">
                 {totalMembersCount} Registered Expats • Public Group
               </p>
             </div>
 
-            <p className="text-xs text-slate-600 leading-relaxed mt-2.5">
+            <p className="text-xs text-[#675f80] leading-relaxed mt-2.5">
               {activeRoom.description}
             </p>
 
@@ -1239,12 +1262,12 @@ export default function CommunityHub() {
               type="button"
               onClick={handleToggleJoin}
               className={`
-                w-full mt-3.5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-xs active:scale-98 cursor-pointer
+                w-full mt-3.5 py-2.5 rounded-xl text-xs font-extrabold transition-all shadow-xs active:scale-98 cursor-pointer
                 ${currentUser.isExpert
                   ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
                   : activeRoom.isJoined
-                  ? 'bg-[#00A86B] hover:bg-[#00925d] text-white'
-                  : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                  ? 'bg-[#00b070] hover:bg-[#008f5a] text-white shadow-[0_6px_16px_-4px_rgba(0,176,112,0.4)]'
+                  : 'bg-gradient-to-r from-[#6b34b3] to-[#430f7a] hover:brightness-105 text-white shadow-[0_6px_16px_-4px_rgba(67,15,122,0.4)]'
                 }
               `}
             >
@@ -1254,15 +1277,15 @@ export default function CommunityHub() {
             </button>
           </div>
 
-          <div className="h-px bg-slate-100 my-4 mx-5" />
+          <div className="h-px bg-[#f1eef9] my-4 mx-5" />
 
           {/* Guidelines Mini Card */}
-          <div className="mx-5 p-3 rounded-2xl bg-slate-50/80 border border-slate-200/70 text-slate-700 text-xs space-y-2 mb-2">
-            <div className="flex items-center gap-1.5 text-slate-900 font-bold text-[11px]">
-              <Shield className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="mx-5 p-3.5 rounded-2xl bg-[#f7f2fe]/80 border border-[#eee3fc] text-[#1b1233] text-xs space-y-2 mb-3">
+            <div className="flex items-center gap-1.5 text-[#430f7a] font-extrabold text-[11px]">
+              <Shield className="w-3.5 h-3.5 text-[#430f7a]" />
               <span>Community Guidelines</span>
             </div>
-            <p className="text-[11px] text-slate-500 leading-relaxed">
+            <p className="text-[11px] text-[#675f80] leading-relaxed">
               100% peer-to-peer discussions for visa applicants and expats. Commercial promotions and expert solicitations are strictly prohibited.
             </p>
           </div>

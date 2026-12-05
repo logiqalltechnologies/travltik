@@ -23,68 +23,60 @@ const isHome = pathname === '/' || pathname === '';
       </a>
 
       <span class="hidden lg:block w-px h-6 bg-slate-200 shrink-0" aria-hidden="true"></span>
-
-      <nav class="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
-        <div class="relative group">
-          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f6f3ff] hover:text-[#581db5] transition cursor-pointer">
-            <span>Visa &amp; Immigration</span>
-            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#581db5] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
-            <div class="w-56 bg-white rounded-2xl border border-[#eceaf4] shadow-xl p-2 flex flex-col gap-0.5">
-              <a href="/visa" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>✨</span><span>AI Visa Engine</span></a>
-              <a href="/readiness" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>📊</span><span>Visa Readiness Check</span></a>
-              <a href="/find-experts" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
-              <a href="/find-experts?tab=visas" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🛂</span><span>Residency &amp; PR</span></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="relative group">
-          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f6f3ff] hover:text-[#581db5] transition cursor-pointer">
-            <span>Plan a Trip</span>
-            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#581db5] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
-            <div class="w-56 bg-white rounded-2xl border border-[#eceaf4] shadow-xl p-2 flex flex-col gap-0.5">
-              <a href="/planner" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🗺️</span><span>AI Trip Planner</span></a>
-              <a href="/tours" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>✈️</span><span>Holiday &amp; Cricket Tours</span></a>
-              <a href="/universities" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🎓</span><span>Universities &amp; Study</span></a>
-              <a href="/training/ielts" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>📝</span><span>IELTS Mock Training</span></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="relative group">
-          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f6f3ff] hover:text-[#581db5] transition cursor-pointer">
-            <span>Travel Services</span>
-            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#581db5] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
-            <div class="w-56 bg-white rounded-2xl border border-[#eceaf4] shadow-xl p-2 flex flex-col gap-0.5">
-              <a href="/ai-tools" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>⚡</span><span>AI Immigration Tools</span></a>
-              <a href="/jobs" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>💼</span><span>Global Jobs</span></a>
-              <a href="/forex" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>💱</span><span>Forex &amp; Rewards</span></a>
-              <a href="/escrow" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🔒</span><span>Escrow Protection</span></a>
-            </div>
-          </div>
-        </div>
-
-        <div class="relative group">
-          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f6f3ff] hover:text-[#581db5] transition cursor-pointer">
-            <span>Community</span>
-            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#581db5] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
-          </button>
-          <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
-            <div class="w-52 bg-white rounded-2xl border border-[#eceaf4] shadow-xl p-2 flex flex-col gap-0.5">
-              <a href="/community" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>💬</span><span>Community Hub</span></a>
-              <a href="/support" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🎧</span><span>Contact &amp; Support</span></a>
-              <a href="/tools" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🛠️</span><span>Tools Suite</span></a>
-            </div>
-          </div>
-        </div>
-      </nav>
     </div>
+
+    <nav class="hidden lg:flex items-center gap-1 ml-auto mr-2" aria-label="Primary Navigation">
+      <a href="/find-experts" class="inline-flex items-center px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition whitespace-nowrap">Find Experts</a>
+
+      <div class="relative group">
+        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition cursor-pointer">
+          <span>Visa &amp; Immigration</span>
+          <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#430f7a] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
+          <div class="w-56 bg-white rounded-2xl border border-[#eee3fc] shadow-xl p-2 flex flex-col gap-0.5">
+            <a href="/visa" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>✨</span><span>AI Visa Engine</span></a>
+            <a href="/readiness" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>📊</span><span>Visa Readiness Check</span></a>
+            <a href="/find-experts?tab=visas" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>🛂</span><span>Residency &amp; PR</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative group">
+        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition cursor-pointer">
+          <span>Plan a Trip</span>
+          <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#430f7a] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
+          <div class="w-56 bg-white rounded-2xl border border-[#eee3fc] shadow-xl p-2 flex flex-col gap-0.5">
+            <a href="/planner" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>🗺️</span><span>AI Trip Planner</span></a>
+            <a href="/tours" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>✈️</span><span>Holiday &amp; Cricket Tours</span></a>
+            <a href="/universities" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>🎓</span><span>Universities &amp; Study</span></a>
+            <a href="/training/ielts" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>📝</span><span>IELTS Mock Training</span></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative group">
+        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition cursor-pointer">
+          <span>Travel Services</span>
+          <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#430f7a] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
+          <div class="w-56 bg-white rounded-2xl border border-[#eee3fc] shadow-xl p-2 flex flex-col gap-0.5">
+            <a href="/ai-tools" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>⚡</span><span>AI Immigration Tools</span></a>
+            <a href="/jobs" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>💼</span><span>Global Jobs</span></a>
+            <a href="/forex" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>💱</span><span>Forex &amp; Rewards</span></a>
+            <a href="/escrow" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition"><span>🔒</span><span>Escrow Protection</span></a>
+          </div>
+        </div>
+      </div>
+
+      <a href="/community" class="inline-flex items-center px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">Community</a>
+
+      <a href="/ai-tools" class="inline-flex items-center px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">Tools</a>
+      <a href="/support" class="inline-flex items-center px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition">Contact</a>
+    </nav>
 
     <!-- 3. RIGHT: Search Icon + Sign In Pill / User Avatar Dropdown -->
     <div class="flex items-center gap-2.5 sm:gap-3 shrink-0 font-sans">
@@ -92,7 +84,7 @@ const isHome = pathname === '/' || pathname === '';
       <button 
         id="atlys-search-trigger" 
         type="button"
-        class="w-10 h-10 rounded-full flex items-center justify-center text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition cursor-pointer active:scale-95 focus:outline-none"
+        class="w-10 h-10 rounded-full flex items-center justify-center text-slate-800 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition cursor-pointer active:scale-95 focus:outline-none"
         aria-label="Search website (⌘K)"
         title="Search visas, experts, AI tools... (⌘K)"
       >
@@ -106,7 +98,7 @@ const isHome = pathname === '/' || pathname === '';
       <a
         id="az-sub-signin-btn"
         href="/login"
-        class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6c22c3] to-[#581db5] hover:brightness-105 text-white font-bold text-xs sm:text-sm shadow-[0_6px_18px_-4px_rgba(88,29,181,0.42)] transition active:scale-95 whitespace-nowrap"
+        class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6b34b3] to-[#430f7a] hover:brightness-105 text-white font-bold text-xs sm:text-sm shadow-[0_6px_18px_-4px_rgba(67,15,122,0.45)] transition active:scale-95 whitespace-nowrap"
       >
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/></svg>
         <span>Sign in</span>
