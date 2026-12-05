@@ -42,7 +42,7 @@ export default defineConfig({
       noExternal: ['lucide-react', 'firebase', 'firebase/app', 'firebase/auth', '@marsidev/react-turnstile'],
     },
     resolve: {
-      dedupe: ['react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
+      dedupe: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime'],
       alias: {
         '@': path.resolve(__dirname, './src'),
       },
@@ -52,6 +52,7 @@ export default defineConfig({
       include: [
         'react',
         'react-dom',
+        'react-dom/client',
         'react/jsx-runtime',
         'react/jsx-dev-runtime',
         'gsap',
