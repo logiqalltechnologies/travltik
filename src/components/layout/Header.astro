@@ -9,96 +9,123 @@ const isHome = pathname === '/' || pathname === '';
 
 <!-- Atlys-Style Clean Sticky Header matching Landing Page Theme -->
 <header id="main-header" class="sticky top-0 left-0 w-full z-40 bg-white backdrop-blur-md border-b border-[rgba(67,15,122,0.08)] shadow-[0_4px_20px_-8px_rgba(67,15,122,0.08)] transition-all duration-200">
-  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-3">
+  <div class="max-w-[1360px] mx-auto px-4 sm:px-8 h-[72px] flex items-center justify-between gap-4">
     
-    <!-- 1. LEFT: Abroad Zen Brand Logo -->
-    <div class="flex items-center shrink-0">
-      <a href="/" class="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1b1233] rounded-lg" aria-label="Abroad Zen Home">
+    <!-- 1. LEFT: Abroad Zen Brand Logo + Primary Dropdown Nav -->
+    <div class="flex items-center gap-5 lg:gap-6 min-w-0">
+      <a href="/" class="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#581db5] rounded-lg shrink-0" aria-label="Abroad Zen Home">
         <img 
           id="header-logo-img" 
           src="/logo.png?v=24" 
           alt="AbroadZen Logo" 
-          class="h-8 sm:h-10 lg:h-[42px] max-h-[44px] w-auto object-contain transition-transform group-hover:scale-[1.02] duration-150" 
+          class="h-8 sm:h-9 lg:h-[40px] max-h-[42px] w-auto object-contain transition-transform group-hover:scale-[1.02] duration-150" 
         />
       </a>
+
+      <span class="hidden lg:block w-px h-6 bg-slate-200 shrink-0" aria-hidden="true"></span>
+
+      <nav class="hidden lg:flex items-center gap-1" aria-label="Primary Navigation">
+        <div class="relative group">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f6f3ff] hover:text-[#581db5] transition cursor-pointer">
+            <span>Visa &amp; Immigration</span>
+            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#581db5] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
+            <div class="w-56 bg-white rounded-2xl border border-[#eceaf4] shadow-xl p-2 flex flex-col gap-0.5">
+              <a href="/visa" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>✨</span><span>AI Visa Engine</span></a>
+              <a href="/readiness" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>📊</span><span>Visa Readiness Check</span></a>
+              <a href="/find-experts" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
+              <a href="/find-experts?tab=visas" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🛂</span><span>Residency &amp; PR</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative group">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f6f3ff] hover:text-[#581db5] transition cursor-pointer">
+            <span>Plan a Trip</span>
+            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#581db5] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
+            <div class="w-56 bg-white rounded-2xl border border-[#eceaf4] shadow-xl p-2 flex flex-col gap-0.5">
+              <a href="/planner" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🗺️</span><span>AI Trip Planner</span></a>
+              <a href="/tours" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>✈️</span><span>Holiday &amp; Cricket Tours</span></a>
+              <a href="/universities" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🎓</span><span>Universities &amp; Study</span></a>
+              <a href="/training/ielts" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>📝</span><span>IELTS Mock Training</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative group">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f6f3ff] hover:text-[#581db5] transition cursor-pointer">
+            <span>Travel Services</span>
+            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#581db5] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
+            <div class="w-56 bg-white rounded-2xl border border-[#eceaf4] shadow-xl p-2 flex flex-col gap-0.5">
+              <a href="/ai-tools" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>⚡</span><span>AI Immigration Tools</span></a>
+              <a href="/jobs" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>💼</span><span>Global Jobs</span></a>
+              <a href="/forex" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>💱</span><span>Forex &amp; Rewards</span></a>
+              <a href="/escrow" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🔒</span><span>Escrow Protection</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative group">
+          <button type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13.5px] font-semibold text-slate-800 hover:bg-[#f6f3ff] hover:text-[#581db5] transition cursor-pointer">
+            <span>Community</span>
+            <svg class="w-3.5 h-3.5 text-slate-500 group-hover:text-[#581db5] group-hover:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="hidden group-hover:flex flex-col gap-0.5 absolute top-full left-0 pt-2 z-50">
+            <div class="w-52 bg-white rounded-2xl border border-[#eceaf4] shadow-xl p-2 flex flex-col gap-0.5">
+              <a href="/community" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>💬</span><span>Community Hub</span></a>
+              <a href="/support" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🎧</span><span>Contact &amp; Support</span></a>
+              <a href="/tools" class="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-[13px] font-semibold text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition"><span>🛠️</span><span>Tools Suite</span></a>
+            </div>
+          </div>
+        </div>
+      </nav>
     </div>
 
-    <!-- 2. CENTER: Navigation (Category 3D Icons ONLY on Home Page; Clean & Empty on Subpages) -->
-    {isHome && (
-      <nav class="hidden md:flex items-center justify-center gap-5 lg:gap-7 mt-2" aria-label="Platform Categories">
-        <a href="/?tab=all" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${(!Astro.url.searchParams.get('tab') || Astro.url.searchParams.get('tab') === 'all') ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
-          <img src="/icons/categories/all.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="All" />
-          <span>All</span>
-          {(!Astro.url.searchParams.get('tab') || Astro.url.searchParams.get('tab') === 'all') && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
-        </a>
-        <a href="/?tab=visas" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${Astro.url.searchParams.get('tab') === 'visas' ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
-          <img src="/icons/categories/visas.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="Residency" />
-          <span>Residency</span>
-          {Astro.url.searchParams.get('tab') === 'visas' && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
-        </a>
-        <a href="/jobs" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${Astro.url.searchParams.get('tab') === 'jobs' ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
-          <img src="/icons/categories/jobs.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="Jobs" />
-          <span>Jobs</span>
-          {Astro.url.searchParams.get('tab') === 'jobs' && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
-        </a>
-        <a href="/universities" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${(pathname.startsWith('/universities') || Astro.url.searchParams.get('tab') === 'universities') ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
-          <img src="/icons/categories/universities.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="Universities" />
-          <span>Universities</span>
-          {(pathname.startsWith('/universities') || Astro.url.searchParams.get('tab') === 'universities') && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
-        </a>
-        <a href="/tours" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${(pathname.startsWith('/tours') || Astro.url.searchParams.get('tab') === 'tours') ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
-          <img src="/icons/categories/tours.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="Tours" />
-          <span>Tours</span>
-          {(pathname.startsWith('/tours') || Astro.url.searchParams.get('tab') === 'tours') && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
-        </a>
-        <a href="/find-experts" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${(pathname.startsWith('/find-experts') || pathname.startsWith('/expert') || Astro.url.searchParams.get('tab') === 'experts') ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
-          <img src="/icons/categories/experts.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="Find Experts" />
-          <span>Find Experts</span>
-          {(pathname.startsWith('/find-experts') || pathname.startsWith('/expert') || Astro.url.searchParams.get('tab') === 'experts') && <span class="absolute -bottom-2 left-0 right-0 h-[3px] bg-[#1b1233] rounded-full"></span>}
-        </a>
-      </nav>
-    )}
-
-    <!-- 3. RIGHT: Visa Readiness, Tools, Community, Contact, Compact Search Button + Airbnb-Style Menu Pill -->
-    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 font-sans">
-      <a href="/readiness" class="hidden lg:inline-flex items-center px-3 py-2 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-100 transition whitespace-nowrap" title="AI Visa Readiness Check">Visa Readiness</a>
-      <a href="/ai-tools" class="hidden lg:inline-flex items-center px-3 py-2 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-100 transition whitespace-nowrap" title="AI Immigration Tools">Tools</a>
-      <a href="/community" class="hidden lg:inline-flex items-center px-3 py-2 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-100 transition whitespace-nowrap" title="Global Relocation Community">Community</a>
-      <a href="/support" class="hidden lg:inline-flex items-center px-3 py-2 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-100 transition whitespace-nowrap" title="Contact Us & 24/7 Support">Contact</a>
-      
+    <!-- 3. RIGHT: Search Icon + Sign In Pill / User Avatar Dropdown -->
+    <div class="flex items-center gap-2.5 sm:gap-3 shrink-0 font-sans">
       <!-- Compact Search Button -->
       <button 
         id="atlys-search-trigger" 
         type="button"
-        class="flex items-center gap-2 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full bg-white hover:bg-[#faf8fc] border border-[#ede9f6] hover:border-[#dccaf7] text-[#4b4268] hover:text-[#1e1338] transition-all duration-150 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95 group focus:outline-none focus:ring-2 focus:ring-[#1b1233]/20"
+        class="w-10 h-10 rounded-full flex items-center justify-center text-slate-800 hover:bg-[#f5f3ff] hover:text-[#581db5] transition cursor-pointer active:scale-95 focus:outline-none"
         aria-label="Search website (⌘K)"
         title="Search visas, experts, AI tools... (⌘K)"
       >
-        <svg class="w-3.5 h-3.5 text-[#1b1233] group-hover:scale-110 transition-transform shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+        <svg class="w-[19px] h-[19px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
           <circle cx="11" cy="11" r="8"></circle>
           <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
         </svg>
-        <span class="text-xs font-bold tracking-tight text-[#1b1233] group-hover:text-[#430f7a]">Search</span>
-        <kbd class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[9.5px] font-mono font-bold text-[#8b82a3] bg-[#faf8fc] border border-[#ede9f6] rounded shadow-2xs leading-none ml-0.5">⌘K</kbd>
       </button>
 
-      <!-- Airbnb-Style Unified Menu Pill (Hamburger + User Avatar) -->
+      <!-- Logged Out Sign In Pill -->
+      <a
+        id="az-sub-signin-btn"
+        href="/login"
+        class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6c22c3] to-[#581db5] hover:brightness-105 text-white font-bold text-xs sm:text-sm shadow-[0_6px_18px_-4px_rgba(88,29,181,0.42)] transition active:scale-95 whitespace-nowrap"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/></svg>
+        <span>Sign in</span>
+      </a>
+
+      <!-- Logged In User Pill (Shown when signed in) -->
       <div class="relative">
         <button 
           id="atlys-user-btn"
           type="button"
-          class="flex items-center gap-2.5 sm:gap-3 pl-3.5 sm:pl-4 pr-1.5 py-1.5 rounded-full border border-[#ede9f6] hover:border-[#dccaf7] hover:shadow-[0_4px_16px_rgba(67,15,122,0.12)] bg-white transition-all duration-150 cursor-pointer active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#1b1233]/20 min-h-[42px] sm:min-h-[44px]"
+          class="hidden items-center gap-2.5 pl-3.5 pr-1.5 py-1.5 rounded-full border border-[#ede9f6] hover:border-[#dccaf7] hover:shadow-[0_4px_16px_rgba(67,15,122,0.12)] bg-white transition-all duration-150 cursor-pointer active:scale-95 focus:outline-none min-h-[42px]"
           aria-label="Main navigation menu & user account"
           aria-expanded="false"
         >
-          <!-- Hamburger 3-Line Icon (Left) -->
-          <svg class="w-4 h-4 sm:w-[17px] sm:h-[17px] text-[#1b1233] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <svg class="w-4 h-4 text-[#1b1233] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
             <line x1="3" y1="6" x2="21" y2="6"></line>
             <line x1="3" y1="12" x2="21" y2="12"></line>
             <line x1="3" y1="18" x2="21" y2="18"></line>
           </svg>
-
-          <!-- User Avatar Circular Badge (Right) -->
           <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#370c63] hover:bg-[#430f7a] text-white flex items-center justify-center shrink-0 transition-colors shadow-2xs overflow-hidden">
             <!-- Logged Out SVG Icon -->
             <svg id="atlys-user-icon-svg" class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -131,18 +158,6 @@ const isHome = pathname === '/' || pathname === '';
             <div class="my-1 border-t border-slate-100"></div>
 
             <div class="px-2 pt-1">
-              <a href="/readiness" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
-                <span class="text-sm">🛡️</span>
-                <span>Visa Readiness</span>
-              </a>
-              <a href="/ai-tools" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
-                <span class="text-sm">⚡</span>
-                <span>AI Immigration Tools</span>
-              </a>
-              <a href="/community" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
-                <span class="text-sm">🌐</span>
-                <span>Community</span>
-              </a>
               <a href="/find-experts" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
                 <span class="text-sm">👨‍⚖️</span>
                 <span>Find Verified Experts</span>
@@ -154,6 +169,10 @@ const isHome = pathname === '/' || pathname === '';
               <a href="/universities" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
                 <span class="text-sm">🎓</span>
                 <span>Find Universities</span>
+              </a>
+              <a href="/ai-tools" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
+                <span class="text-sm">⚡</span>
+                <span>AI Immigration Tools</span>
               </a>
               <a href="/escrow" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
                 <span class="text-sm">🔒</span>
@@ -194,17 +213,9 @@ const isHome = pathname === '/' || pathname === '';
                 <span class="text-sm w-4 text-center">🎓</span>
                 <span>Find Universities</span>
               </a>
-              <a href="/readiness" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition">
-                <span class="text-sm w-4 text-center">🛡️</span>
-                <span>Visa Readiness</span>
-              </a>
               <a href="/ai-tools" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition">
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                 <span>AI Tools</span>
-              </a>
-              <a href="/community" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition">
-                <span class="text-sm w-4 text-center">🌐</span>
-                <span>Community</span>
               </a>
               <a href="/support" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition">
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
@@ -810,7 +821,11 @@ const isHome = pathname === '/' || pathname === '';
     const userAvatarImg = document.getElementById('atlys-user-avatar-img') as HTMLImageElement | null;
     const userAvatarLetters = document.getElementById('atlys-user-avatar-letters');
 
+    const subSignInBtn = document.getElementById('az-sub-signin-btn');
+
     if (isLoggedIn) {
+      if (subSignInBtn) subSignInBtn.classList.add('hidden');
+      if (userBtn) { userBtn.classList.remove('hidden'); userBtn.classList.add('flex'); }
       let displayName = 'User';
       let displayLetters = 'U';
       let dashboardHref = '/traveller/dashboard';
@@ -867,6 +882,8 @@ const isHome = pathname === '/' || pathname === '';
 
     } else {
       // Logged out
+      if (subSignInBtn) subSignInBtn.classList.remove('hidden');
+      if (userBtn) { userBtn.classList.add('hidden'); userBtn.classList.remove('flex'); }
       if (userIconSvg) userIconSvg.classList.remove('hidden');
       if (userAvatarWrap) {
         userAvatarWrap.classList.add('hidden');

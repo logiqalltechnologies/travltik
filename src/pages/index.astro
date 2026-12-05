@@ -191,22 +191,22 @@ section{padding:96px 0;position:relative}
 /* Airbnb Unified Header */
 .airbnb-header-wrap{position:sticky;top:0;z-index:100;background:#ffffff;border-bottom:1px solid rgba(67,15,122,0.08);box-shadow:0 4px 20px -8px rgba(67,15,122,0.08);transition:all .2s ease}
 .airbnb-header-inner{max-width:1440px;width:100%;margin:0 auto;padding:0 36px;box-sizing:border-box}
-.airbnb-top-row{display:flex;align-items:center;justify-content:space-between;min-height:84px;padding:12px 0 8px;gap:16px}
+.airbnb-top-row{display:flex;align-items:center;justify-content:space-between;min-height:76px;padding:12px 0 6px;gap:20px}
 .airbnb-logo{display:flex;align-items:center;flex:0 0 auto}
 .airbnb-logo img{height:42px;max-height:44px;width:auto;display:block;object-fit:contain}
-.airbnb-cat-tabs{display:flex;align-items:center;justify-content:center;gap:28px;margin:0;padding:0;list-style:none;flex:1}
-.airbnb-cat-tab{display:inline-flex;align-items:center;gap:8px;padding:10px 4px 12px 4px;background:transparent;border:none;color:#4b4268;font-weight:600;font-size:14.5px;position:relative;cursor:pointer;transition:all .2s ease;white-space:nowrap;user-select:none}
+.airbnb-cat-tabs{display:flex;align-items:center;justify-content:center;gap:34px;margin:0;padding:0;list-style:none;flex:1}
+.airbnb-cat-tab{display:inline-flex;align-items:center;gap:10px;padding:10px 4px 14px 4px;background:transparent;border:none;color:#4b4268;font-weight:600;font-size:15px;position:relative;cursor:pointer;transition:all .2s ease;white-space:nowrap;user-select:none}
 .airbnb-cat-tab:hover{color:#1b1233;background:transparent}
 .airbnb-cat-tab.active{color:#1b1233;font-weight:800;background:transparent;box-shadow:none;border:none}
 .airbnb-cat-tab::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:#1b1233;border-radius:99px;transform:scaleX(0);transition:transform .22s cubic-bezier(.2,0,0,1)}
 .airbnb-cat-tab.active::after{transform:scaleX(1)}
-.cat-nav-icon{height:30px;width:30px;max-width:32px;max-height:32px;object-fit:contain;display:block;flex-shrink:0;transition:transform .22s cubic-bezier(.16,1,.3,1),filter .22s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.06))}
+.cat-nav-icon{height:32px;width:32px;max-width:34px;max-height:34px;object-fit:contain;display:block;flex-shrink:0;transition:transform .22s cubic-bezier(.16,1,.3,1),filter .22s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.06))}
 .airbnb-cat-tab:hover .cat-nav-icon{transform:translateY(-2px) scale(1.09);filter:drop-shadow(0 4px 10px rgba(67,15,122,0.15))}
 .cat-nav-label{font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.015em;line-height:1}
 
-.airbnb-right-box{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;position:relative}
-.airbnb-host-link{font-size:13.5px;font-weight:500;color:#334155;padding:8px 11px;border-radius:9999px;text-decoration:none;transition:background-color .15s ease,color .15s ease;white-space:nowrap}
-.airbnb-host-link:hover{background-color:#f1f5f9;color:#0f172a}
+.airbnb-right-box{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:0 0 auto;position:relative}
+.airbnb-host-link{font-size:14px;font-weight:600;color:#222222;padding:10px 14px;border-radius:9999px;text-decoration:none;transition:background-color .15s ease;white-space:nowrap}
+.airbnb-host-link:hover{background-color:rgba(0,0,0,0.04)}
 .airbnb-globe-pill{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#222222;background:none;border:none;cursor:pointer;transition:background-color .15s ease}
 .airbnb-globe-pill:hover{background-color:rgba(0,0,0,0.04)}
 .airbnb-user-pill-btn{display:inline-flex;align-items:center;gap:11px;padding:6px 8px 6px 16px;min-height:44px;background:#ffffff;border:1px solid #ede9f6;border-radius:9999px;cursor:pointer;transition:all .2s ease;color:#1b1233}
@@ -830,35 +830,24 @@ section{padding:96px 0;position:relative}
 .airbnb-mobile-cat-row{display:none}
 .airbnb-mobile-search-pill{display:none}
 
-/* Desktop Only: Push category tabs slightly lower while keeping logo and right links anchored cleanly */
+/* Desktop Only: Push category tabs and search pill slightly lower while keeping logo and profile buttons anchored at the top */
 @media(min-width: 961px) {
   .airbnb-top-row {
     position: relative;
     align-items: flex-start;
-    min-height: 92px;
   }
   .airbnb-desktop-cat-nav {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    margin-top: 26px;
+    margin-top: 14px;
     z-index: 10;
   }
   .airbnb-cat-tabs {
-    gap: 26px;
+    gap: 40px;
   }
   .airbnb-search-bar-row {
-    padding: 24px 0 34px;
-  }
-}
-@media(min-width: 1320px) {
-  .airbnb-cat-tabs {
-    gap: 34px;
-  }
-}
-@media(max-width: 1200px) and (min-width: 961px) {
-  .airbnb-host-link {
-    display: none;
+    padding: 22px 0 34px;
   }
 }
 
@@ -873,7 +862,7 @@ section{padding:96px 0;position:relative}
   .airbnb-logo{flex:0 0 auto;display:flex;align-items:center}
   .airbnb-logo img{height:30px;max-height:32px;width:auto;display:block;object-fit:contain}
   .airbnb-desktop-cat-nav{display:none !important}
-  .airbnb-host-link{display:none !important}
+  .airbnb-host-link{padding:5px 10px;font-size:12px;font-weight:700}
   .airbnb-user-pill-btn{padding:5px 6px 5px 12px;gap:8px;min-height:38px}
   .airbnb-user-pill-btn svg.i{width:15px;height:15px}
   .airbnb-user-avatar{width:28px;height:28px;font-size:11px}
@@ -1378,286 +1367,581 @@ section{padding:96px 0;position:relative}
   }
 }
 /* ==========================================================================
-   TRAVLTIK MILESTONE HERO & 5-PILLAR TRUST BAR
+   ABROADZEN UNIFIED HEADER & HERO SECTION
    ========================================================================== */
-.travltik-hero-section {
-  padding: 44px 0 32px;
-  background: #ffffff;
-  overflow: hidden;
-  position: relative;
+.az-header-wrap{
+  position:sticky;
+  top:0;
+  z-index:180;
+  background:rgba(255,255,255,0.97);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid #eceaf4;
+  box-shadow:0 2px 14px -6px rgba(27,18,51,0.06);
 }
-.travltik-hero-grid {
-  display: grid;
-  grid-template-columns: 1fr 1.15fr;
-  align-items: center;
-  gap: 48px;
+.az-header-inner{
+  max-width:1360px;
+  width:100%;
+  margin:0 auto;
+  padding:0 32px;
+  height:74px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  box-sizing:border-box;
 }
-.travltik-hero-left {
-  max-width: 560px;
+.az-header-left{
+  display:flex;
+  align-items:center;
+  gap:24px;
+  min-width:0;
 }
-.travltik-hero-h1 {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(34px, 4.4vw, 54px);
-  font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.035em;
-  color: #0b1528;
-  margin: 0 0 18px;
+.az-header-logo{
+  display:flex;
+  align-items:center;
+  flex:0 0 auto;
 }
-.travltik-hero-accent {
-  color: #0052cc;
-  display: inline;
+.az-header-logo img{
+  height:40px;
+  max-height:42px;
+  width:auto;
+  display:block;
+  object-fit:contain;
 }
-.travltik-hero-desc {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: clamp(15px, 1.35vw, 17px);
-  line-height: 1.62;
-  color: #475569;
-  max-width: 500px;
-  margin: 0 0 28px;
-  font-weight: 500;
+.az-logo-divider{
+  width:1px;
+  height:24px;
+  background:#e2e8f0;
+  flex-shrink:0;
 }
-.travltik-hero-cta-group {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
+.az-nav-list{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  list-style:none;
+  margin:0;
+  padding:0;
 }
-.travltik-hero-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #0052cc;
-  color: #ffffff !important;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 700;
-  font-size: 15px;
-  padding: 13px 26px;
-  border-radius: 8px;
-  text-decoration: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(0, 82, 204, 0.28);
+.az-nav-item{
+  position:relative;
 }
-.travltik-hero-btn-primary:hover {
-  background: #0043a8;
-  transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(0, 82, 204, 0.35);
-  color: #ffffff !important;
+.az-nav-trigger{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:9px 13px;
+  border-radius:10px;
+  background:transparent;
+  border:none;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:14px;
+  font-weight:600;
+  color:#1e293b;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background-color .15s ease,color .15s ease;
 }
-.travltik-hero-btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: transparent;
-  color: #0052cc !important;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-weight: 700;
-  font-size: 15px;
-  text-decoration: none;
-  padding: 10px 4px;
-  transition: all 0.2s ease;
+.az-nav-trigger:hover,
+.az-nav-item.open .az-nav-trigger{
+  background:#f6f3ff;
+  color:#581db5;
 }
-.travltik-hero-btn-secondary:hover {
-  color: #003a94 !important;
-  gap: 9px;
+.az-nav-trigger svg{
+  width:13px;
+  height:13px;
+  color:#64748b;
+  transition:transform .18s ease,color .15s ease;
 }
-.travltik-hero-right {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  width: 100%;
+.az-nav-item.open .az-nav-trigger svg{
+  transform:rotate(180deg);
+  color:#581db5;
 }
-.travltik-hero-img-box {
-  width: 100%;
-  max-width: 680px;
-  border-radius: 24px;
-  overflow: hidden;
-  box-shadow: 0 24px 60px -16px rgba(11, 21, 40, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  display: flex;
-  background: #f8fafc;
-  aspect-ratio: 16 / 9.8;
+.az-nav-dropdown{
+  position:absolute;
+  top:calc(100% + 8px);
+  left:0;
+  min-width:236px;
+  background:#ffffff;
+  border:1px solid #eceaf4;
+  border-radius:18px;
+  box-shadow:0 20px 48px -12px rgba(27,18,51,0.18),0 2px 8px rgba(88,29,181,0.06);
+  padding:8px;
+  display:none;
+  flex-direction:column;
+  gap:2px;
+  z-index:260;
 }
-.travltik-hero-img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  object-position: center 25%;
+.az-nav-item:hover .az-nav-dropdown,
+.az-nav-item.open .az-nav-dropdown{
+  display:flex;
+}
+.az-nav-dropdown a{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:10px 12px;
+  border-radius:12px;
+  font-size:13.5px;
+  font-weight:600;
+  color:#1e293b;
+  text-decoration:none;
+  transition:background-color .14s ease,color .14s ease;
+}
+.az-nav-dropdown a:hover{
+  background:#f5f3ff;
+  color:#581db5;
+}
+.az-header-right{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex:0 0 auto;
+  position:relative;
+}
+.az-header-search-btn{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:transparent;
+  border:1px solid transparent;
+  display:grid;
+  place-items:center;
+  color:#1e293b;
+  cursor:pointer;
+  transition:background-color .15s ease,border-color .15s ease,color .15s ease;
+}
+.az-header-search-btn:hover{
+  background:#f5f3ff;
+  border-color:#e9d5ff;
+  color:#581db5;
+}
+.az-header-search-btn svg{
+  width:19px;
+  height:19px;
+}
+.az-signin-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 20px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#6c22c3 0%,#581db5 100%);
+  color:#ffffff !important;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:14px;
+  font-weight:700;
+  text-decoration:none;
+  box-shadow:0 6px 18px -4px rgba(88,29,181,0.42);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+  white-space:nowrap;
+}
+.az-signin-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 24px -4px rgba(88,29,181,0.52);
+  filter:brightness(1.05);
+}
+.az-signin-btn svg{
+  width:16px;
+  height:16px;
+}
+.az-mobile-burger{
+  display:none;
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  border:1px solid #e2e8f0;
+  background:#ffffff;
+  color:#0f172a;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.az-mobile-drawer{
+  display:none;
+  position:absolute;
+  top:100%;
+  left:0;
+  right:0;
+  background:#ffffff;
+  border-bottom:1px solid #eceaf4;
+  box-shadow:0 18px 40px -10px rgba(15,23,42,0.16);
+  padding:14px 20px 20px;
+  z-index:240;
+  flex-direction:column;
+  gap:10px;
+}
+.az-mobile-drawer.open{
+  display:flex;
+}
+.az-mobile-drawer-group h6{
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:0.06em;
+  color:#64748b;
+  font-weight:800;
+  margin:6px 0 4px;
+}
+.az-mobile-drawer-links{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:6px;
+}
+.az-mobile-drawer-links a{
+  padding:8px 10px;
+  border-radius:10px;
+  background:#f8fafc;
+  color:#0f172a;
+  font-size:13px;
+  font-weight:600;
+  text-decoration:none;
 }
 
-/* 5-Pillar Trust Bar Under Hero */
-.travltik-trust-bar-section {
-  padding: 12px 0;
-  background: #ffffff;
-  border-top: 1px solid #eef2f6;
-  border-bottom: 1px solid #eef2f6;
+/* NEW HERO SECTION */
+.az-hero-section{
+  position:relative;
+  background:linear-gradient(180deg,#ffffff 0%,#f8f5ff 52%,#efe8fe 100%);
+  overflow:visible;
+  padding:34px 0 0;
 }
-.travltik-trust-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0;
+.az-hero-bg-wrap{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:1;
 }
-.travltik-trust-item {
-  padding: 2px 14px;
-  border-right: 1px solid #eef2f6;
-  box-sizing: border-box;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  will-change: transform;
+.az-hero-skyline-img{
+  position:absolute;
+  top:0;
+  right:0;
+  width:72%;
+  height:100%;
+  object-fit:cover;
+  object-position:right center;
+  opacity:0.96;
 }
-.travltik-trust-item:hover {
-  transform: translateY(-3px);
+.az-hero-left-fade{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,#ffffff 0%,rgba(255,255,255,0.97) 26%,rgba(248,245,255,0.86) 44%,rgba(241,234,254,0.22) 64%,rgba(239,232,254,0) 82%);
 }
-.travltik-trust-item:last-child {
-  border-right: none;
+.az-hero-bottom-fade{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:92px;
+  background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(246,242,255,0.72) 55%,#ffffff 100%);
 }
-.travltik-trust-icon-box {
-  width: 38px;
-  height: 38px;
-  border-radius: 12px;
-  background: linear-gradient(145deg, #ffffff 0%, #f5f3ff 100%);
-  border: 1.5px solid rgba(67, 15, 122, 0.12);
-  box-shadow: 0 8px 18px -6px rgba(67, 15, 122, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 8px;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+.az-hero-inner{
+  position:relative;
+  z-index:12;
+  max-width:1360px;
+  margin:0 auto;
+  padding:10px 32px 46px;
+  box-sizing:border-box;
 }
-.travltik-trust-item:hover .travltik-trust-icon-box {
-  transform: translateY(-2px) scale(1.06);
-  border-color: rgba(67, 15, 122, 0.25);
-  box-shadow: 0 12px 22px -8px rgba(67, 15, 122, 0.24), inset 0 1px 0 rgba(255, 255, 255, 1);
+.az-hero-content{
+  max-width:820px;
 }
-.travltik-trust-icon-box svg {
-  width: 20px;
-  height: 20px;
-  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.12));
+.az-hero-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 14px;
+  border-radius:999px;
+  background:#e6f9f0;
+  border:1px solid rgba(16,185,129,0.22);
+  color:#047857;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:12.5px;
+  font-weight:700;
+  margin-bottom:14px;
 }
-.travltik-trust-title {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #0b1528;
-  margin: 0 0 3px;
-  letter-spacing: -0.015em;
-  line-height: 1.2;
+.az-hero-badge-dot{
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#10b981;
+  flex-shrink:0;
 }
-.travltik-trust-sub {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: #64748b;
-  margin: 0;
-  font-weight: 500;
+.az-hero-h1{
+  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:clamp(34px,4.5vw,54px);
+  font-weight:800;
+  line-height:1.08;
+  letter-spacing:-0.032em;
+  color:#0b1528;
+  margin:0 0 10px;
+}
+.az-hero-go{
+  font-style:italic;
+  color:#6c22c3;
+  font-weight:800;
+}
+.az-hero-sub{
+  font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
+  font-size:clamp(15px,1.4vw,18px);
+  line-height:1.5;
+  color:#475569;
+  font-weight:500;
+  margin:0 0 26px;
+  max-width:600px;
 }
 
-@media (max-width: 1100px) {
-  .travltik-hero-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
-  .travltik-trust-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 20px;
-  }
-  .travltik-trust-item {
-    border-right: none;
-    padding: 10px;
+/* Tabbed Floating Card */
+.az-hero-search-wrap{
+  max-width:810px;
+  position:relative;
+  z-index:20;
+}
+.az-hero-tabs{
+  display:inline-flex;
+  align-items:stretch;
+  background:rgba(255,255,255,0.92);
+  backdrop-filter:blur(10px);
+  border-radius:16px 16px 0 0;
+  overflow:hidden;
+  box-shadow:0 -4px 16px -4px rgba(27,18,51,0.06);
+  border:1px solid rgba(255,255,255,0.9);
+  border-bottom:none;
+}
+.az-hero-tab{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 20px;
+  border:none;
+  border-right:1px solid #f1f5f9;
+  background:transparent;
+  color:#1e293b;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  white-space:nowrap;
+  transition:background-color .16s ease,color .16s ease;
+}
+.az-hero-tab:last-child{
+  border-right:none;
+}
+.az-hero-tab svg{
+  width:17px;
+  height:17px;
+  color:#581db5;
+  flex-shrink:0;
+}
+.az-hero-tab:hover:not(.active){
+  background:#f8f5ff;
+  color:#581db5;
+}
+.az-hero-tab.active{
+  background:linear-gradient(135deg,#6c22c3 0%,#581db5 100%);
+  color:#ffffff;
+}
+.az-hero-tab.active svg{
+  color:#ffffff;
+}
+.az-hero-card{
+  background:#ffffff;
+  border-radius:0 22px 22px 22px;
+  padding:18px 20px 20px;
+  box-shadow:0 24px 60px -12px rgba(45,22,94,0.16),0 0 0 1px rgba(108,34,195,0.06);
+  position:relative;
+  overflow:visible;
+}
+.az-hero-fields-row{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:14px;
+  margin-bottom:14px;
+}
+.az-hero-field{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+}
+.az-hero-field.c-drop.open{
+  z-index:260;
+}
+.az-hero-field .pill-drop-menu{
+  min-width:310px;
+  max-width:360px;
+}
+@media(max-width:920px){
+  .az-hero-field .pill-drop-menu{
+    min-width:100% !important;
+    max-width:100% !important;
+    left:0 !important;
+    right:0 !important;
   }
 }
-@media (max-width: 768px) {
-  .travltik-hero-section {
-    padding: 20px 0 16px;
-  }
-  .travltik-hero-grid {
-    grid-template-columns: 1fr;
-    gap: 20px;
-    text-align: left;
-  }
-  .travltik-hero-h1 {
-    font-size: clamp(26px, 7vw, 32px) !important;
-    line-height: 1.16 !important;
-    margin: 0 0 10px !important;
-    letter-spacing: -0.03em !important;
-  }
-  .travltik-hero-desc {
-    font-size: 14px !important;
-    line-height: 1.55 !important;
-    margin: 0 0 18px !important;
-    max-width: 100% !important;
-  }
-  .travltik-hero-cta-group {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 10px !important;
-    width: 100% !important;
-    align-items: stretch !important;
-  }
-  .travltik-hero-btn-primary {
-    width: 100% !important;
-    justify-content: center !important;
-    text-align: center !important;
-    padding: 13px 20px !important;
-    font-size: 15px !important;
-    border-radius: 10px !important;
-    box-sizing: border-box !important;
-  }
-  .travltik-hero-btn-secondary {
-    width: 100% !important;
-    justify-content: center !important;
-    text-align: center !important;
-    padding: 8px 12px !important;
-    font-size: 14px !important;
-    box-sizing: border-box !important;
-  }
-  .travltik-hero-right {
-    justify-content: center !important;
-    width: 100% !important;
-  }
-  .travltik-hero-img-box {
-    max-width: 100% !important;
-    border-radius: 18px !important;
-    aspect-ratio: 16 / 10.5 !important;
-    margin-top: 14px !important;
-    box-shadow: 0 12px 28px -10px rgba(11, 21, 40, 0.14) !important;
-  }
-  .travltik-trust-bar-section {
-    padding: 20px 0;
-  }
-  .travltik-trust-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 10px !important;
-  }
-  .travltik-trust-item {
-    background: #f8fafc !important;
-    border: 1px solid #eef2f6 !important;
-    border-radius: 12px !important;
-    padding: 12px 10px !important;
-    border-right: 1px solid #eef2f6 !important;
-  }
-  .travltik-trust-icon-box {
-    width: 36px !important;
-    height: 36px !important;
-    margin-bottom: 10px !important;
-  }
-  .travltik-trust-icon-box svg {
-    width: 17px !important;
-    height: 17px !important;
-  }
-  .travltik-trust-title {
-    font-size: 13px !important;
-  }
-  .travltik-trust-sub {
-    font-size: 11.5px !important;
-    line-height: 1.4 !important;
-  }
+.az-field-label{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:12px;
+  font-weight:700;
+  color:#1e293b;
+  line-height:1.2;
 }
-@media (max-width: 480px) {
-  .travltik-trust-grid {
-    grid-template-columns: 1fr !important;
-    gap: 10px !important;
-  }
+.az-field-box{
+  width:100%;
+  height:46px;
+  padding:0 12px;
+  border-radius:12px;
+  border:1px solid #e2e8f0;
+  background:#ffffff;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  cursor:pointer;
+  box-sizing:border-box;
+  transition:border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+  text-align:left;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+.az-field-box:hover,
+.az-hero-field.c-drop.open .az-field-box{
+  border-color:#7c3aed;
+  box-shadow:0 0 0 3px rgba(108,34,195,0.09);
+}
+.az-field-icon{
+  width:17px;
+  height:17px;
+  color:#6c22c3;
+  flex-shrink:0;
+}
+.az-field-val{
+  flex:1;
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  font-size:13.5px;
+  font-weight:600;
+  color:#0f172a;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.az-field-val .flag-icon{
+  width:18px;
+  height:13px;
+  border-radius:2px;
+  object-fit:cover;
+  flex-shrink:0;
+}
+.az-hero-cta-btn{
+  width:100%;
+  height:48px;
+  border-radius:9999px;
+  border:none;
+  background:linear-gradient(90deg,#5b19b6 0%,#6c22c3 100%);
+  color:#ffffff;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:15.5px;
+  font-weight:700;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  cursor:pointer;
+  box-shadow:0 8px 24px -4px rgba(108,34,195,0.42);
+  transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
+}
+.az-hero-cta-btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 12px 28px -4px rgba(108,34,195,0.52);
+  filter:brightness(1.06);
+}
+.az-hero-cta-btn svg{
+  width:18px;
+  height:18px;
+}
+
+/* Curved White Wave & 4-Pillar Trust Strip */
+.az-hero-wave-trust{
+  position:relative;
+  z-index:10;
+  background:#ffffff;
+  border-bottom:1px solid #f1f5f9;
+  padding:18px 0 22px;
+}
+.az-hero-wave-svg{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:100%;
+  width:100%;
+  height:44px;
+  display:block;
+  pointer-events:none;
+}
+.az-trust-strip-grid{
+  max-width:1280px;
+  margin:0 auto;
+  padding:0 32px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
+  align-items:center;
+  box-sizing:border-box;
+}
+.az-trust-pill{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+}
+.az-trust-pill-icon{
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.az-trust-pill-icon svg{
+  width:28px;
+  height:28px;
+}
+.az-trust-pill-text{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:14px;
+  font-weight:600;
+  color:#1e293b;
+  line-height:1.3;
+}
+
+@media(max-width:1040px){
+  .az-header-inner{padding:0 20px}
+  .az-nav-trigger{padding:8px 9px;font-size:13px}
+  .az-hero-skyline-img{width:85%;opacity:0.65}
+  .az-hero-left-fade{background:linear-gradient(90deg,#ffffff 0%,rgba(255,255,255,0.95) 45%,rgba(248,245,255,0.65) 75%,rgba(239,232,254,0.2) 100%)}
+}
+@media(max-width:920px){
+  .az-logo-divider,.az-nav-list{display:none}
+  .az-mobile-burger{display:inline-flex}
+  .az-hero-fields-row{grid-template-columns:1fr;gap:12px}
+  .az-hero-tabs{display:grid;grid-template-columns:repeat(2,1fr);width:100%;border-radius:16px 16px 0 0}
+  .az-hero-tab{justify-content:center;padding:11px 12px;font-size:12.5px;border-bottom:1px solid #f1f5f9}
+  .az-hero-card{border-radius:0 0 20px 20px;padding:16px}
+  .az-trust-strip-grid{grid-template-columns:repeat(2,1fr);gap:14px;padding:0 20px}
+  .az-trust-pill{justify-content:flex-start}
+}
+@media(max-width:640px){
+  .az-header-inner{height:64px;padding:0 16px}
+  .az-header-logo img{height:34px}
+  .az-signin-btn{padding:8px 14px;font-size:13px}
+  .az-hero-section{padding:20px 0 0}
+  .az-hero-inner{padding:6px 16px 32px}
+  .az-hero-skyline-img{width:100%;opacity:0.25}
+  .az-hero-left-fade{background:linear-gradient(180deg,rgba(255,255,255,0.94) 0%,rgba(248,245,255,0.88) 100%)}
+  .az-hero-h1{font-size:clamp(28px,8vw,34px)}
+  .az-hero-sub{font-size:14.5px;margin-bottom:18px}
+  .az-trust-strip-grid{grid-template-columns:1fr;gap:10px;padding:0 16px}
+  .az-hero-wave-svg{height:24px}
 }
 /* hero - Airbnb clean pure white */
 .hero{padding:40px 0 80px;background:#ffffff;overflow:hidden}
@@ -2654,483 +2938,416 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
 <symbol id="user" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
 </defs></svg>
 
-<!-- Airbnb Unified Header -->
-<header class="airbnb-header-wrap" id="hd">
-  <div class="airbnb-header-inner">
-    <!-- Row 1: Logo | Category Tabs | User Pill -->
-    <div class="airbnb-top-row">
-      <div class="airbnb-logo">
-        <a href="/"><img src="/logo.png?v=24" alt="AbroadZen" /></a>
-      </div>
-
-      <!-- Center Category Navigation (TravlTik Core Platform Categories with Custom 3D Icons) -->
-      <nav class="airbnb-desktop-cat-nav" aria-label="Categories">
-        <ul class="airbnb-cat-tabs">
-          <li>
-            <button type="button" class="airbnb-cat-tab active" data-tab="experts" aria-label="Find Experts">
-              <img src="/icons/categories/experts.svg" class="cat-nav-icon" alt="Find Experts" />
-              <span class="cat-nav-label">Find Experts</span>
+<!-- AbroadZen Unified Header -->
+<header class="az-header-wrap" id="hd">
+  <div class="az-header-inner">
+    <div class="az-header-left">
+      <a href="/" class="az-header-logo" aria-label="AbroadZen Home">
+        <img src="/logo.png?v=24" alt="AbroadZen" />
+      </a>
+      <span class="az-logo-divider" aria-hidden="true"></span>
+      <nav aria-label="Primary Navigation">
+        <ul class="az-nav-list">
+          <li class="az-nav-item">
+            <button type="button" class="az-nav-trigger">
+              <span>Visa &amp; Immigration</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
+            <div class="az-nav-dropdown">
+              <a href="/visa"><span>✨</span><span>AI Visa Engine</span></a>
+              <a href="/readiness"><span>📊</span><span>Visa Readiness Check</span></a>
+              <a href="/find-experts"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
+              <a href="/find-experts?tab=visas"><span>🛂</span><span>Residency &amp; PR</span></a>
+            </div>
           </li>
-          <li>
-            <button type="button" class="airbnb-cat-tab" data-tab="universities" aria-label="Universities">
-              <img src="/icons/categories/universities.svg" class="cat-nav-icon" alt="Universities" />
-              <span class="cat-nav-label">Universities</span>
+          <li class="az-nav-item">
+            <button type="button" class="az-nav-trigger">
+              <span>Plan a Trip</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
+            <div class="az-nav-dropdown">
+              <a href="/planner"><span>🗺️</span><span>AI Trip Planner</span></a>
+              <a href="/tours"><span>✈️</span><span>Holiday &amp; Cricket Tours</span></a>
+              <a href="/universities"><span>🎓</span><span>Universities &amp; Study</span></a>
+              <a href="/training/ielts"><span>📝</span><span>IELTS Mock Training</span></a>
+            </div>
           </li>
-          <li>
-            <button type="button" class="airbnb-cat-tab" data-tab="jobs" aria-label="Jobs">
-              <img src="/icons/categories/jobs.svg" class="cat-nav-icon" alt="Jobs" />
-              <span class="cat-nav-label">Jobs</span>
+          <li class="az-nav-item">
+            <button type="button" class="az-nav-trigger">
+              <span>Travel Services</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
+            <div class="az-nav-dropdown">
+              <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
+              <a href="/jobs"><span>💼</span><span>Global Jobs</span></a>
+              <a href="/forex"><span>💱</span><span>Forex &amp; Rewards</span></a>
+              <a href="/escrow"><span>🔒</span><span>Escrow Protection</span></a>
+            </div>
           </li>
-          <li>
-            <button type="button" class="airbnb-cat-tab" data-tab="tours" aria-label="Tours">
-              <img src="/icons/categories/tours.svg" class="cat-nav-icon" alt="Tours" />
-              <span class="cat-nav-label">Tours</span>
+          <li class="az-nav-item">
+            <button type="button" class="az-nav-trigger">
+              <span>Community</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
             </button>
-          </li>
-          <li>
-            <button type="button" class="airbnb-cat-tab" data-tab="visas" aria-label="Residency">
-              <img src="/icons/categories/visas.svg" class="cat-nav-icon" alt="Residency" />
-              <span class="cat-nav-label">Residency</span>
-            </button>
+            <div class="az-nav-dropdown">
+              <a href="/community"><span>💬</span><span>Community Hub</span></a>
+              <a href="/support"><span>🎧</span><span>Contact &amp; Support</span></a>
+              <a href="/tools"><span>🛠️</span><span>Tools Suite</span></a>
+            </div>
           </li>
         </ul>
       </nav>
+    </div>
 
-      <!-- Right Side Actions -->
-      <div class="airbnb-right-box">
-        <a href="/readiness" class="airbnb-host-link" title="AI Visa Readiness Check">Visa Readiness</a>
-        <a href="/ai-tools" class="airbnb-host-link" title="AI Immigration Tools">Tools</a>
-        <a href="/community" class="airbnb-host-link" title="Global Relocation Community">Community</a>
-        <a href="/support" class="airbnb-host-link" title="Contact Us & 24/7 Support">Contact</a>
-        <button type="button" class="airbnb-user-pill-btn" id="airbnb-user-pill-btn" aria-label="User Menu" aria-haspopup="true">
-          <svg class="i" style="width:16px;height:16px;"><use href="#menu"/></svg>
-          <div class="airbnb-user-avatar" id="home-user-avatar-circle">
-            <svg id="home-user-default-icon" class="i" style="width:16px;height:16px;color:#fff"><use href="#user-check"/></svg>
-            <span id="home-user-avatar-letters" style="display:none;color:#fff;font-weight:700;font-size:12px;"></span>
+    <!-- Right Actions -->
+    <div class="az-header-right">
+      <button type="button" class="az-header-search-btn" id="az-header-search-btn" aria-label="Search destinations & experts" title="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+
+      <!-- Logged Out Sign In Pill -->
+      <a href="/login" class="az-signin-btn" id="az-header-signin-btn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0-4-4 4 4 0 0 0 4 4Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/></svg>
+        <span>Sign in</span>
+      </a>
+
+      <!-- Logged In User Pill (Shown automatically by syncHomeAuth) -->
+      <button type="button" class="airbnb-user-pill-btn" id="airbnb-user-pill-btn" aria-label="User Menu" aria-haspopup="true" style="display:none;">
+        <svg class="i" style="width:16px;height:16px;"><use href="#menu"/></svg>
+        <div class="airbnb-user-avatar" id="home-user-avatar-circle">
+          <svg id="home-user-default-icon" class="i" style="width:16px;height:16px;color:#fff"><use href="#user-check"/></svg>
+          <span id="home-user-avatar-letters" style="display:none;color:#fff;font-weight:700;font-size:12px;"></span>
+        </div>
+      </button>
+
+      <button type="button" class="az-mobile-burger" id="az-mobile-burger" aria-label="Toggle Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+
+      <!-- User Account Dropdown Menu -->
+      <div class="airbnb-dropdown-menu" id="airbnb-dropdown-menu">
+        <div id="home-menu-logged-out" style="display:flex;flex-direction:column;">
+          <div style="padding:4px 6px;">
+            <a href="/signup" class="bold-link" style="color:#00b070;font-weight:800;">Sign up</a>
+            <a href="/login" style="color:#1b1233;font-weight:600;">Log in</a>
           </div>
-        </button>
-
-        <!-- Dropdown Menu -->
-        <div class="airbnb-dropdown-menu" id="airbnb-dropdown-menu">
-          <!-- 1. Logged Out View -->
-          <div id="home-menu-logged-out" style="display:flex;flex-direction:column;">
-            <div style="padding:4px 6px;">
-              <a href="/signup" class="bold-link" style="color:#00b070;font-weight:800;">Sign up</a>
-              <a href="/login" style="color:#1b1233;font-weight:600;">Log in</a>
-            </div>
-            <div class="airbnb-dropdown-divider"></div>
-            <div style="padding:2px 6px;">
-              <a href="/readiness"><span>🛡️</span><span>Visa Readiness</span></a>
-              <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
-              <a href="/community"><span>🌐</span><span>Community</span></a>
-              <a href="/find-experts"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
-              <a href="/jobs"><span>💼</span><span>Find Jobs</span></a>
-              <a href="/universities"><span>🎓</span><span>Find Universities</span></a>
-              <a href="/escrow"><span>🔒</span><span>Milestone Escrow Protection</span></a>
-            </div>
-            <div class="airbnb-dropdown-divider"></div>
-            <div style="padding:2px 6px 4px;">
-              <a href="/support"><span>💬</span><span>Help &amp; Support</span></a>
-            </div>
+          <div class="airbnb-dropdown-divider"></div>
+          <div style="padding:2px 6px;">
+            <a href="/find-experts"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
+            <a href="/jobs"><span>💼</span><span>Find Jobs</span></a>
+            <a href="/universities"><span>🎓</span><span>Find Universities</span></a>
+            <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
+            <a href="/escrow"><span>🔒</span><span>Milestone Escrow Protection</span></a>
           </div>
+          <div class="airbnb-dropdown-divider"></div>
+          <div style="padding:2px 6px 4px;">
+            <a href="/support"><span>💬</span><span>Help &amp; Support</span></a>
+          </div>
+        </div>
 
-          <!-- 2. Logged In View -->
-          <div id="home-menu-logged-in" style="display:none;flex-direction:column;">
-            <div style="padding:10px 14px;border-bottom:1px solid #ede9f6;background:#faf8fc;border-radius:14px 14px 0 0;">
-              <div style="font-size:10px;color:#8b82a3;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;">Signed in as</div>
-              <div id="home-menu-username" style="font-size:13px;font-weight:800;color:#1b1233;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">User</div>
-            </div>
-            <div style="padding:4px 6px;">
-              <a id="home-menu-dashboard-link" href="/traveller/dashboard"><span>📊</span><span>My Dashboard</span></a>
-              <a href="/readiness"><span>🛡️</span><span>Visa Readiness</span></a>
-              <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
-              <a href="/community"><span>🌐</span><span>Community</span></a>
-              <a href="/find-experts"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
-              <a href="/jobs"><span>💼</span><span>Find Jobs</span></a>
-              <a href="/universities"><span>🎓</span><span>Find Universities</span></a>
-              <a href="/support"><span>💬</span><span>Help &amp; Support</span></a>
-            </div>
-            <div class="airbnb-dropdown-divider"></div>
-            <div style="padding:2px 6px 4px;">
-              <button id="home-menu-logout-btn" type="button" style="display:flex;align-items:center;gap:10px;width:calc(100% - 12px);margin:2px 6px;padding:8px 14px;font-size:13px;color:#e11d48;font-weight:700;border-radius:12px;background:none;border:none;cursor:pointer;text-align:left;">
-                <span>🚪</span><span>Log out</span>
-              </button>
-            </div>
+        <div id="home-menu-logged-in" style="display:none;flex-direction:column;">
+          <div style="padding:10px 14px;border-bottom:1px solid #ede9f6;background:#faf8fc;border-radius:14px 14px 0 0;">
+            <div style="font-size:10px;color:#8b82a3;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;">Signed in as</div>
+            <div id="home-menu-username" style="font-size:13px;font-weight:800;color:#1b1233;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">User</div>
+          </div>
+          <div style="padding:4px 6px;">
+            <a id="home-menu-dashboard-link" href="/traveller/dashboard"><span>📊</span><span>My Dashboard</span></a>
+            <a href="/find-experts"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
+            <a href="/jobs"><span>💼</span><span>Find Jobs</span></a>
+            <a href="/universities"><span>🎓</span><span>Find Universities</span></a>
+            <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
+            <a href="/support"><span>💬</span><span>Help &amp; Support</span></a>
+          </div>
+          <div class="airbnb-dropdown-divider"></div>
+          <div style="padding:2px 6px 4px;">
+            <button id="home-menu-logout-btn" type="button" style="display:flex;align-items:center;gap:10px;width:calc(100% - 12px);margin:2px 6px;padding:8px 14px;font-size:13px;color:#e11d48;font-weight:700;border-radius:12px;background:none;border:none;cursor:pointer;text-align:left;">
+              <span>🚪</span><span>Log out</span>
+            </button>
           </div>
         </div>
       </div>
     </div>
-    <!-- Row 2: Centered Floating Search Pill Bar -->
-    <div class="airbnb-search-bar-row">
-      <div class="airbnb-pill-search">
-        <!-- Field 1: Service -->
-        <div class="airbnb-pill-segment c-drop" id="pill-service-drop">
-          <div class="pill-label-row">
-            <label>Service</label>
-          </div>
-          <button type="button" class="pill-drop-btn c-drop-trigger" id="pill-service-btn">
-            <span class="pill-drop-val" id="pill-service-val-text"><span class="pill-placeholder">Select Service</span></span>
-            <svg class="i pill-drop-chv"><use href="#chevron-down"/></svg>
-          </button>
-          <input type="hidden" id="q" value="" />
-          <div class="pill-drop-menu" id="pill-service-menu">
-            <div class="pill-menu-eyebrow">Suggested services</div>
-            <div class="c-drop-search-wrap">
-              <input type="text" class="c-drop-search" placeholder="Search services, visas or job drives..." onclick="event.stopPropagation()" />
-            </div>
-            
-            <div class="c-drop-opt on" data-v="" data-tab="tours">
-              <div class="pill-icon-tile" style="background:#eff6ff;">🌐</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">All Services</div>
-                <div class="pill-item-sub">Explore all programs</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
+  </div>
 
-            <div class="c-drop-opt" data-v="Holiday Tours & Travel" data-tab="tours" data-icon="✈️">
-              <div class="pill-icon-tile" style="background:#f0f9ff;">✈️</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">Tours &amp; Travel</div>
-                <div class="pill-item-sub">Holiday trips &amp; cricket tours</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
-
-            <div class="c-drop-opt" data-v="Direct Job Drives 2026" data-tab="jobs" data-icon="💼">
-              <div class="pill-icon-tile" style="background:#ecfdf5;">💼</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">Jobs &amp; Work</div>
-                <div class="pill-item-sub">Verified job drives &amp; permits</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
-
-            <div class="c-drop-opt" data-v="Global Universities" data-tab="universities" data-icon="🎓">
-              <div class="pill-icon-tile" style="background:#fffbeb;">🎓</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">Universities</div>
-                <div class="pill-item-sub">Colleges &amp; study permits</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
-
-            <div class="c-drop-opt" data-v="Visa & PR Applications" data-tab="visas" data-icon="📑">
-              <div class="pill-icon-tile" style="background:#f5f3ff;">📑</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">Visas &amp; PR</div>
-                <div class="pill-item-sub">Work permits &amp; PR routes</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
-
-            <div class="c-drop-opt" data-v="Licensed Immigration Experts" data-tab="experts" data-icon="👨‍⚖️">
-              <div class="pill-icon-tile" style="background:#faf5ff;">👨‍⚖️</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">Experts</div>
-                <div class="pill-item-sub">Licensed RCIC &amp; MARA lawyers</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
-
-            <div class="c-drop-opt" data-v="AI Immigration Tools" data-tab="experts" data-icon="⚡">
-              <div class="pill-icon-tile" style="background:#fff1f2;">⚡</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">AI Tools</div>
-                <div class="pill-item-sub">Instant eligibility checker</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
-
-            <div class="c-drop-opt" data-v="Escrow Protection" data-tab="offers" data-icon="🔒">
-              <div class="pill-icon-tile" style="background:#f0fdfa;">🔒</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">Escrow Safety</div>
-                <div class="pill-item-sub">100% money-back protected</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="airbnb-pill-divider"></div>
-
-        <!-- Field 2: Destination -->
-        <div class="airbnb-pill-segment c-drop" id="pill-dest-drop">
-          <div class="pill-label-row">
-            <label>Destination</label>
-          </div>
-          <button type="button" class="pill-drop-btn c-drop-trigger" id="pill-dest-btn">
-            <span class="pill-drop-val" id="pill-dest-val-text"><span class="pill-placeholder">Select Country</span></span>
-            <svg class="i pill-drop-chv"><use href="#chevron-down"/></svg>
-          </button>
-          <input type="hidden" id="dest-val" value="" />
-          <div class="pill-drop-menu" id="pill-dest-menu" style="left:-40px;">
-            <div class="pill-menu-eyebrow">Suggested destinations</div>
-            <div class="c-drop-search-wrap">
-              <input type="text" class="c-drop-search" placeholder="Type to filter country..." onclick="event.stopPropagation()" />
-            </div>
-            
-            <div class="c-drop-opt on" data-v="">
-              <div class="pill-icon-tile" style="background:#eff6ff;">🌐</div>
-              <div class="pill-text-block">
-                <div class="pill-item-title">All Countries</div>
-                <div class="pill-item-sub">Explore 193+ destinations</div>
-              </div>
-              <svg class="i chk"><use href="#check"/></svg>
-            </div>
-
-            {ALL_COUNTRIES.map((c) => (
-              <div class="c-drop-opt" data-v={c.name} data-f={c.code}>
-                <div class="pill-icon-tile">
-                  <img src={`https://flagcdn.com/w40/${c.code}.png`} class="flag-icon" alt={c.name} loading="lazy" />
-                </div>
-                <div class="pill-text-block">
-                  <div class="pill-item-title">{c.name}</div>
-                  <div class="pill-item-sub">Visa &amp; travel routes</div>
-                </div>
-                <svg class="i chk"><use href="#check"/></svg>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="airbnb-pill-divider"></div>
-
-        <!-- Field 3: Location -->
-        <div class="airbnb-pill-segment c-drop" id="pill-from-drop">
-          <div class="pill-label-row">
-            <label>At Location</label>
-          </div>
-          <button type="button" class="pill-drop-btn c-drop-trigger" id="pill-from-btn">
-            <span class="pill-drop-val" id="pill-from-val-text"><img src="https://flagcdn.com/w40/in.png" class="flag-icon" alt="India"> India</span>
-            <svg class="i pill-drop-chv"><use href="#chevron-down"/></svg>
-          </button>
-          <input type="hidden" id="from-val" value="India" />
-          <div class="pill-drop-menu" id="pill-from-menu" style="left:auto;right:0;">
-            <div class="pill-menu-eyebrow">Your starting location</div>
-            <div class="c-drop-search-wrap">
-              <input type="text" class="c-drop-search" placeholder="Type to filter country..." onclick="event.stopPropagation()" />
-            </div>
-            {ALL_COUNTRIES.map((c) => (
-              <div class={`c-drop-opt ${c.name === 'India' ? 'on' : ''}`} data-v={c.name} data-f={c.code}>
-                <div class="pill-icon-tile">
-                  <img src={`https://flagcdn.com/w40/${c.code}.png`} class="flag-icon" alt={c.name} loading="lazy" />
-                </div>
-                <div class="pill-text-block">
-                  <div class="pill-item-title">{c.name}</div>
-                  <div class="pill-item-sub">Applying from {c.name}</div>
-                </div>
-                <svg class="i chk"><use href="#check"/></svg>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <!-- Search Button (Airbnb-Style Circular Icon Button) -->
-        <div class="airbnb-pill-btn-box">
-          <button type="button" id="go" class="airbnb-round-search-btn" aria-label="Search" title="Search">
-            <svg class="i"><use href="#search"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile Clean Search Pill (Exact match to Airbnb Mobile reference image) -->
-      <div class="airbnb-mobile-search-pill" id="mobile-search-pill">
-        <div class="mob-pill-inner">
-          <svg class="i mob-search-icon"><use href="#search"/></svg>
-          <input 
-            type="text" 
-            id="mob-search-input" 
-            placeholder="Start your search" 
-            autocomplete="off" 
-            class="mob-search-input"
-          />
-        </div>
+  <!-- Mobile Navigation Drawer -->
+  <div class="az-mobile-drawer" id="az-mobile-drawer">
+    <div class="az-mobile-drawer-group">
+      <h6>Visa &amp; Immigration</h6>
+      <div class="az-mobile-drawer-links">
+        <a href="/visa">✨ AI Visa Engine</a>
+        <a href="/readiness">📊 Readiness Check</a>
+        <a href="/find-experts">👨‍⚖️ Find Experts</a>
+        <a href="/find-experts?tab=visas">🛂 Residency &amp; PR</a>
       </div>
     </div>
-
-    <!-- Row 3: Mobile Category Chips (Directly below Search Bar, Airbnb & Yelp style) -->
-    <nav class="airbnb-mobile-cat-row" aria-label="Categories Mobile">
-      <ul class="airbnb-cat-tabs">
-        <li>
-          <button type="button" class="airbnb-cat-tab active" data-tab="experts" aria-label="Find Experts">
-            <img src="/icons/categories/experts.svg" class="cat-nav-icon" alt="Find Experts" />
-            <span class="cat-nav-label">Find Experts</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="airbnb-cat-tab" data-tab="universities" aria-label="Universities">
-            <img src="/icons/categories/universities.svg" class="cat-nav-icon" alt="Universities" />
-            <span class="cat-nav-label">Universities</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="airbnb-cat-tab" data-tab="jobs" aria-label="Jobs">
-            <img src="/icons/categories/jobs.svg" class="cat-nav-icon" alt="Jobs" />
-            <span class="cat-nav-label">Jobs</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="airbnb-cat-tab" data-tab="tours" aria-label="Tours">
-            <img src="/icons/categories/tours.svg" class="cat-nav-icon" alt="Tours" />
-            <span class="cat-nav-label">Tours</span>
-          </button>
-        </li>
-        <li>
-          <button type="button" class="airbnb-cat-tab" data-tab="visas" aria-label="Residency">
-            <img src="/icons/categories/visas.svg" class="cat-nav-icon" alt="Residency" />
-            <span class="cat-nav-label">Residency</span>
-          </button>
-        </li>
-      </ul>
-    </nav>
+    <div class="az-mobile-drawer-group">
+      <h6>Plan a Trip &amp; Study</h6>
+      <div class="az-mobile-drawer-links">
+        <a href="/planner">🗺️ Trip Planner</a>
+        <a href="/tours">✈️ Tours</a>
+        <a href="/universities">🎓 Universities</a>
+        <a href="/training/ielts">📝 IELTS Training</a>
+      </div>
+    </div>
+    <div class="az-mobile-drawer-group">
+      <h6>Services &amp; Community</h6>
+      <div class="az-mobile-drawer-links">
+        <a href="/ai-tools">⚡ AI Tools</a>
+        <a href="/jobs">💼 Global Jobs</a>
+        <a href="/community">💬 Community</a>
+        <a href="/support">🎧 Support</a>
+      </div>
+    </div>
   </div>
 </header>
+
 <main>
-<!-- HERO BANNER SECTION (Move abroad. Pay only when milestones are done.) -->
-<section class="travltik-hero-section" id="hero-milestones">
-  <div class="wrap">
-    <div class="travltik-hero-grid">
-      <!-- Left Column: Copy & Actions -->
-      <div class="travltik-hero-left">
-        <h1 class="travltik-hero-h1 animate-fade-in-up">
-          Move abroad.<br />
-          Pay only when<br />
-          <span class="travltik-hero-accent">milestones are done.</span>
-        </h1>
-        <p class="travltik-hero-desc animate-fade-in-up delay-200">
-          Abroad Zen makes moving abroad simple, transparent, and risk-free. You only pay when each milestone is successfully completed.
-        </p>
-        <div class="travltik-hero-cta-group animate-fade-in-up delay-400">
-          <a href="/visa" class="travltik-hero-btn-primary">
-            Start Your Journey <span class="travltik-arr">→</span>
-          </a>
-          <a href="/escrow" class="travltik-hero-btn-secondary">
-            Learn How It Works <span class="travltik-arr">→</span>
-          </a>
-        </div>
+<!-- NEW HERO SECTION -->
+<section class="az-hero-section" id="hero-milestones">
+  <div class="az-hero-bg-wrap">
+    <img src="/images/hero_landmarks_skyline.jpg" alt="" class="az-hero-skyline-img" loading="eager" />
+    <div class="az-hero-left-fade"></div>
+    <div class="az-hero-bottom-fade"></div>
+  </div>
+
+  <div class="az-hero-inner">
+    <div class="az-hero-content">
+      <div class="az-hero-badge animate-fade-in-up">
+        <span class="az-hero-badge-dot"></span>
+        <span>Your Global Travel Partner</span>
       </div>
 
-      <!-- Right Column: Travelers with Passports Photo -->
-      <div class="travltik-hero-right animate-fade-in-up delay-500">
-        <div class="travltik-hero-img-box">
-          <img 
-            src="/images/hero_luxury_relocation.jpg" 
-            alt="Global movers in a modern international departure terminal" 
-            class="travltik-hero-img"
-            loading="eager"
-            onerror="this.src='/images/hero_milestone_travelers.jpg'"
-          />
+      <h1 class="az-hero-h1 animate-fade-in-up delay-100">
+        Where would you like to <em class="az-hero-go">go?</em>
+      </h1>
+
+      <p class="az-hero-sub animate-fade-in-up delay-200">
+        Find trusted help for your visa, travel and life abroad.
+      </p>
+
+      <!-- Floating Tabbed Search Card -->
+      <div class="az-hero-search-wrap animate-fade-in-up delay-300">
+        <!-- 4 Top Tabs -->
+        <div class="az-hero-tabs" role="tablist" aria-label="Service Categories">
+          <button type="button" class="az-hero-tab active" data-hero-tab="visas" data-tab="experts" role="tab" aria-selected="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span>Visa &amp; Immigration</span>
+          </button>
+          <button type="button" class="az-hero-tab" data-hero-tab="tours" data-tab="tours" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+            <span>Plan a Trip</span>
+          </button>
+          <button type="button" class="az-hero-tab" data-hero-tab="services" data-tab="jobs" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>
+            <span>Travel Services</span>
+          </button>
+          <button type="button" class="az-hero-tab" data-hero-tab="community" data-tab="experts" role="tab" aria-selected="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>Community</span>
+          </button>
+        </div>
+
+        <!-- White Interactive Card -->
+        <div class="az-hero-card">
+          <div class="az-hero-fields-row">
+            <!-- Field 1: Where are you travelling from? -->
+            <div class="az-hero-field c-drop" id="pill-from-drop">
+              <label class="az-field-label">Where are you travelling from?</label>
+              <button type="button" class="az-field-box c-drop-trigger" id="pill-from-btn">
+                <svg class="az-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span class="az-field-val" id="pill-from-val-text"><img src="https://flagcdn.com/w40/in.png" class="flag-icon" alt="India"> <span>India</span></span>
+                <svg class="i pill-drop-chv"><use href="#chevron-down"/></svg>
+              </button>
+              <input type="hidden" id="from-val" value="India" />
+              <div class="pill-drop-menu" id="pill-from-menu">
+                <div class="pill-menu-eyebrow">Your starting location</div>
+                <div class="c-drop-search-wrap">
+                  <input type="text" class="c-drop-search" placeholder="Type to filter country..." onclick="event.stopPropagation()" />
+                </div>
+                {ALL_COUNTRIES.map((c) => (
+                  <div class={`c-drop-opt ${c.name === 'India' ? 'on' : ''}`} data-v={c.name} data-f={c.code}>
+                    <div class="pill-icon-tile">
+                      <img src={`https://flagcdn.com/w40/${c.code}.png`} class="flag-icon" alt={c.name} loading="lazy" />
+                    </div>
+                    <div class="pill-text-block">
+                      <div class="pill-item-title">{c.name}</div>
+                      <div class="pill-item-sub">Applying from {c.name}</div>
+                    </div>
+                    <svg class="i chk"><use href="#check"/></svg>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <!-- Field 2: Where do you want to go? -->
+            <div class="az-hero-field c-drop" id="pill-dest-drop">
+              <label class="az-field-label">Where do you want to go?</label>
+              <button type="button" class="az-field-box c-drop-trigger" id="pill-dest-btn">
+                <svg class="az-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                <span class="az-field-val" id="pill-dest-val-text"><span class="pill-placeholder">Choose a country</span></span>
+                <svg class="i pill-drop-chv"><use href="#chevron-down"/></svg>
+              </button>
+              <input type="hidden" id="dest-val" value="" />
+              <div class="pill-drop-menu" id="pill-dest-menu">
+                <div class="pill-menu-eyebrow">Suggested destinations</div>
+                <div class="c-drop-search-wrap">
+                  <input type="text" class="c-drop-search" placeholder="Type to filter country..." onclick="event.stopPropagation()" />
+                </div>
+                <div class="c-drop-opt on" data-v="">
+                  <div class="pill-icon-tile" style="background:#eff6ff;">🌐</div>
+                  <div class="pill-text-block">
+                    <div class="pill-item-title">All Countries</div>
+                    <div class="pill-item-sub">Explore 193+ destinations</div>
+                  </div>
+                  <svg class="i chk"><use href="#check"/></svg>
+                </div>
+                {ALL_COUNTRIES.map((c) => (
+                  <div class="c-drop-opt" data-v={c.name} data-f={c.code}>
+                    <div class="pill-icon-tile">
+                      <img src={`https://flagcdn.com/w40/${c.code}.png`} class="flag-icon" alt={c.name} loading="lazy" />
+                    </div>
+                    <div class="pill-text-block">
+                      <div class="pill-item-title">{c.name}</div>
+                      <div class="pill-item-sub">Visa &amp; travel routes</div>
+                    </div>
+                    <svg class="i chk"><use href="#check"/></svg>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <!-- Field 3: What do you need help with? -->
+            <div class="az-hero-field c-drop" id="pill-service-drop">
+              <label class="az-field-label">What do you need help with?</label>
+              <button type="button" class="az-field-box c-drop-trigger" id="pill-service-btn">
+                <svg class="az-field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                <span class="az-field-val" id="pill-service-val-text"><span>Tourist visa</span></span>
+                <svg class="i pill-drop-chv"><use href="#chevron-down"/></svg>
+              </button>
+              <input type="hidden" id="q" value="Tourist visa" />
+              <div class="pill-drop-menu" id="pill-service-menu" style="left:auto;right:0;">
+                <div class="pill-menu-eyebrow">What do you need help with?</div>
+                <div class="c-drop-search-wrap">
+                  <input type="text" class="c-drop-search" placeholder="Search services, visas or job drives..." onclick="event.stopPropagation()" />
+                </div>
+                <div class="c-drop-opt on" data-v="Tourist visa" data-tab="visas" data-icon="🏖️">
+                  <div class="pill-icon-tile" style="background:#f5f3ff;">🏖️</div>
+                  <div class="pill-text-block">
+                    <div class="pill-item-title">Tourist visa</div>
+                    <div class="pill-item-sub">Visitor &amp; eVisa filing</div>
+                  </div>
+                  <svg class="i chk"><use href="#check"/></svg>
+                </div>
+                <div class="c-drop-opt" data-v="Visa & PR Applications" data-tab="visas" data-icon="📑">
+                  <div class="pill-icon-tile" style="background:#eff6ff;">📑</div>
+                  <div class="pill-text-block">
+                    <div class="pill-item-title">Work &amp; PR Visas</div>
+                    <div class="pill-item-sub">Express Entry, Skilled &amp; PR routes</div>
+                  </div>
+                  <svg class="i chk"><use href="#check"/></svg>
+                </div>
+                <div class="c-drop-opt" data-v="Licensed Immigration Experts" data-tab="experts" data-icon="👨‍⚖️">
+                  <div class="pill-icon-tile" style="background:#faf5ff;">👨‍⚖️</div>
+                  <div class="pill-text-block">
+                    <div class="pill-item-title">Licensed Experts</div>
+                    <div class="pill-item-sub">Verified RCIC &amp; MARA lawyers</div>
+                  </div>
+                  <svg class="i chk"><use href="#check"/></svg>
+                </div>
+                <div class="c-drop-opt" data-v="Global Universities" data-tab="universities" data-icon="🎓">
+                  <div class="pill-icon-tile" style="background:#fffbeb;">🎓</div>
+                  <div class="pill-text-block">
+                    <div class="pill-item-title">Universities &amp; Study</div>
+                    <div class="pill-item-sub">Admissions, IELTS prep &amp; study permits</div>
+                  </div>
+                  <svg class="i chk"><use href="#check"/></svg>
+                </div>
+                <div class="c-drop-opt" data-v="Direct Job Drives 2026" data-tab="jobs" data-icon="💼">
+                  <div class="pill-icon-tile" style="background:#ecfdf5;">💼</div>
+                  <div class="pill-text-block">
+                    <div class="pill-item-title">Jobs &amp; Work Permits</div>
+                    <div class="pill-item-sub">Verified overseas sponsorship drives</div>
+                  </div>
+                  <svg class="i chk"><use href="#check"/></svg>
+                </div>
+                <div class="c-drop-opt" data-v="Holiday Tours & Travel" data-tab="tours" data-icon="✈️">
+                  <div class="pill-icon-tile" style="background:#f0f9ff;">✈️</div>
+                  <div class="pill-text-block">
+                    <div class="pill-item-title">Tours &amp; Trip Planning</div>
+                    <div class="pill-item-sub">Holiday itineraries &amp; group tours</div>
+                  </div>
+                  <svg class="i chk"><use href="#check"/></svg>
+                </div>
+                <div class="c-drop-opt" data-v="AI Immigration Tools" data-tab="experts" data-icon="⚡">
+                  <div class="pill-icon-tile" style="background:#fff1f2;">⚡</div>
+                  <div class="pill-text-block">
+                    <div class="pill-item-title">AI Tools &amp; Eligibility</div>
+                    <div class="pill-item-sub">SOP, Audit, Photo Resizer &amp; Readiness</div>
+                  </div>
+                  <svg class="i chk"><use href="#check"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="go" class="az-hero-cta-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span id="az-hero-cta-label">Find expert help</span>
+          </button>
         </div>
       </div>
     </div>
   </div>
-</section>
 
-<!-- 5-PILLAR TRUST BAR (Under Hero) -->
-<section class="travltik-trust-bar-section" data-animate-on-scroll>
-  <div class="wrap">
-    <div class="travltik-trust-grid">
-      <!-- 1. Pay Only on Milestones -->
-      <div class="travltik-trust-item">
-        <div class="travltik-trust-icon-box">
+  <!-- Curved White Wave & 4-Item Trust Strip -->
+  <div class="az-hero-wave-trust">
+    <svg class="az-hero-wave-svg" viewBox="0 0 1440 44" preserveAspectRatio="none" fill="none">
+      <path d="M0 18C280 -8 620 44 1020 18C1240 4 1360 8 1440 20V44H0V18Z" fill="#ffffff"/>
+    </svg>
+    <div class="az-trust-strip-grid">
+      <div class="az-trust-pill">
+        <div class="az-trust-pill-icon">
           <svg viewBox="0 0 32 32" fill="none">
-            <defs>
-              <linearGradient id="trustShieldGrad" x1="4" y1="3" x2="28" y2="29" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#00c985"/>
-                <stop offset="100%" stop-color="#059669"/>
-              </linearGradient>
-            </defs>
-            <path d="M16 3L5.5 7.2v7.8c0 7.1 4.5 12.6 10.5 14.5 6-1.9 10.5-7.4 10.5-14.5V7.2L16 3z" fill="url(#trustShieldGrad)"/>
-            <path d="M16 3L5.5 7.2v7.8c0 7.1 4.5 12.6 10.5 14.5V3z" fill="#ffffff" fill-opacity="0.14"/>
+            <path d="M16 3L5.5 7.2v7.8c0 7.1 4.5 12.6 10.5 14.5 6-1.9 10.5-7.4 10.5-14.5V7.2L16 3z" fill="#10b981"/>
             <path d="M11.5 16.2l3 3 6.2-6.4" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <h3 class="travltik-trust-title">Pay Only on Milestones</h3>
-        <p class="travltik-trust-sub">No upfront fees. Pay as you progress.</p>
+        <span class="az-trust-pill-text">Trusted by millions worldwide</span>
       </div>
 
-      <!-- 2. Expert-Guided Process -->
-      <div class="travltik-trust-item">
-        <div class="travltik-trust-icon-box">
-          <svg viewBox="0 0 32 32" fill="none">
-            <defs>
-              <linearGradient id="trustPinGrad" x1="6" y1="3" x2="26" y2="29" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#7c3aed"/>
-                <stop offset="100%" stop-color="#430f7a"/>
-              </linearGradient>
-            </defs>
-            <path d="M16 3C10.5 3 6 7.5 6 13c0 7.3 8.4 14.8 9.4 15.6.35.3.85.3 1.2 0C17.6 27.8 26 20.3 26 13c0-5.5-4.5-10-10-10z" fill="url(#trustPinGrad)"/>
-            <circle cx="16" cy="13" r="4.5" fill="#ffffff"/>
-            <circle cx="16" cy="13" r="2.2" fill="#00b070"/>
+      <div class="az-trust-pill">
+        <div class="az-trust-pill-icon">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#6c22c3" stroke-width="2">
+            <circle cx="16" cy="16" r="11"/>
+            <path d="M5.5 12.5h21M5.5 19.5h21M16 5a15 15 0 0 1 0 22M16 5a15 15 0 0 0 0 22"/>
           </svg>
         </div>
-        <h3 class="travltik-trust-title">Expert-Guided Process</h3>
-        <p class="travltik-trust-sub">End-to-end support from visa to relocation.</p>
+        <span class="az-trust-pill-text">Expert guidance always</span>
       </div>
 
-      <!-- 3. Transparent & Fixed Pricing -->
-      <div class="travltik-trust-item">
-        <div class="travltik-trust-icon-box">
-          <svg viewBox="0 0 32 32" fill="none">
-            <defs>
-              <linearGradient id="trustDocGrad" x1="6" y1="3" x2="26" y2="29" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#2563eb"/>
-                <stop offset="100%" stop-color="#1e40af"/>
-              </linearGradient>
-            </defs>
-            <path d="M8 4.5A2.5 2.5 0 0 1 10.5 2h8.2L25 8.3V27.5A2.5 2.5 0 0 1 22.5 30h-12A2.5 2.5 0 0 1 8 27.5v-23z" fill="url(#trustDocGrad)"/>
-            <path d="M18.7 2v4.8A1.5 1.5 0 0 0 20.2 8.3H25L18.7 2z" fill="#93c5fd"/>
-            <rect x="11.5" y="13" width="9" height="2" rx="1" fill="#ffffff" fill-opacity="0.85"/>
-            <path d="M12 21l2.5 2.5L20 18" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <div class="az-trust-pill">
+        <div class="az-trust-pill-icon">
+          <svg viewBox="0 0 32 32" fill="none" stroke="#6c22c3" stroke-width="2.2" stroke-linecap="round">
+            <path d="M7 17v-1a9 9 0 0 1 18 0v1"/>
+            <rect x="5" y="16" width="4" height="7" rx="2" fill="#6c22c3"/>
+            <rect x="23" y="16" width="4" height="7" rx="2" fill="#6c22c3"/>
+            <path d="M24 23c0 2-2 3.5-5.5 3.5H16"/>
+            <circle cx="15" cy="26.5" r="1.5" fill="#6c22c3" stroke="none"/>
           </svg>
         </div>
-        <h3 class="travltik-trust-title">Transparent &amp; Fixed Pricing</h3>
-        <p class="travltik-trust-sub">Clear costs. No hidden fees or surprises.</p>
+        <span class="az-trust-pill-text">24/7 support</span>
       </div>
 
-      <!-- 4. Faster, Smarter Relocation -->
-      <div class="travltik-trust-item">
-        <div class="travltik-trust-icon-box">
-          <svg viewBox="0 0 32 32" fill="none">
-            <defs>
-              <linearGradient id="trustSpeedGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#f59e0b"/>
-                <stop offset="100%" stop-color="#d97706"/>
-              </linearGradient>
-            </defs>
-            <circle cx="16" cy="16" r="12.5" fill="url(#trustSpeedGrad)"/>
-            <circle cx="16" cy="16" r="9.5" fill="#fffbeb" fill-opacity="0.2"/>
-            <path d="M16 9.5v6.8l4.5 2.7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <div class="az-trust-pill">
+        <div class="az-trust-pill-icon">
+          <svg viewBox="0 0 32 32" fill="#10b981">
+            <path d="M16 3.5l3.7 7.6 8.3 1.2-6 5.9 1.4 8.3-7.4-3.9-7.4 3.9 1.4-8.3-6-5.9 8.3-1.2L16 3.5z"/>
           </svg>
         </div>
-        <h3 class="travltik-trust-title">Faster, Smarter Relocation</h3>
-        <p class="travltik-trust-sub">Streamlined process to get you there sooner.</p>
-      </div>
-
-      <!-- 5. Dedicated Support -->
-      <div class="travltik-trust-item">
-        <div class="travltik-trust-icon-box">
-          <svg viewBox="0 0 32 32" fill="none">
-            <defs>
-              <linearGradient id="trustSupportGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#0ea5e9"/>
-                <stop offset="100%" stop-color="#430f7a"/>
-              </linearGradient>
-            </defs>
-            <path d="M6 17v-1.5C6 9.7 10.5 5 16 5s10 4.7 10 10.5V17" stroke="url(#trustSupportGrad)" stroke-width="3" stroke-linecap="round"/>
-            <rect x="4" y="15.5" width="5.5" height="9.5" rx="2.75" fill="url(#trustSupportGrad)"/>
-            <rect x="22.5" y="15.5" width="5.5" height="9.5" rx="2.75" fill="url(#trustSupportGrad)"/>
-            <path d="M25 25c0 2.2-2.2 3.5-6 3.5h-2.5" stroke="#00b070" stroke-width="2.2" stroke-linecap="round"/>
-            <circle cx="15.5" cy="28.5" r="1.8" fill="#00b070"/>
-          </svg>
-        </div>
-        <h3 class="travltik-trust-title">Dedicated Support</h3>
-        <p class="travltik-trust-sub">Real people, here when you need us.</p>
+        <span class="az-trust-pill-text">Rated 4.8/5 by travellers</span>
       </div>
     </div>
   </div>
@@ -5658,6 +5875,91 @@ if (mobSheetSearchBtn) {
   mobSheetSearchBtn.addEventListener('click', executeMobileSearchAction);
 }
 
+// Hero 4-Tab Switching & Header Interactions
+let activeHeroTab = 'visas';
+const heroTabCtaLabels = {
+  visas: 'Find expert help',
+  tours: 'Explore trips & plans',
+  services: 'Explore travel services',
+  community: 'Join community discussions'
+};
+const heroTabDefaults = {
+  visas: { val: 'Tourist visa', label: 'Tourist visa' },
+  tours: { val: 'Holiday Tours & Travel', label: 'Tours & Trip Planning' },
+  services: { val: 'AI Immigration Tools', label: 'AI Tools & Eligibility' },
+  community: { val: 'Licensed Immigration Experts', label: 'Licensed Experts' }
+};
+
+$$('.az-hero-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const heroKey = btn.dataset.heroTab || 'visas';
+    activeHeroTab = heroKey;
+    $$('.az-hero-tab').forEach(b => {
+      const isMatch = b === btn;
+      b.classList.toggle('active', isMatch);
+      b.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+    });
+    const ctaLbl = document.getElementById('az-hero-cta-label');
+    if (ctaLbl && heroTabCtaLabels[heroKey]) ctaLbl.textContent = heroTabCtaLabels[heroKey];
+    const def = heroTabDefaults[heroKey];
+    if (def) {
+      const qEl = $('#q');
+      const valSpan = $('#pill-service-val-text');
+      if (qEl) qEl.value = def.val;
+      if (valSpan) valSpan.innerHTML = `<span>${def.label}</span>`;
+    }
+    const showTab = btn.dataset.tab;
+    if (showTab && typeof renderShowcase === 'function') {
+      activeAirbnbTab = showTab;
+      renderShowcase(showTab, '');
+    }
+  });
+});
+
+// Header Navigation Click/Outside Close & Mobile Drawer
+$$('.az-nav-trigger').forEach(trig => {
+  trig.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const item = trig.closest('.az-nav-item');
+    const wasOpen = item && item.classList.contains('open');
+    $$('.az-nav-item.open').forEach(el => el.classList.remove('open'));
+    if (item && !wasOpen) item.classList.add('open');
+  });
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.az-nav-item')) {
+    $$('.az-nav-item.open').forEach(el => el.classList.remove('open'));
+  }
+  const mobDrawer = document.getElementById('az-mobile-drawer');
+  const mobBurger = document.getElementById('az-mobile-burger');
+  if (mobDrawer && mobDrawer.classList.contains('open')) {
+    if (!mobDrawer.contains(e.target) && (!mobBurger || !mobBurger.contains(e.target))) {
+      mobDrawer.classList.remove('open');
+    }
+  }
+});
+const azMobBurger = document.getElementById('az-mobile-burger');
+const azMobDrawer = document.getElementById('az-mobile-drawer');
+if (azMobBurger && azMobDrawer) {
+  azMobBurger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    azMobDrawer.classList.toggle('open');
+  });
+  azMobDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => azMobDrawer.classList.remove('open')));
+}
+
+const azHeaderSearchBtn = document.getElementById('az-header-search-btn');
+if (azHeaderSearchBtn) {
+  azHeaderSearchBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      const destDrop = document.getElementById('pill-dest-drop');
+      if (destDrop && !destDrop.classList.contains('open')) destDrop.click();
+    }, 220);
+  });
+}
+
 // Search submit button
 const goBtn = $('#go');
 if (goBtn) {
@@ -5666,7 +5968,12 @@ if (goBtn) {
     const destVal = ($('#dest-val') && $('#dest-val').value.trim()) || ($('#dest-val-input') ? $('#dest-val-input').value.trim() : '');
     const fromVal = ($('#from-val') && $('#from-val').value.trim()) || ($('#from-val-input') ? $('#from-val-input').value.trim() : 'India');
 
-    if (activeAirbnbTab === 'jobs') {
+    if (activeHeroTab === 'community') {
+      window.location.href = '/community';
+      return;
+    }
+
+    if (activeAirbnbTab === 'jobs' || qVal.toLowerCase().includes('job')) {
       const jParams = new URLSearchParams();
       if (qVal) {
         jParams.set('search', qVal);
@@ -5680,7 +5987,7 @@ if (goBtn) {
       return;
     }
 
-    if (activeAirbnbTab === 'universities') {
+    if (activeAirbnbTab === 'universities' || qVal.toLowerCase().includes('universit')) {
       const uParams = new URLSearchParams();
       if (qVal) {
         uParams.set('search', qVal);
@@ -5694,8 +6001,16 @@ if (goBtn) {
       return;
     }
 
-    if (activeAirbnbTab === 'tours') {
-      window.location.href = '/tours' + (qVal ? '?search=' + encodeURIComponent(qVal) : '');
+    if (activeHeroTab === 'tours' || activeAirbnbTab === 'tours' || qVal.toLowerCase().includes('tour')) {
+      const tParams = new URLSearchParams();
+      if (destVal && destVal !== 'Select Country') tParams.set('destination', destVal);
+      if (qVal) tParams.set('search', qVal);
+      window.location.href = '/tours' + (tParams.toString() ? '?' + tParams.toString() : '');
+      return;
+    }
+
+    if (activeHeroTab === 'services' && qVal.toLowerCase().includes('ai')) {
+      window.location.href = '/ai-tools';
       return;
     }
 
@@ -5704,7 +6019,7 @@ if (goBtn) {
       return;
     }
 
-    // Default: Experts tab
+    // Default: Find Expert Help
     const params = new URLSearchParams();
     if (qVal) {
       params.set('q', qVal);
@@ -6176,12 +6491,15 @@ if (userPillBtn && userMenu) {
 
     const loggedOutView = document.getElementById('home-menu-logged-out');
     const loggedInView = document.getElementById('home-menu-logged-in');
+    const signInBtn = document.getElementById('az-header-signin-btn');
     const usernameEl = document.getElementById('home-menu-username');
     const dashLink = document.getElementById('home-menu-dashboard-link');
     const avatarLetters = document.getElementById('home-user-avatar-letters');
     const defaultIcon = document.getElementById('home-user-default-icon');
 
     if (isLoggedIn) {
+      if (signInBtn) signInBtn.style.display = 'none';
+      if (userPillBtn) userPillBtn.style.display = 'inline-flex';
       let displayName = 'User';
       let displayLetters = 'U';
       let dashboardHref = '/traveller/dashboard';
@@ -6222,6 +6540,8 @@ if (userPillBtn && userMenu) {
       if (mobAccLink) mobAccLink.setAttribute('href', dashboardHref);
       if (mobAccSpan) mobAccSpan.textContent = 'Account';
     } else {
+      if (signInBtn) signInBtn.style.display = 'inline-flex';
+      if (userPillBtn) userPillBtn.style.display = 'none';
       if (loggedOutView) loggedOutView.style.display = 'flex';
       if (loggedInView) loggedInView.style.display = 'none';
       if (defaultIcon) defaultIcon.style.display = 'block';
