@@ -191,22 +191,22 @@ section{padding:96px 0;position:relative}
 /* Airbnb Unified Header */
 .airbnb-header-wrap{position:sticky;top:0;z-index:100;background:#ffffff;border-bottom:1px solid rgba(67,15,122,0.08);box-shadow:0 4px 20px -8px rgba(67,15,122,0.08);transition:all .2s ease}
 .airbnb-header-inner{max-width:1440px;width:100%;margin:0 auto;padding:0 36px;box-sizing:border-box}
-.airbnb-top-row{display:flex;align-items:center;justify-content:space-between;min-height:76px;padding:12px 0 6px;gap:20px}
+.airbnb-top-row{display:flex;align-items:center;justify-content:space-between;min-height:84px;padding:12px 0 8px;gap:16px}
 .airbnb-logo{display:flex;align-items:center;flex:0 0 auto}
 .airbnb-logo img{height:42px;max-height:44px;width:auto;display:block;object-fit:contain}
-.airbnb-cat-tabs{display:flex;align-items:center;justify-content:center;gap:34px;margin:0;padding:0;list-style:none;flex:1}
-.airbnb-cat-tab{display:inline-flex;align-items:center;gap:10px;padding:10px 4px 14px 4px;background:transparent;border:none;color:#4b4268;font-weight:600;font-size:15px;position:relative;cursor:pointer;transition:all .2s ease;white-space:nowrap;user-select:none}
+.airbnb-cat-tabs{display:flex;align-items:center;justify-content:center;gap:28px;margin:0;padding:0;list-style:none;flex:1}
+.airbnb-cat-tab{display:inline-flex;align-items:center;gap:8px;padding:10px 4px 12px 4px;background:transparent;border:none;color:#4b4268;font-weight:600;font-size:14.5px;position:relative;cursor:pointer;transition:all .2s ease;white-space:nowrap;user-select:none}
 .airbnb-cat-tab:hover{color:#1b1233;background:transparent}
 .airbnb-cat-tab.active{color:#1b1233;font-weight:800;background:transparent;box-shadow:none;border:none}
 .airbnb-cat-tab::after{content:"";position:absolute;bottom:0;left:0;right:0;height:3px;background:#1b1233;border-radius:99px;transform:scaleX(0);transition:transform .22s cubic-bezier(.2,0,0,1)}
 .airbnb-cat-tab.active::after{transform:scaleX(1)}
-.cat-nav-icon{height:32px;width:32px;max-width:34px;max-height:34px;object-fit:contain;display:block;flex-shrink:0;transition:transform .22s cubic-bezier(.16,1,.3,1),filter .22s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.06))}
+.cat-nav-icon{height:30px;width:30px;max-width:32px;max-height:32px;object-fit:contain;display:block;flex-shrink:0;transition:transform .22s cubic-bezier(.16,1,.3,1),filter .22s ease;filter:drop-shadow(0 2px 5px rgba(0,0,0,0.06))}
 .airbnb-cat-tab:hover .cat-nav-icon{transform:translateY(-2px) scale(1.09);filter:drop-shadow(0 4px 10px rgba(67,15,122,0.15))}
 .cat-nav-label{font-family:'Plus Jakarta Sans',system-ui,sans-serif;letter-spacing:-.015em;line-height:1}
 
-.airbnb-right-box{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex:0 0 auto;position:relative}
-.airbnb-host-link{font-size:14px;font-weight:600;color:#222222;padding:10px 14px;border-radius:9999px;text-decoration:none;transition:background-color .15s ease;white-space:nowrap}
-.airbnb-host-link:hover{background-color:rgba(0,0,0,0.04)}
+.airbnb-right-box{display:flex;align-items:center;justify-content:flex-end;gap:4px;flex:0 0 auto;position:relative}
+.airbnb-host-link{font-size:13.5px;font-weight:500;color:#334155;padding:8px 11px;border-radius:9999px;text-decoration:none;transition:background-color .15s ease,color .15s ease;white-space:nowrap}
+.airbnb-host-link:hover{background-color:#f1f5f9;color:#0f172a}
 .airbnb-globe-pill{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#222222;background:none;border:none;cursor:pointer;transition:background-color .15s ease}
 .airbnb-globe-pill:hover{background-color:rgba(0,0,0,0.04)}
 .airbnb-user-pill-btn{display:inline-flex;align-items:center;gap:11px;padding:6px 8px 6px 16px;min-height:44px;background:#ffffff;border:1px solid #ede9f6;border-radius:9999px;cursor:pointer;transition:all .2s ease;color:#1b1233}
@@ -830,24 +830,35 @@ section{padding:96px 0;position:relative}
 .airbnb-mobile-cat-row{display:none}
 .airbnb-mobile-search-pill{display:none}
 
-/* Desktop Only: Push category tabs and search pill slightly lower while keeping logo and profile buttons anchored at the top */
+/* Desktop Only: Push category tabs slightly lower while keeping logo and right links anchored cleanly */
 @media(min-width: 961px) {
   .airbnb-top-row {
     position: relative;
     align-items: flex-start;
+    min-height: 92px;
   }
   .airbnb-desktop-cat-nav {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    margin-top: 14px;
+    margin-top: 26px;
     z-index: 10;
   }
   .airbnb-cat-tabs {
-    gap: 40px;
+    gap: 26px;
   }
   .airbnb-search-bar-row {
-    padding: 22px 0 34px;
+    padding: 24px 0 34px;
+  }
+}
+@media(min-width: 1320px) {
+  .airbnb-cat-tabs {
+    gap: 34px;
+  }
+}
+@media(max-width: 1200px) and (min-width: 961px) {
+  .airbnb-host-link {
+    display: none;
   }
 }
 
@@ -862,7 +873,7 @@ section{padding:96px 0;position:relative}
   .airbnb-logo{flex:0 0 auto;display:flex;align-items:center}
   .airbnb-logo img{height:30px;max-height:32px;width:auto;display:block;object-fit:contain}
   .airbnb-desktop-cat-nav{display:none !important}
-  .airbnb-host-link{padding:5px 10px;font-size:12px;font-weight:700}
+  .airbnb-host-link{display:none !important}
   .airbnb-user-pill-btn{padding:5px 6px 5px 12px;gap:8px;min-height:38px}
   .airbnb-user-pill-btn svg.i{width:15px;height:15px}
   .airbnb-user-avatar{width:28px;height:28px;font-size:11px}
@@ -2690,7 +2701,9 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
 
       <!-- Right Side Actions -->
       <div class="airbnb-right-box">
+        <a href="/readiness" class="airbnb-host-link" title="AI Visa Readiness Check">Visa Readiness</a>
         <a href="/ai-tools" class="airbnb-host-link" title="AI Immigration Tools">Tools</a>
+        <a href="/community" class="airbnb-host-link" title="Global Relocation Community">Community</a>
         <a href="/support" class="airbnb-host-link" title="Contact Us & 24/7 Support">Contact</a>
         <button type="button" class="airbnb-user-pill-btn" id="airbnb-user-pill-btn" aria-label="User Menu" aria-haspopup="true">
           <svg class="i" style="width:16px;height:16px;"><use href="#menu"/></svg>
@@ -2710,10 +2723,12 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
             </div>
             <div class="airbnb-dropdown-divider"></div>
             <div style="padding:2px 6px;">
+              <a href="/readiness"><span>🛡️</span><span>Visa Readiness</span></a>
+              <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
+              <a href="/community"><span>🌐</span><span>Community</span></a>
               <a href="/find-experts"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
               <a href="/jobs"><span>💼</span><span>Find Jobs</span></a>
               <a href="/universities"><span>🎓</span><span>Find Universities</span></a>
-              <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
               <a href="/escrow"><span>🔒</span><span>Milestone Escrow Protection</span></a>
             </div>
             <div class="airbnb-dropdown-divider"></div>
@@ -2730,10 +2745,12 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
             </div>
             <div style="padding:4px 6px;">
               <a id="home-menu-dashboard-link" href="/traveller/dashboard"><span>📊</span><span>My Dashboard</span></a>
+              <a href="/readiness"><span>🛡️</span><span>Visa Readiness</span></a>
+              <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
+              <a href="/community"><span>🌐</span><span>Community</span></a>
               <a href="/find-experts"><span>👨‍⚖️</span><span>Find Verified Experts</span></a>
               <a href="/jobs"><span>💼</span><span>Find Jobs</span></a>
               <a href="/universities"><span>🎓</span><span>Find Universities</span></a>
-              <a href="/ai-tools"><span>⚡</span><span>AI Immigration Tools</span></a>
               <a href="/support"><span>💬</span><span>Help &amp; Support</span></a>
             </div>
             <div class="airbnb-dropdown-divider"></div>

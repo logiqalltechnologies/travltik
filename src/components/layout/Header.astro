@@ -9,7 +9,7 @@ const isHome = pathname === '/' || pathname === '';
 
 <!-- Atlys-Style Clean Sticky Header matching Landing Page Theme -->
 <header id="main-header" class="sticky top-0 left-0 w-full z-40 bg-white backdrop-blur-md border-b border-[rgba(67,15,122,0.08)] shadow-[0_4px_20px_-8px_rgba(67,15,122,0.08)] transition-all duration-200">
-  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[68px] flex items-center justify-between gap-4">
+  <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-[74px] flex items-center justify-between gap-3">
     
     <!-- 1. LEFT: Abroad Zen Brand Logo -->
     <div class="flex items-center shrink-0">
@@ -25,7 +25,7 @@ const isHome = pathname === '/' || pathname === '';
 
     <!-- 2. CENTER: Navigation (Category 3D Icons ONLY on Home Page; Clean & Empty on Subpages) -->
     {isHome && (
-      <nav class="hidden md:flex items-center justify-center gap-6 lg:gap-8" aria-label="Platform Categories">
+      <nav class="hidden md:flex items-center justify-center gap-5 lg:gap-7 mt-2" aria-label="Platform Categories">
         <a href="/?tab=all" class={`flex items-center gap-2.5 py-2 relative text-[15px] transition-all group ${(!Astro.url.searchParams.get('tab') || Astro.url.searchParams.get('tab') === 'all') ? 'text-[#1b1233] font-extrabold' : 'text-[#4b4268] font-semibold hover:text-[#1b1233]'}`}>
           <img src="/icons/categories/all.svg" class="h-8 w-8 sm:h-9 sm:w-9 max-w-[38px] object-contain transition-transform duration-200 group-hover:scale-110 drop-shadow-xs" alt="All" />
           <span>All</span>
@@ -59,10 +59,12 @@ const isHome = pathname === '/' || pathname === '';
       </nav>
     )}
 
-    <!-- 3. RIGHT: Tools, Contact, Compact Search Button + Airbnb-Style Menu Pill -->
-    <div class="flex items-center gap-2 sm:gap-3 shrink-0 font-sans">
-      <a href="/ai-tools" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold text-[#222222] hover:bg-black/[0.04] transition" title="AI Immigration Tools">Tools</a>
-      <a href="/support" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold text-[#222222] hover:bg-black/[0.04] transition" title="Contact Us & 24/7 Support">Contact</a>
+    <!-- 3. RIGHT: Visa Readiness, Tools, Community, Contact, Compact Search Button + Airbnb-Style Menu Pill -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0 font-sans">
+      <a href="/readiness" class="hidden lg:inline-flex items-center px-3 py-2 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-100 transition whitespace-nowrap" title="AI Visa Readiness Check">Visa Readiness</a>
+      <a href="/ai-tools" class="hidden lg:inline-flex items-center px-3 py-2 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-100 transition whitespace-nowrap" title="AI Immigration Tools">Tools</a>
+      <a href="/community" class="hidden lg:inline-flex items-center px-3 py-2 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-100 transition whitespace-nowrap" title="Global Relocation Community">Community</a>
+      <a href="/support" class="hidden lg:inline-flex items-center px-3 py-2 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-100 transition whitespace-nowrap" title="Contact Us & 24/7 Support">Contact</a>
       
       <!-- Compact Search Button -->
       <button 
@@ -129,6 +131,18 @@ const isHome = pathname === '/' || pathname === '';
             <div class="my-1 border-t border-slate-100"></div>
 
             <div class="px-2 pt-1">
+              <a href="/readiness" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
+                <span class="text-sm">🛡️</span>
+                <span>Visa Readiness</span>
+              </a>
+              <a href="/ai-tools" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
+                <span class="text-sm">⚡</span>
+                <span>AI Immigration Tools</span>
+              </a>
+              <a href="/community" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
+                <span class="text-sm">🌐</span>
+                <span>Community</span>
+              </a>
               <a href="/find-experts" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
                 <span class="text-sm">👨‍⚖️</span>
                 <span>Find Verified Experts</span>
@@ -140,10 +154,6 @@ const isHome = pathname === '/' || pathname === '';
               <a href="/universities" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
                 <span class="text-sm">🎓</span>
                 <span>Find Universities</span>
-              </a>
-              <a href="/ai-tools" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
-                <span class="text-sm">⚡</span>
-                <span>AI Immigration Tools</span>
               </a>
               <a href="/escrow" class="flex items-center gap-2.5 px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-emerald-700 hover:bg-slate-50 transition">
                 <span class="text-sm">🔒</span>
@@ -184,9 +194,17 @@ const isHome = pathname === '/' || pathname === '';
                 <span class="text-sm w-4 text-center">🎓</span>
                 <span>Find Universities</span>
               </a>
+              <a href="/readiness" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition">
+                <span class="text-sm w-4 text-center">🛡️</span>
+                <span>Visa Readiness</span>
+              </a>
               <a href="/ai-tools" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition">
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
                 <span>AI Tools</span>
+              </a>
+              <a href="/community" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition">
+                <span class="text-sm w-4 text-center">🌐</span>
+                <span>Community</span>
               </a>
               <a href="/support" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition">
                 <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
