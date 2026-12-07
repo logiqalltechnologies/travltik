@@ -18,10 +18,26 @@ function escapeHtml(str: string): string {
 function maskEmailAddress(email: string): string {
   const [emailName = '', emailDomain = ''] = String(email).trim().split('@');
   if (!emailName || !emailDomain) return '';
+
+  let maskedLocal = '';
   if (emailName.length <= 2) {
-    return `${emailName.charAt(0)}***@${emailDomain}`;
+    maskedLocal = `${emailName.charAt(0)}***`;
+  } else if (emailName.length <= 5) {
+    maskedLocal = `${emailName.slice(0, 2)}***${emailName.charAt(emailName.length - 1)}`;
+  } else {
+    const visiblePrefix = Math.min(5, emailName.length - 2);
+    maskedLocal = `${emailName.slice(0, visiblePrefix)}****${emailName.charAt(emailName.length - 1)}`;
   }
-  return `${emailName.charAt(0)}***${emailName.charAt(emailName.length - 1)}@${emailDomain}`;
+
+  const dotIdx = emailDomain.indexOf('.');
+  let maskedDomain = emailDomain;
+  if (dotIdx > 1) {
+    maskedDomain = `${emailDomain.charAt(0)}***${emailDomain.slice(dotIdx)}`;
+  } else if (emailDomain.length > 1) {
+    maskedDomain = `${emailDomain.charAt(0)}***`;
+  }
+
+  return `${maskedLocal}@${maskedDomain}`;
 }
 
 export const POST: APIRoute = async ({ request }) => {
@@ -32,8 +48,12 @@ export const POST: APIRoute = async ({ request }) => {
 
     const body = await request.json().catch(() => ({}));
     const rawName = String(body?.name || '').trim().replace(/\s+/g, ' ');
+    const rawCode = String(body?.countryCode || '').replace(/\D/g, '');
     const rawPhone = String(body?.phone || '').trim();
-    const digits = rawPhone.replace(/\D/g, '');
+    const localDigits = rawPhone.replace(/\D/g, '');
+    const combinedDigits = rawPhone.startsWith('+')
+      ? localDigits
+      : (rawCode && localDigits && !localDigits.startsWith(rawCode) ? `${rawCode}${localDigits}` : localDigits);
 
     if (!rawName || !rawPhone) {
       return new Response(JSON.stringify({ error: 'Name and Phone are required.' }), {
@@ -42,34 +62,36 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    if (digits.length < 7) {
+    if (localDigits.length < 6) {
       return new Response(JSON.stringify({ error: 'Please enter a valid registered phone number.' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' },
       });
     }
 
-    const phoneLast10 = digits.length >= 10 ? digits.slice(-10) : digits;
+    const phoneLast10 = localDigits.length >= 10 ? localDigits.slice(-10) : combinedDigits.slice(-10);
 
     await runMigrations();
     const pool = getPool();
 
     let foundUser: { email: string; displayName: string } | null = null;
 
-    // 1. Check Seekers table by full name (or first name) and normalized phone digits
+    // 1. Check Seekers table by full name / first name / last name and normalized phone digits
     const seekerRes = await pool.query(
       `SELECT first_name, last_name, email
        FROM seekers
        WHERE (
          LOWER(REGEXP_REPLACE(TRIM(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))), '\\s+', ' ', 'g')) = LOWER($1)
          OR LOWER(TRIM(COALESCE(first_name, ''))) = LOWER($1)
+         OR LOWER(REGEXP_REPLACE(TRIM(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))), '\\s+', ' ', 'g')) LIKE LOWER($1 || ' %')
        )
        AND (
          REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g') = $2
-         OR (LENGTH($3) = 10 AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g'), 10) = $3)
+         OR REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g') = $3
+         OR (LENGTH($4) >= 8 AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
        )
        LIMIT 1`,
-      [rawName, digits, phoneLast10]
+      [rawName, combinedDigits, localDigits, phoneLast10]
     );
 
     if (seekerRes.rows.length > 0 && seekerRes.rows[0].email) {
@@ -84,15 +106,16 @@ export const POST: APIRoute = async ({ request }) => {
          WHERE (
            LOWER(REGEXP_REPLACE(TRIM(COALESCE(full_name, '')), '\\s+', ' ', 'g')) = LOWER($1)
            OR LOWER(REGEXP_REPLACE(TRIM(COALESCE(business_name, '')), '\\s+', ' ', 'g')) = LOWER($1)
+           OR LOWER(REGEXP_REPLACE(TRIM(COALESCE(full_name, '')), '\\s+', ' ', 'g')) LIKE LOWER($1 || ' %')
          )
          AND (
-           REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g') = $2
-           OR REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g') = $2
-           OR (LENGTH($3) = 10 AND RIGHT(REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g'), 10) = $3)
-           OR (LENGTH($3) = 10 AND RIGHT(REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g'), 10) = $3)
+           REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g') IN ($2, $3)
+           OR REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g') IN ($2, $3)
+           OR (LENGTH($4) >= 8 AND RIGHT(REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
+           OR (LENGTH($4) >= 8 AND RIGHT(REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
          )
          LIMIT 1`,
-        [rawName, digits, phoneLast10]
+        [rawName, combinedDigits, localDigits, phoneLast10]
       );
 
       if (expertRes.rows.length > 0 && expertRes.rows[0].email) {

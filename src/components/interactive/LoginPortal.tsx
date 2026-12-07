@@ -347,7 +347,7 @@ function LoginPortalContent() {
                                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                             </button>
 
-                            <div className="flex items-center justify-center gap-3 pt-0.5 text-xs font-semibold">
+                            <div className="flex items-center justify-center gap-2.5 pt-0.5 text-[11px] font-semibold">
                                 <button
                                     type="button"
                                     onClick={() => setShowForgotEmail(true)}
@@ -409,13 +409,13 @@ function LoginPortalContent() {
                                     <button
                                         type="button"
                                         onClick={() => setShowForgotEmail(true)}
-                                        className="text-xs font-semibold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                        className="text-[11px] font-semibold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                     >
                                         Forgot Email?
                                     </button>
                                     <a
                                         href={`/forgot-password?email=${encodeURIComponent(email)}`}
-                                        className="text-xs font-semibold text-slate-500 hover:text-black hover:underline cursor-pointer"
+                                        className="text-[11px] font-semibold text-slate-500 hover:text-black hover:underline cursor-pointer"
                                     >
                                         Forgot password?
                                     </a>

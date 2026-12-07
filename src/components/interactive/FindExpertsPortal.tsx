@@ -124,9 +124,9 @@ const getInitials = (nameStr: string) => {
 
 export function FindExpertsPortal() {
     const [viewMode, setViewMode] = useState<"list" | "map">("list");
-    const [experts, setExperts] = useState<any[]>(dummyExperts);
-    const [loading, setLoading] = useState(false);
-    const [syncingDb, setSyncingDb] = useState(true);
+    const [experts, setExperts] = useState<any[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [syncingDb, setSyncingDb] = useState(false);
     const [fetchError, setFetchError] = useState("");
     const [category, setCategory] = useState("All");
     const [city, setCity] = useState("All Cities");
@@ -145,7 +145,7 @@ export function FindExpertsPortal() {
     const [sortOpen, setSortOpen] = useState(false);
     const [selectedProfileExpert, setSelectedProfileExpert] = useState<any>(null);
     const debounceTimerRef = useRef<any>(null);
-    const allExpertsCacheRef = useRef<any[]>(dummyExperts);
+    const allExpertsCacheRef = useRef<any[]>([]);
     const hasFetchedDbRef = useRef<boolean>(false);
 
     // Modals State
@@ -298,24 +298,26 @@ export function FindExpertsPortal() {
             return result;
         };
 
-        // Immediately filter cached pool so search input feels instant without flashing skeletons
-        if (allExpertsCacheRef.current.length > 0) {
+        // If DB pool is already loaded, filter cached pool in 0ms without flashing skeletons
+        if (hasFetchedDbRef.current && allExpertsCacheRef.current.length > 0 && !forceNetwork) {
             setExperts(filterFromPool(allExpertsCacheRef.current));
-        }
-
-        if (hasFetchedDbRef.current && !forceNetwork) {
             setLoading(false);
             setSyncingDb(false);
             return;
         }
 
-        setSyncingDb(true);
+        if (!hasFetchedDbRef.current) {
+            setLoading(true);
+        } else {
+            setSyncingDb(true);
+        }
+
         try {
-            // 1. Fetch verified DB pool with 4.5s timeout so slow cold-starts never block the UI
+            // 1. Fetch verified DB pool first (10s timeout so real DB consultants load at top cleanly)
             let rawDbExperts: any[] = [];
             try {
                 const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 4500);
+                const timer = setTimeout(() => controller.abort(), 10000);
                 const res = await fetch('/api/experts', { signal: controller.signal });
                 clearTimeout(timer);
                 const data = await res.json();
@@ -1264,11 +1266,17 @@ export function FindExpertsPortal() {
                     {/* Active Pills and Count */}
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
                         <div className="flex items-center gap-2.5">
-                            <p className="text-xs font-extrabold tracking-wider text-slate-600 flex items-center gap-2 font-sans">
-                                <span className="w-2 h-2 rounded-full bg-[#00b070]" />
-                                <span>{sorted.length} verified consultant{sorted.length !== 1 ? "s" : ""} available</span>
-                            </p>
-                            {syncingDb && (
+                            {loading ? (
+                                <p className="text-xs font-extrabold tracking-wider text-slate-400 flex items-center gap-2 font-sans">
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00b070]" /> Loading verified experts...
+                                </p>
+                            ) : (
+                                <p className="text-xs font-extrabold tracking-wider text-slate-600 flex items-center gap-2 font-sans">
+                                    <span className="w-2 h-2 rounded-full bg-[#00b070]" />
+                                    <span>{sorted.length} verified consultant{sorted.length !== 1 ? "s" : ""} available</span>
+                                </p>
+                            )}
+                            {!loading && syncingDb && (
                                 <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6b34b3] bg-[#f7f2fe] border border-[#e7dff4] px-2.5 py-0.5 rounded-full">
                                     <Loader2 className="w-3 h-3 animate-spin" /> Syncing live directory...
                                 </span>
