@@ -1205,8 +1205,8 @@ export function FindExpertsPortal() {
 
                         {/* Trending Quick-Search Suggestions */}
                         {!searchText && (
-                            <div className="pt-2.5 mt-2.5 border-t border-[#f7f4fb] flex flex-wrap items-center gap-1.5 text-[11px]">
-                                <span className="font-bold text-slate-400 mr-1">Popular:</span>
+                            <div className="pt-2 mt-2 border-t border-[#f7f4fb] flex flex-wrap items-center gap-1.5 text-[10px]">
+                                <span className="font-bold text-slate-400 mr-0.5">Popular:</span>
                                 {["Canada PR", "Schengen Tourist", "UK Study Visa", "Germany Work Permit"].map(qSample => (
                                     <button
                                         type="button"
@@ -1217,7 +1217,7 @@ export function FindExpertsPortal() {
                                             setSortBy("relevance");
                                             fetchExperts(qSample, selectedCountry);
                                         }}
-                                        className="px-2.5 py-0.5 rounded-full bg-white hover:bg-[#f7f2fe] border border-slate-200/80 hover:border-[#dccaf7] text-slate-600 hover:text-[#430f7a] font-semibold transition-colors cursor-pointer"
+                                        className="px-2 py-0.5 rounded-full bg-white hover:bg-[#f7f2fe] border border-slate-200/80 hover:border-[#dccaf7] text-[10.5px] leading-tight text-slate-600 hover:text-[#430f7a] font-semibold transition-colors cursor-pointer"
                                     >
                                         {qSample}
                                     </button>
