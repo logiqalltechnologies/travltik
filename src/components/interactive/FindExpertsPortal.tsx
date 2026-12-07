@@ -837,11 +837,11 @@ export function FindExpertsPortal() {
     });
 
     const FilterSidebar = () => (
-        <div className="space-y-6">
+        <div className="space-y-4">
             {/* Service Category */}
             <div>
-                <h3 className="font-plus-jakarta font-extrabold text-xs text-slate-900 uppercase tracking-wider mb-3">Visa Category</h3>
-                <div className="space-y-1">
+                <h3 className="font-plus-jakarta font-extrabold text-[11px] text-slate-900 uppercase tracking-wider mb-2">Visa Category</h3>
+                <div className="space-y-0.5">
                     {categoryFilters.map(cat => {
                         const Icon = cat.icon;
                         const isSelected = category === cat.id || 
@@ -851,7 +851,7 @@ export function FindExpertsPortal() {
                             <button
                                 key={cat.id}
                                 onClick={() => setCategory(cat.id)}
-                                className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                className={`w-full flex items-center gap-2.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                                     isSelected
                                         ? "bg-gradient-to-r from-[#430f7a] to-[#6b34b3] text-white shadow-sm font-bold"
                                         : "text-slate-600 hover:bg-purple-50/70 hover:text-[#430f7a]"
@@ -985,17 +985,17 @@ export function FindExpertsPortal() {
     );
 
     return (
-        <div className="bg-[#FBFBFE] min-h-screen font-sans relative overflow-hidden">
+        <div className="bg-[#FBFBFE] min-h-screen font-sans relative overflow-x-clip">
             {/* Ambient background glows matching landing page */}
             <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-purple-200/20 rounded-full blur-3xl pointer-events-none -z-10" />
             <div className="absolute top-40 right-10 w-[450px] h-[450px] bg-emerald-200/20 rounded-full blur-3xl pointer-events-none -z-10" />
-            <main className="max-w-7xl mx-auto flex flex-col lg:flex-row pt-3 pb-8 px-4 sm:px-6 gap-6 lg:gap-8 font-sans w-full min-w-0">
+            <main className="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-start pt-2 pb-8 px-4 sm:px-6 gap-5 lg:gap-6 font-sans w-full min-w-0">
                 {/* Desktop Sidebar */}
-                <aside className="hidden lg:block w-[280px] xl:w-[300px] shrink-0">
-                    <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm sticky top-[96px] font-sans">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="font-plus-jakarta text-lg font-extrabold text-slate-900">Filters</h2>
-                            <span className="text-[11px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md">Live Sync</span>
+                <aside className="hidden lg:block w-[275px] xl:w-[290px] shrink-0 lg:sticky lg:top-[80px] self-start">
+                    <div className="bg-white rounded-2xl border border-[#e7dff4] p-4 sm:p-5 shadow-[0_10px_30px_-14px_rgba(67,15,122,0.12)] font-sans">
+                        <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-[#f3eef9]">
+                            <h2 className="font-plus-jakarta text-base font-extrabold text-slate-900">Filters</h2>
+                            <span className="text-[11px] font-bold text-[#6b34b3] bg-[#f7f2fe] px-2 py-0.5 rounded-md">Live Sync</span>
                         </div>
                         <FilterSidebar />
                     </div>
