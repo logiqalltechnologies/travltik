@@ -2,6 +2,7 @@ import React, { useState, useRef } from "react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, Loader2, X } from "lucide-react";
 import { useAuth, AuthProvider } from "../providers/auth-provider";
 import { TurnstileWidget } from "../common/TurnstileWidget";
+import { ForgotEmailModal } from "./ForgotEmailModal";
 
 function LoginPortalContent() {
     const { signIn, signInWithGoogle } = useAuth();
@@ -24,6 +25,7 @@ function LoginPortalContent() {
     const [googleLoadingText, setGoogleLoadingText] = useState("");
     const [turnstileToken, setTurnstileToken] = useState("");
     const [referralCode, setReferralCode] = useState("");
+    const [showForgotEmail, setShowForgotEmail] = useState(false);
 
     const getRedirectDestination = (userType?: string): string => {
         if (typeof window === "undefined") return "/traveller/dashboard";
@@ -345,10 +347,18 @@ function LoginPortalContent() {
                                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                             </button>
 
-                            <div className="text-center pt-0.5">
+                            <div className="flex items-center justify-center gap-3 pt-0.5 text-xs font-semibold">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowForgotEmail(true)}
+                                    className="text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                >
+                                    Forgot Email?
+                                </button>
+                                <span className="text-slate-300">•</span>
                                 <a
                                     href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-                                    className="text-xs font-semibold text-slate-500 hover:text-emerald-700 hover:underline"
+                                    className="text-slate-500 hover:text-emerald-700 hover:underline"
                                 >
                                     Forgot password?
                                 </a>
@@ -395,7 +405,14 @@ function LoginPortalContent() {
                                         {showPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                     </button>
                                 </div>
-                                <div className="flex justify-end pt-1">
+                                <div className="flex items-center justify-between pt-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowForgotEmail(true)}
+                                        className="text-xs font-semibold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                    >
+                                        Forgot Email?
+                                    </button>
                                     <a
                                         href={`/forgot-password?email=${encodeURIComponent(email)}`}
                                         className="text-xs font-semibold text-slate-500 hover:text-black hover:underline cursor-pointer"
@@ -501,6 +518,8 @@ function LoginPortalContent() {
                 </div>
 
             </div>
+
+            <ForgotEmailModal isOpen={showForgotEmail} onClose={() => setShowForgotEmail(false)} />
 
         </div>
     );

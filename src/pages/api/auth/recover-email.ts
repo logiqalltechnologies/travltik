@@ -1,0 +1,204 @@
+import type { APIRoute } from 'astro';
+import crypto from 'crypto';
+import { getPool, runMigrations } from '../../../backend/db';
+import { sendEmail } from '../../../lib/resend';
+import { checkRateLimit, getIpFromRequest, rateLimitErrorResponse } from '../../../lib/rate-limit';
+
+export const prerender = false;
+
+function escapeHtml(str: string): string {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function maskEmailAddress(email: string): string {
+  const [emailName = '', emailDomain = ''] = String(email).trim().split('@');
+  if (!emailName || !emailDomain) return '';
+  if (emailName.length <= 2) {
+    return `${emailName.charAt(0)}***@${emailDomain}`;
+  }
+  return `${emailName.charAt(0)}***${emailName.charAt(emailName.length - 1)}@${emailDomain}`;
+}
+
+export const POST: APIRoute = async ({ request }) => {
+  try {
+    const ip = getIpFromRequest(request);
+    const rl = checkRateLimit(`recover-email:${ip}`, { max: 6, windowMs: 15 * 60 * 1000 });
+    if (!rl.allowed) return rateLimitErrorResponse(rl.resetAt);
+
+    const body = await request.json().catch(() => ({}));
+    const rawName = String(body?.name || '').trim().replace(/\s+/g, ' ');
+    const rawPhone = String(body?.phone || '').trim();
+    const digits = rawPhone.replace(/\D/g, '');
+
+    if (!rawName || !rawPhone) {
+      return new Response(JSON.stringify({ error: 'Name and Phone are required.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    if (digits.length < 7) {
+      return new Response(JSON.stringify({ error: 'Please enter a valid registered phone number.' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    const phoneLast10 = digits.length >= 10 ? digits.slice(-10) : digits;
+
+    await runMigrations();
+    const pool = getPool();
+
+    let foundUser: { email: string; displayName: string } | null = null;
+
+    // 1. Check Seekers table by full name (or first name) and normalized phone digits
+    const seekerRes = await pool.query(
+      `SELECT first_name, last_name, email
+       FROM seekers
+       WHERE (
+         LOWER(REGEXP_REPLACE(TRIM(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))), '\\s+', ' ', 'g')) = LOWER($1)
+         OR LOWER(TRIM(COALESCE(first_name, ''))) = LOWER($1)
+       )
+       AND (
+         REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g') = $2
+         OR (LENGTH($3) = 10 AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g'), 10) = $3)
+       )
+       LIMIT 1`,
+      [rawName, digits, phoneLast10]
+    );
+
+    if (seekerRes.rows.length > 0 && seekerRes.rows[0].email) {
+      const row = seekerRes.rows[0];
+      const fullName = `${row.first_name || ''} ${row.last_name || ''}`.trim() || rawName;
+      foundUser = { email: String(row.email).trim(), displayName: fullName };
+    } else {
+      // 2. Check Experts table by full_name / business_name and contact_number / business_phone
+      const expertRes = await pool.query(
+        `SELECT full_name, business_name, email
+         FROM experts
+         WHERE (
+           LOWER(REGEXP_REPLACE(TRIM(COALESCE(full_name, '')), '\\s+', ' ', 'g')) = LOWER($1)
+           OR LOWER(REGEXP_REPLACE(TRIM(COALESCE(business_name, '')), '\\s+', ' ', 'g')) = LOWER($1)
+         )
+         AND (
+           REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g') = $2
+           OR REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g') = $2
+           OR (LENGTH($3) = 10 AND RIGHT(REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g'), 10) = $3)
+           OR (LENGTH($3) = 10 AND RIGHT(REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g'), 10) = $3)
+         )
+         LIMIT 1`,
+        [rawName, digits, phoneLast10]
+      );
+
+      if (expertRes.rows.length > 0 && expertRes.rows[0].email) {
+        const row = expertRes.rows[0];
+        const fullName = String(row.full_name || row.business_name || rawName).trim();
+        foundUser = { email: String(row.email).trim(), displayName: fullName };
+      }
+    }
+
+    // Security logic: return generic success when no account matches to prevent enumeration
+    if (!foundUser) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          message: 'If an account matches these details, a recovery email has been sent.',
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    // 3. Mask email (e.g. rahul@gmail.com -> r***l@gmail.com)
+    const maskedEmail = maskEmailAddress(foundUser.email);
+
+    // 4. Generate secure recovery token & store hash in password_resets
+    const rawToken = crypto.randomBytes(24).toString('hex');
+    const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000);
+    await pool.query(
+      'INSERT INTO password_resets (email, token_hash, expires_at, used) VALUES ($1, $2, $3, false)',
+      [foundUser.email.toLowerCase(), tokenHash, expiresAt]
+    );
+
+    const origin = new URL(request.url).origin;
+    const recoveryLink = `${origin}/login?resetToken=${encodeURIComponent(rawToken)}`;
+
+    // 5. Send Email via Resend
+    const safeName = escapeHtml(foundUser.displayName);
+    const safeEmail = escapeHtml(foundUser.email);
+    const html = `
+      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 28px 24px; background: #faf8fd; border-radius: 20px; border: 1px solid #eee3fc;">
+        <div style="background: #ffffff; border-radius: 16px; padding: 28px; border: 1px solid #eceaf4;">
+          <h2 style="margin: 0 0 12px; color: #1b1233; font-size: 20px;">Hi ${safeName},</h2>
+          <p style="margin: 0 0 14px; color: #475569; font-size: 14px; line-height: 1.6;">
+            We received a request to recover your registered email address for your Abroad Zen account.
+          </p>
+          <div style="background: #f7f2fe; border: 1px solid #dccaf7; border-radius: 12px; padding: 14px 16px; margin: 16px 0;">
+            <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: #6b34b3; font-weight: 700;">Registered Email</div>
+            <div style="font-size: 15px; font-weight: 700; color: #1b1233; margin-top: 4px;">${safeEmail}</div>
+          </div>
+          <p style="margin: 0 0 18px; color: #475569; font-size: 14px; line-height: 1.6;">
+            Click the button below to continue signing in to your Abroad Zen account:
+          </p>
+          <a href="${recoveryLink}" style="background: linear-gradient(135deg, #6b34b3 0%, #430f7a 100%); color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 12px; display: inline-block; font-weight: 700; font-size: 14px;">
+            Sign In to Abroad Zen
+          </a>
+          <p style="margin: 22px 0 0; color: #94a3b8; font-size: 12px; line-height: 1.5;">
+            If you didn't request this, you can safely ignore this email.
+          </p>
+        </div>
+      </div>
+    `;
+
+    const sendResult = await sendEmail({
+      to: foundUser.email,
+      subject: 'Recover your Abroad Zen Account',
+      html,
+      text: `Hi ${foundUser.displayName}, your registered Abroad Zen email is ${foundUser.email}. Sign in at: ${recoveryLink}`,
+      emailType: 'account_recovery',
+    });
+
+    try {
+      await pool.query(
+        `INSERT INTO email_logs (email, type, status, provider, provider_id, error_message, created_at)
+         VALUES ($1, $2, $3, 'resend', $4, $5, NOW())`,
+        [
+          foundUser.email,
+          'account_recovery',
+          sendResult.success ? 'sent' : 'failed',
+          sendResult.data?.id || null,
+          sendResult.success ? null : sendResult.error || 'Unknown error',
+        ]
+      );
+    } catch (logErr) {
+      console.warn('[recover-email] email_logs insert warning:', logErr);
+    }
+
+    if (!sendResult.success) {
+      return new Response(JSON.stringify({ error: 'Failed to send recovery email. Please try again shortly.' }), {
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        maskedEmail,
+        message: 'Recovery email sent successfully!',
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } }
+    );
+  } catch (error: any) {
+    console.error('[recover-email] Unexpected error:', error?.message || error);
+    return new Response(JSON.stringify({ error: 'Failed to process account recovery request.' }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+};
