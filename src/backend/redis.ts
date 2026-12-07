@@ -10,7 +10,10 @@ export function getRedis(): Redis | null {
   if (!redisUrl) return null;
   if (!redis) {
     redis = new Redis(redisUrl, {
-      maxRetriesPerRequest: 3,
+      maxRetriesPerRequest: 1,
+      connectTimeout: 800,
+      commandTimeout: 800,
+      enableOfflineQueue: false,
       lazyConnect: true,
     });
     redis.on('error', (err) => {
@@ -24,7 +27,10 @@ export async function cacheGet<T>(key: string): Promise<T | null> {
   const client = getRedis();
   if (!client) return null;
   try {
-    const value = await client.get(key);
+    const value = await Promise.race([
+      client.get(key),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 800)),
+    ]);
     return value ? JSON.parse(value) : null;
   } catch {
     return null; // Silent fail — DB query fallback
@@ -35,7 +41,10 @@ export async function cacheSet(key: string, value: any, ttlSeconds = 300): Promi
   const client = getRedis();
   if (!client) return;
   try {
-    await client.setex(key, ttlSeconds, JSON.stringify(value));
+    await Promise.race([
+      client.setex(key, ttlSeconds, JSON.stringify(value)),
+      new Promise<void>((resolve) => setTimeout(resolve, 800)),
+    ]);
   } catch {
     // Silent fail
   }

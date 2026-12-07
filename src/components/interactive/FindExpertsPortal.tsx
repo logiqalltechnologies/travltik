@@ -313,20 +313,24 @@ export function FindExpertsPortal() {
         }
 
         try {
-            // 1. Fetch verified DB pool first (10s timeout so real DB consultants load at top cleanly)
+            // 1. Fetch verified DB pool first with generous timeout + automatic retry so real DB consultants ALWAYS load first
             let rawDbExperts: any[] = [];
-            try {
-                const controller = new AbortController();
-                const timer = setTimeout(() => controller.abort(), 10000);
-                const res = await fetch('/api/experts', { signal: controller.signal });
-                clearTimeout(timer);
-                const data = await res.json();
-                if (data.success && Array.isArray(data.experts)) {
-                    rawDbExperts = data.experts;
-                    hasFetchedDbRef.current = true;
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 22000);
+                    const res = await fetch('/api/experts', { signal: controller.signal });
+                    clearTimeout(timer);
+                    const data = await res.json();
+                    if (data.success && Array.isArray(data.experts) && data.experts.length > 0) {
+                        rawDbExperts = data.experts;
+                        hasFetchedDbRef.current = true;
+                        break;
+                    }
+                } catch (err: any) {
+                    console.warn(`[FindExpertsPortal] DB API attempt ${attempt + 1} issue:`, err?.message);
                 }
-            } catch (err: any) {
-                console.warn("[FindExpertsPortal] Could not reach DB API:", err?.message);
+                if (attempt === 0) await new Promise((r) => setTimeout(r, 800));
             }
 
             // Enrich DB experts with high priority, verified credentials, and real photos

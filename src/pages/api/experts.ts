@@ -4,6 +4,8 @@ import { cacheGet, cacheSet } from '../../backend/redis';
 
 export const prerender = false;
 
+const memExpertsCache = new Map<string, { data: any[]; expiresAt: number }>();
+
 export const GET: APIRoute = async ({ url }) => {
   try {
     const q       = url.searchParams.get('q')?.trim() || '';
@@ -13,15 +15,23 @@ export const GET: APIRoute = async ({ url }) => {
     const city    = url.searchParams.get('city')?.trim() || '';
 
     const cacheKey = `experts:search:${idParam}:${q}:${country}:${purpose}:${city}`.toLowerCase();
-    const cachedData = await cacheGet<any[]>(cacheKey);
-    if (cachedData && Array.isArray(cachedData)) {
-      return new Response(JSON.stringify({ success: true, experts: cachedData, total: cachedData.length, cached: true }), {
+    const memHit = memExpertsCache.get(cacheKey);
+    if (memHit && memHit.expiresAt > Date.now()) {
+      return new Response(JSON.stringify({ success: true, experts: memHit.data, total: memHit.data.length, cached: true }), {
         status: 200,
-        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' }
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=30' }
       });
     }
 
-    await runMigrations();
+    const cachedData = await cacheGet<any[]>(cacheKey);
+    if (cachedData && Array.isArray(cachedData) && cachedData.length > 0) {
+      memExpertsCache.set(cacheKey, { data: cachedData, expiresAt: Date.now() + 30000 });
+      return new Response(JSON.stringify({ success: true, experts: cachedData, total: cachedData.length, cached: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=30' }
+      });
+    }
+
     const pool = getReadPool();
 
     // Build WHERE clause dynamically
@@ -95,8 +105,7 @@ export const GET: APIRoute = async ({ url }) => {
 
     const where = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-    const result = await pool.query(
-      `SELECT
+    const querySql = `SELECT
         e.id,
         e.business_name,
         e.full_name,
@@ -131,9 +140,19 @@ export const GET: APIRoute = async ({ url }) => {
       ${where ? where.replace(/\b(advisor_type|expertise_tags|countries_expertise|office_address|city|state|country|email|contact_number|service_category|about_me)\b/g, 'e.$1') : ''}
       GROUP BY e.id
       ORDER BY e.created_at DESC
-      LIMIT 100`,
-      params
-    );
+      LIMIT 100`;
+
+    let result;
+    try {
+      result = await pool.query(querySql, params);
+    } catch (queryErr: any) {
+      if (queryErr?.code === '42P01' || queryErr?.code === '42703') {
+        await runMigrations();
+        result = await pool.query(querySql, params);
+      } else {
+        throw queryErr;
+      }
+    }
 
     // Clean Postgres array format e.g. {"Uk","Canada"} or JSON array
     const parseArrayField = (val: any): string[] => {
@@ -203,8 +222,11 @@ export const GET: APIRoute = async ({ url }) => {
       };
     });
 
-    // Cache in Redis for 5 minutes (300 seconds)
-    await cacheSet(cacheKey, experts, 300);
+    // Cache in memory + Redis cleanly when non-empty
+    if (experts.length > 0) {
+      memExpertsCache.set(cacheKey, { data: experts, expiresAt: Date.now() + 30000 });
+      await cacheSet(cacheKey, experts, 300);
+    }
 
     return new Response(JSON.stringify({ success: true, experts, total: experts.length }), {
       status: 200,
