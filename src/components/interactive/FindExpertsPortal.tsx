@@ -124,8 +124,9 @@ const getInitials = (nameStr: string) => {
 
 export function FindExpertsPortal() {
     const [viewMode, setViewMode] = useState<"list" | "map">("list");
-    const [experts, setExperts] = useState<any[]>([]);
-    const [loading, setLoading] = useState(true);
+    const [experts, setExperts] = useState<any[]>(dummyExperts);
+    const [loading, setLoading] = useState(false);
+    const [syncingDb, setSyncingDb] = useState(true);
     const [fetchError, setFetchError] = useState("");
     const [category, setCategory] = useState("All");
     const [city, setCity] = useState("All Cities");
@@ -141,7 +142,8 @@ export function FindExpertsPortal() {
     const [sortOpen, setSortOpen] = useState(false);
     const [selectedProfileExpert, setSelectedProfileExpert] = useState<any>(null);
     const debounceTimerRef = useRef<any>(null);
-    const allExpertsCacheRef = useRef<any[]>([]);
+    const allExpertsCacheRef = useRef<any[]>(dummyExperts);
+    const hasFetchedDbRef = useRef<boolean>(false);
 
     // Modals State
     const [quoteModalOpen, setQuoteModalOpen] = useState(false);
@@ -242,18 +244,81 @@ export function FindExpertsPortal() {
         setSelectedProfileExpert(expertObj);
     };
 
-    // Fetch real experts from DB, enrich them, and combine with local/dummy fallback
-    const fetchExperts = useCallback(async (q = "", country = "", purpose = "", cityParam = "") => {
-        setLoading(true);
+    // Fetch real experts from DB (non-blocking with timeout), enrich them, and combine with local/dummy fallback
+    const fetchExperts = useCallback(async (q = "", country = "", purpose = "", cityParam = "", forceNetwork = false) => {
         setFetchError("");
+
+        const filterFromPool = (pool: any[]) => {
+            let result = pool;
+            if (q && q.trim()) {
+                result = result.filter(e => {
+                    const text = [
+                        e.name || e.business_name || '',
+                        e.fullName || e.full_name || '',
+                        e.role || e.advisor_type || '',
+                        e.city || e.office_address || '',
+                        e.state || '',
+                        e.country || '',
+                        e.bio || e.about_me || '',
+                        e.email || '',
+                        e.phone || e.contact_number || '',
+                        ...(Array.isArray(e.tags) ? e.tags : [e.tags || '']),
+                        ...(Array.isArray(e.countries) ? e.countries : [e.countries || '']),
+                    ].join(' ');
+                    return isTextMatchingQuery(text, q);
+                });
+            }
+            if (country && country !== "All") {
+                result = result.filter(e => isCountryMatched(e.countries, country));
+            }
+            if (result.length === 0 && country && country !== "All" && q && q.trim()) {
+                const relaxed = pool.filter(e => {
+                    const text = [
+                        e.name || e.business_name || '',
+                        e.fullName || e.full_name || '',
+                        e.role || e.advisor_type || '',
+                        e.bio || e.about_me || '',
+                        ...(Array.isArray(e.tags) ? e.tags : [e.tags || '']),
+                        ...(Array.isArray(e.countries) ? e.countries : [e.countries || '']),
+                    ].join(' ');
+                    return isTextMatchingQuery(text, q);
+                });
+                if (relaxed.length > 0) result = relaxed;
+            }
+            if (cityParam && cityParam !== "All Cities") {
+                const cityLower = cityParam.toLowerCase();
+                result = result.filter(e => {
+                    const cName = String(e.city || e.office_address || '').toLowerCase();
+                    return cName.includes(cityLower);
+                });
+            }
+            return result;
+        };
+
+        // Immediately filter cached pool so search input feels instant without flashing skeletons
+        if (allExpertsCacheRef.current.length > 0) {
+            setExperts(filterFromPool(allExpertsCacheRef.current));
+        }
+
+        if (hasFetchedDbRef.current && !forceNetwork) {
+            setLoading(false);
+            setSyncingDb(false);
+            return;
+        }
+
+        setSyncingDb(true);
         try {
-            // 1. Fetch full verified DB pool so client-side category, country alias & synonym filters always have complete data
+            // 1. Fetch verified DB pool with 4.5s timeout so slow cold-starts never block the UI
             let rawDbExperts: any[] = [];
             try {
-                const res = await fetch('/api/experts');
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 4500);
+                const res = await fetch('/api/experts', { signal: controller.signal });
+                clearTimeout(timer);
                 const data = await res.json();
                 if (data.success && Array.isArray(data.experts)) {
                     rawDbExperts = data.experts;
+                    hasFetchedDbRef.current = true;
                 }
             } catch (err: any) {
                 console.warn("[FindExpertsPortal] Could not reach DB API:", err?.message);
@@ -471,6 +536,7 @@ export function FindExpertsPortal() {
             setExperts(dummyExperts);
         } finally {
             setLoading(false);
+            setSyncingDb(false);
         }
     }, []);
 
@@ -970,127 +1036,150 @@ export function FindExpertsPortal() {
                 )}
 
                 {/* Main Content Area */}
-                <section className="flex-1 min-w-0 w-full overflow-hidden">
-                    {/* Modern Search & Sort Bar */}
-                    <div className="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-sm mb-6 flex flex-col md:flex-row gap-3 items-stretch md:items-center w-full">
-                        <div className="flex items-center gap-2.5 bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-2.5 flex-1 min-w-0 w-full focus-within:ring-2 focus-within:ring-purple-500/20 focus-within:border-[#430f7a] transition-all">
-                            <Search className="w-4 h-4 text-slate-400 shrink-0" />
-                            <input
-                                value={searchText}
-                                onChange={e => {
-                                    const val = e.target.value;
-                                    setSearchText(val);
-                                    if (val.trim()) {
-                                        setCategory("All");
-                                    }
-                                    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-                                    debounceTimerRef.current = setTimeout(() => {
-                                        fetchExperts(val, selectedCountry);
-                                    }, 250);
-                                }}
-                                onKeyDown={e => {
-                                    if (e.key === 'Enter') {
+                <section className="flex-1 min-w-0 w-full overflow-visible">
+                    {/* Spotlight Search, Sort & Category Quick-Filter Deck */}
+                    <div className="bg-white rounded-2xl border border-[#e7dff4] shadow-[0_10px_30px_-14px_rgba(67,15,122,0.14)] p-3 sm:p-4 mb-5 w-full">
+                        <div className="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center w-full">
+                            {/* Unified Search Input with Inline Purple CTA */}
+                            <div className="flex-1 min-w-0 flex items-center gap-2 bg-[#faf8fd] hover:bg-white focus-within:bg-white border border-[#e5dcf4] focus-within:border-[#6b34b3] focus-within:ring-4 focus-within:ring-[#6b34b3]/10 rounded-xl pl-3.5 pr-1.5 py-1.5 transition-all">
+                                <Search className="w-4 h-4 text-[#6b34b3] shrink-0" />
+                                <input
+                                    value={searchText}
+                                    onChange={e => {
+                                        const val = e.target.value;
+                                        setSearchText(val);
+                                        if (val.trim()) {
+                                            setCategory("All");
+                                        }
+                                        if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+                                        debounceTimerRef.current = setTimeout(() => {
+                                            fetchExperts(val, selectedCountry);
+                                        }, 180);
+                                    }}
+                                    onKeyDown={e => {
+                                        if (e.key === 'Enter') {
+                                            if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+                                            if (searchText.trim()) {
+                                                setSortBy("relevance");
+                                                setCategory("All");
+                                            }
+                                            fetchExperts(searchText, selectedCountry);
+                                        }
+                                    }}
+                                    placeholder="Search consultant, country, or visa type..."
+                                    className="bg-transparent outline-none text-xs sm:text-sm w-full font-medium text-slate-800 placeholder:text-slate-400 min-w-0"
+                                />
+                                {searchText && (
+                                    <button 
+                                        type="button"
+                                        onClick={() => { 
+                                            if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
+                                            setSearchText(''); 
+                                            fetchExperts('', selectedCountry); 
+                                        }} 
+                                        aria-label="Clear search"
+                                        className="p-1.5 rounded-lg text-slate-400 hover:text-[#430f7a] hover:bg-[#f4effb] transition-colors cursor-pointer shrink-0"
+                                    >
+                                        <X className="w-3.5 h-3.5" />
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => {
                                         if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
                                         if (searchText.trim()) {
                                             setSortBy("relevance");
                                             setCategory("All");
                                         }
                                         fetchExperts(searchText, selectedCountry);
-                                    }
-                                }}
-                                placeholder="Search consultants by name, visa category, country..."
-                                className="bg-transparent outline-none text-xs sm:text-sm w-full font-medium text-slate-800 placeholder:text-slate-400"
-                            />
-                            {searchText && (
-                                <button 
-                                    onClick={() => { 
-                                        if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-                                        setSearchText(''); 
-                                        fetchExperts('', selectedCountry); 
-                                    }} 
-                                    className="text-slate-400 hover:text-slate-600"
+                                    }}
+                                    className="shrink-0 bg-gradient-to-r from-[#6b34b3] to-[#430f7a] hover:brightness-105 active:scale-[0.98] text-white text-xs font-bold px-3.5 sm:px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 shadow-sm cursor-pointer"
                                 >
-                                    <X className="w-3.5 h-3.5" />
-                                </button>
-                            )}
-                        </div>
-                        <button
-                            onClick={() => {
-                                if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
-                                if (searchText.trim()) {
-                                    setSortBy("relevance");
-                                    setCategory("All");
-                                }
-                                fetchExperts(searchText, selectedCountry);
-                            }}
-                            className="shrink-0 bg-[#430f7a] hover:bg-[#350b64] text-white text-xs font-bold px-4 py-2.5 rounded-xl transition-all flex items-center gap-1.5 shadow-sm"
-                        >
-                            <Search className="w-3.5 h-3.5" /> Search
-                        </button>
-                        <div className="flex items-center gap-2.5 w-full md:w-auto justify-between md:justify-end shrink-0">
-                            <div className="relative flex-1 md:flex-initial" onClick={e => e.stopPropagation()}>
-                                <button
-                                    onClick={() => setSortOpen(!sortOpen)}
-                                    className="w-full appearance-none bg-slate-50 border border-slate-200/80 rounded-xl py-2.5 pl-3.5 pr-8 text-xs font-bold text-slate-800 outline-none cursor-pointer flex items-center justify-between min-w-[130px] sm:min-w-[145px] text-left"
-                                >
-                                    <span>
-                                        {sortBy === "relevance" && "Relevance"}
-                                        {sortBy === "recommended" && "Recommended"}
-                                        {sortBy === "rating" && "Highest Rated"}
-                                        {sortBy === "price-low" && "Price: Low → High"}
-                                        {sortBy === "price-high" && "Price: High → Low"}
-                                    </span>
-                                    <ChevronDown className="w-3.5 h-3.5 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                                </button>
-                                {sortOpen && (
-                                    <div className="absolute top-full right-0 bg-white border border-slate-200 rounded-xl shadow-xl mt-1 py-1 z-50 min-w-[155px] font-sans">
-                                        <button
-                                            onClick={() => { setSortBy("recommended"); setSortOpen(false); }}
-                                            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-[#430f7a] transition-colors"
-                                        >
-                                            Recommended
-                                        </button>
-                                        <button
-                                            onClick={() => { setSortBy("rating"); setSortOpen(false); }}
-                                            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-[#430f7a] transition-colors"
-                                        >
-                                            Highest Rated
-                                        </button>
-                                        <button
-                                            onClick={() => { setSortBy("relevance"); setSortOpen(false); }}
-                                            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-[#430f7a] transition-colors"
-                                        >
-                                            Relevance
-                                        </button>
-                                        <button
-                                            onClick={() => { setSortBy("price-low"); setSortOpen(false); }}
-                                            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-[#430f7a] transition-colors"
-                                        >
-                                            Price: Low → High
-                                        </button>
-                                        <button
-                                            onClick={() => { setSortBy("price-high"); setSortOpen(false); }}
-                                            className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-purple-50 hover:text-[#430f7a] transition-colors"
-                                        >
-                                            Price: High → Low
-                                        </button>
-                                    </div>
-                                )}
-                            </div>
-                            <div className="flex bg-slate-100/90 rounded-xl p-1 shrink-0">
-                                <button onClick={() => setViewMode("list")} className={`p-2 rounded-lg transition-all ${viewMode === "list" ? "bg-white shadow-xs text-[#430f7a]" : "text-slate-400"}`}>
-                                    <List className="w-4 h-4" />
-                                </button>
-                                <button onClick={() => setViewMode("map")} className={`p-2 rounded-lg transition-all ${viewMode === "map" ? "bg-white shadow-xs text-[#430f7a]" : "text-slate-400"}`}>
-                                    <MapIcon className="w-4 h-4" />
+                                    <Search className="w-3.5 h-3.5" />
+                                    <span>Search</span>
                                 </button>
                             </div>
-                        </div>
-                    </div>
 
-                    {/* Horizontal Category Filter Tabs */}
-                    <div className="w-full max-w-full overflow-x-auto no-scrollbar pb-2 mb-5">
-                        <div className="flex items-center gap-2 w-max">
+                            {/* Right Sort & View Controls */}
+                            <div className="flex items-center gap-2 w-full md:w-auto justify-between md:justify-end shrink-0">
+                                <div className="relative flex-1 md:flex-initial" onClick={e => e.stopPropagation()}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setSortOpen(!sortOpen)}
+                                        className="w-full appearance-none bg-[#faf8fd] hover:bg-[#f4effb] border border-[#e5dcf4] hover:border-[#cbb6ec] rounded-xl py-2.5 pl-3.5 pr-8 text-xs font-bold text-slate-800 outline-none cursor-pointer flex items-center justify-between min-w-[135px] sm:min-w-[148px] text-left transition-colors"
+                                    >
+                                        <span>
+                                            {sortBy === "relevance" && "Relevance"}
+                                            {sortBy === "recommended" && "Recommended"}
+                                            {sortBy === "rating" && "Highest Rated"}
+                                            {sortBy === "price-low" && "Price: Low → High"}
+                                            {sortBy === "price-high" && "Price: High → Low"}
+                                        </span>
+                                        <ChevronDown className="w-3.5 h-3.5 text-[#6b34b3] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                    </button>
+                                    {sortOpen && (
+                                        <div className="absolute top-full right-0 bg-white border border-[#e7dff4] rounded-xl shadow-xl mt-1.5 py-1.5 z-50 min-w-[165px] font-sans">
+                                            <button
+                                                type="button"
+                                                onClick={() => { setSortBy("recommended"); setSortOpen(false); }}
+                                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors cursor-pointer"
+                                            >
+                                                Recommended
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setSortBy("rating"); setSortOpen(false); }}
+                                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors cursor-pointer"
+                                            >
+                                                Highest Rated
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setSortBy("relevance"); setSortOpen(false); }}
+                                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors cursor-pointer"
+                                            >
+                                                Relevance
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setSortBy("price-low"); setSortOpen(false); }}
+                                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors cursor-pointer"
+                                            >
+                                                Price: Low → High
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setSortBy("price-high"); setSortOpen(false); }}
+                                                className="w-full text-left px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors cursor-pointer"
+                                            >
+                                                Price: High → Low
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex bg-[#f4effb] border border-[#ebe3f8] rounded-xl p-1 shrink-0">
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewMode("list")}
+                                        aria-label="List view"
+                                        className={`p-2 rounded-lg transition-all cursor-pointer ${viewMode === "list" ? "bg-white shadow-xs text-[#430f7a]" : "text-slate-400 hover:text-slate-700"}`}
+                                    >
+                                        <List className="w-4 h-4" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setViewMode("map")}
+                                        aria-label="Map view"
+                                        className={`p-2 rounded-lg transition-all cursor-pointer ${viewMode === "map" ? "bg-white shadow-xs text-[#430f7a]" : "text-slate-400 hover:text-slate-700"}`}
+                                    >
+                                        <MapIcon className="w-4 h-4" />
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* Zero-Clip Wrapped Category Quick-Filter Pills */}
+                        <div className="pt-3 mt-3 border-t border-[#f3eef9] flex flex-wrap items-center gap-1.5 sm:gap-2">
                             {categoryFilters.map(cat => {
                                 const Icon = cat.icon;
                                 const isSelected = category === cat.id || 
@@ -1098,33 +1187,58 @@ export function FindExpertsPortal() {
                                     (cat.id === "Student Visa" && category === "Study");
                                 return (
                                     <button
+                                        type="button"
                                         key={cat.id}
                                         onClick={() => setCategory(cat.id)}
-                                        className={`shrink-0 flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+                                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11.5px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
                                             isSelected
-                                                ? "bg-gradient-to-r from-[#430f7a] to-[#6b34b3] text-white shadow-md shadow-purple-900/10"
-                                                : "bg-white border border-slate-200/90 text-slate-700 hover:border-purple-300 hover:text-[#430f7a]"
+                                                ? "bg-gradient-to-r from-[#430f7a] to-[#6b34b3] text-white shadow-sm shadow-purple-900/15"
+                                                : "bg-[#faf8fd] border border-[#e7dff4] text-slate-700 hover:bg-[#f2ebfc] hover:border-[#cbb6ec] hover:text-[#430f7a]"
                                         }`}
                                     >
-                                        <Icon className={`w-3.5 h-3.5 ${isSelected ? "text-emerald-300" : "text-slate-400"}`} />
+                                        <Icon className={`w-3.5 h-3.5 shrink-0 ${isSelected ? "text-emerald-300" : "text-[#6b34b3]/70"}`} />
                                         <span>{cat.label}</span>
                                     </button>
                                 );
                             })}
                         </div>
+
+                        {/* Trending Quick-Search Suggestions */}
+                        {!searchText && (
+                            <div className="pt-2.5 mt-2.5 border-t border-[#f7f4fb] flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <span className="font-bold text-slate-400 mr-1">Popular:</span>
+                                {["Canada PR", "Schengen Tourist", "UK Study Visa", "Germany Work Permit"].map(qSample => (
+                                    <button
+                                        type="button"
+                                        key={qSample}
+                                        onClick={() => {
+                                            setSearchText(qSample);
+                                            setCategory("All");
+                                            setSortBy("relevance");
+                                            fetchExperts(qSample, selectedCountry);
+                                        }}
+                                        className="px-2.5 py-0.5 rounded-full bg-white hover:bg-[#f7f2fe] border border-slate-200/80 hover:border-[#dccaf7] text-slate-600 hover:text-[#430f7a] font-semibold transition-colors cursor-pointer"
+                                    >
+                                        {qSample}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     {/* Active Pills and Count */}
                     <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                        {loading ? (
-                            <p className="text-xs font-extrabold tracking-wider text-slate-400 flex items-center gap-2 font-sans">
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#00b070]" /> Loading verified experts...
+                        <div className="flex items-center gap-2.5">
+                            <p className="text-xs font-extrabold tracking-wider text-slate-600 flex items-center gap-2 font-sans">
+                                <span className="w-2 h-2 rounded-full bg-[#00b070]" />
+                                <span>{sorted.length} verified consultant{sorted.length !== 1 ? "s" : ""} available</span>
                             </p>
-                        ) : (
-                            <p className="text-xs font-extrabold tracking-wider text-slate-500 font-sans">
-                                {sorted.length} verified consultant{sorted.length !== 1 ? "s" : ""} available
-                            </p>
-                        )}
+                            {syncingDb && (
+                                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#6b34b3] bg-[#f7f2fe] border border-[#e7dff4] px-2.5 py-0.5 rounded-full">
+                                    <Loader2 className="w-3 h-3 animate-spin" /> Syncing live directory...
+                                </span>
+                            )}
+                        </div>
 
                         <div className="flex flex-wrap items-center gap-2">
                             {appliedFrom && (
