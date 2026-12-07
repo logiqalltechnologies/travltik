@@ -355,8 +355,8 @@ function LoginPortalContent() {
                         <form onSubmit={handleEmailLogin} className="space-y-3.5">
                             <div>
                                 <div className="flex items-center justify-between mb-1">
-                                    <label className="block text-xs font-bold text-slate-900 truncate max-w-[200px]">
-                                        Password ({email})
+                                    <label className="block text-xs font-bold text-slate-900">
+                                        Password
                                     </label>
                                     <button
                                         type="button"
