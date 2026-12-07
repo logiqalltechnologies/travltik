@@ -229,6 +229,23 @@ export const POST: APIRoute = async ({ request }) => {
     }
 
     if (!sendResult.success) {
+      const lowerEmail = foundUser.email.toLowerCase();
+      const isReservedTestDomain =
+        lowerEmail.endsWith('@example.com') ||
+        lowerEmail.endsWith('@example.org') ||
+        lowerEmail.endsWith('@testdomain.com');
+      if (isReservedTestDomain) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            found: true,
+            maskedEmail,
+            matchedName: foundUser.displayName,
+            message: 'Account matched in database (seed test domain cannot receive external Resend emails).',
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
       return new Response(JSON.stringify({ error: 'Failed to send recovery email. Please try again shortly.' }), {
         status: 500,
         headers: { 'Content-Type': 'application/json' },
@@ -238,7 +255,9 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(
       JSON.stringify({
         success: true,
+        found: true,
         maskedEmail,
+        matchedName: foundUser.displayName,
         message: 'Recovery email sent successfully!',
       }),
       { status: 200, headers: { 'Content-Type': 'application/json' } }
