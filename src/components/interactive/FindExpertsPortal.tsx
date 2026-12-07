@@ -634,11 +634,13 @@ export function FindExpertsPortal() {
             const purposeParam = params.get("purpose") || "";
             if (purposeParam) {
                 setAppliedPurpose(purposeParam);
+                setSortBy("relevance");
             }
 
             const expertTypeParam = params.get("expertType") || "";
             if (expertTypeParam) {
                 setAppliedExpertType(expertTypeParam);
+                setSortBy("relevance");
                 const etLower = expertTypeParam.toLowerCase();
                 if (etLower.includes("immigration lawyer") || etLower.includes("mara")) {
                     setConsultantType("Registered Agency");
@@ -648,6 +650,7 @@ export function FindExpertsPortal() {
             const situationParam = params.get("situation") || "";
             if (situationParam) {
                 setAppliedSituation(situationParam);
+                setSortBy("relevance");
                 if (situationParam.toLowerCase().includes("visa rejected")) {
                     setCategory("Visa Appeals");
                 }
@@ -859,8 +862,11 @@ export function FindExpertsPortal() {
         if (isDbB !== isDbA) return isDbB - isDbA;
 
         if (sortBy === "relevance") {
-            const scoreA = getRelevanceScore(a, searchText);
-            const scoreB = getRelevanceScore(b, searchText);
+            const compositeQuery = [searchText, appliedPurpose, appliedExpertType, appliedSituation]
+                .filter(Boolean)
+                .join(' ');
+            const scoreA = getRelevanceScore(a, compositeQuery);
+            const scoreB = getRelevanceScore(b, compositeQuery);
             if (scoreB !== scoreA) return scoreB - scoreA;
             return (b.rating || 0) - (a.rating || 0);
         }

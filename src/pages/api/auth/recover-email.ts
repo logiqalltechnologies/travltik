@@ -75,23 +75,24 @@ export const POST: APIRoute = async ({ request }) => {
     const pool = getPool();
 
     let foundUser: { email: string; displayName: string } | null = null;
+    const nameTokens = rawName.split(/\s+/).filter(t => t.length >= 2);
+    const primaryToken = nameTokens[0] || rawName;
 
-    // 1. Check Seekers table by full name / first name / last name and normalized phone digits
+    // 1. Check Seekers table by name (exact or substring match) and normalized phone digits
     const seekerRes = await pool.query(
       `SELECT first_name, last_name, email
        FROM seekers
        WHERE (
          LOWER(REGEXP_REPLACE(TRIM(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))), '\\s+', ' ', 'g')) = LOWER($1)
-         OR LOWER(TRIM(COALESCE(first_name, ''))) = LOWER($1)
-         OR LOWER(REGEXP_REPLACE(TRIM(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, ''))), '\\s+', ' ', 'g')) LIKE LOWER($1 || ' %')
+         OR LOWER(TRIM(CONCAT(COALESCE(first_name, ''), ' ', COALESCE(last_name, '')))) ILIKE '%' || LOWER($1) || '%'
+         OR LOWER(COALESCE(first_name, '')) ILIKE '%' || LOWER($5) || '%'
        )
        AND (
-         REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g') = $2
-         OR REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g') = $3
-         OR (LENGTH($4) >= 8 AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
+         REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g') IN ($2, $3)
+         OR (LENGTH($4) >= 6 AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
        )
        LIMIT 1`,
-      [rawName, combinedDigits, localDigits, phoneLast10]
+      [rawName, combinedDigits, localDigits, phoneLast10, primaryToken]
     );
 
     if (seekerRes.rows.length > 0 && seekerRes.rows[0].email) {
@@ -99,40 +100,65 @@ export const POST: APIRoute = async ({ request }) => {
       const fullName = `${row.first_name || ''} ${row.last_name || ''}`.trim() || rawName;
       foundUser = { email: String(row.email).trim(), displayName: fullName };
     } else {
-      // 2. Check Experts table by full_name / business_name and contact_number / business_phone
+      // 2. Check Experts table by full_name / business_name substring & normalized contact_number / business_phone
       const expertRes = await pool.query(
         `SELECT full_name, business_name, email
          FROM experts
          WHERE (
-           LOWER(REGEXP_REPLACE(TRIM(COALESCE(full_name, '')), '\\s+', ' ', 'g')) = LOWER($1)
-           OR LOWER(REGEXP_REPLACE(TRIM(COALESCE(business_name, '')), '\\s+', ' ', 'g')) = LOWER($1)
-           OR LOWER(REGEXP_REPLACE(TRIM(COALESCE(full_name, '')), '\\s+', ' ', 'g')) LIKE LOWER($1 || ' %')
+           LOWER(REGEXP_REPLACE(TRIM(COALESCE(full_name, '')), '\\s+', ' ', 'g')) ILIKE '%' || LOWER($1) || '%'
+           OR LOWER(REGEXP_REPLACE(TRIM(COALESCE(business_name, '')), '\\s+', ' ', 'g')) ILIKE '%' || LOWER($1) || '%'
+           OR LOWER(COALESCE(full_name, '')) ILIKE '%' || LOWER($5) || '%'
+           OR LOWER(COALESCE(business_name, '')) ILIKE '%' || LOWER($5) || '%'
          )
          AND (
            REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g') IN ($2, $3)
            OR REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g') IN ($2, $3)
-           OR (LENGTH($4) >= 8 AND RIGHT(REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
-           OR (LENGTH($4) >= 8 AND RIGHT(REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
+           OR (LENGTH($4) >= 6 AND RIGHT(REGEXP_REPLACE(COALESCE(contact_number, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
+           OR (LENGTH($4) >= 6 AND RIGHT(REGEXP_REPLACE(COALESCE(business_phone, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
          )
          LIMIT 1`,
-        [rawName, combinedDigits, localDigits, phoneLast10]
+        [rawName, combinedDigits, localDigits, phoneLast10, primaryToken]
       );
 
       if (expertRes.rows.length > 0 && expertRes.rows[0].email) {
         const row = expertRes.rows[0];
-        const fullName = String(row.full_name || row.business_name || rawName).trim();
+        const fullName = String(row.business_name || row.full_name || rawName).trim();
         foundUser = { email: String(row.email).trim(), displayName: fullName };
+      } else {
+        // 3. Check Channel Partners table as well
+        try {
+          const cpRes = await pool.query(
+            `SELECT name, email
+             FROM channel_partners
+             WHERE (
+               LOWER(COALESCE(name, '')) ILIKE '%' || LOWER($1) || '%'
+               OR LOWER(COALESCE(name, '')) ILIKE '%' || LOWER($5) || '%'
+             )
+             AND (
+               REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g') IN ($2, $3)
+               OR (LENGTH($4) >= 6 AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '[^0-9]', '', 'g'), LENGTH($4)) = $4)
+             )
+             LIMIT 1`,
+            [rawName, combinedDigits, localDigits, phoneLast10, primaryToken]
+          );
+          if (cpRes.rows.length > 0 && cpRes.rows[0].email) {
+            foundUser = {
+              email: String(cpRes.rows[0].email).trim(),
+              displayName: String(cpRes.rows[0].name || rawName).trim(),
+            };
+          }
+        } catch (cpErr) {}
       }
     }
 
-    // Security logic: return generic success when no account matches to prevent enumeration
     if (!foundUser) {
       return new Response(
         JSON.stringify({
-          success: true,
-          message: 'If an account matches these details, a recovery email has been sent.',
+          success: false,
+          found: false,
+          error: 'Email not found in our database. Please check your name and phone number.',
         }),
-        { status: 200, headers: { 'Content-Type': 'application/json' } }
+        { status: 404, headers: { 'Content-Type': 'application/json' } }
       );
     }
 

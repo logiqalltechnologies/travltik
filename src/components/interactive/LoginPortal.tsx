@@ -347,18 +347,18 @@ function LoginPortalContent() {
                                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                             </button>
 
-                            <div className="flex items-center justify-center gap-2.5 pt-0.5 text-[11px] font-semibold">
+                            <div className="flex items-center justify-center gap-2.5 pt-0.5">
                                 <button
                                     type="button"
                                     onClick={() => setShowForgotEmail(true)}
-                                    className="text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                    className="text-xs font-semibold leading-4 text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                 >
                                     Forgot Email?
                                 </button>
-                                <span className="text-slate-300">•</span>
+                                <span className="text-xs text-slate-300">•</span>
                                 <a
                                     href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-                                    className="text-slate-500 hover:text-emerald-700 hover:underline"
+                                    className="text-xs font-semibold leading-4 text-slate-500 hover:text-emerald-700 hover:underline"
                                 >
                                     Forgot password?
                                 </a>
@@ -409,13 +409,13 @@ function LoginPortalContent() {
                                     <button
                                         type="button"
                                         onClick={() => setShowForgotEmail(true)}
-                                        className="text-[11px] font-semibold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                        className="text-xs font-semibold leading-4 text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                     >
                                         Forgot Email?
                                     </button>
                                     <a
                                         href={`/forgot-password?email=${encodeURIComponent(email)}`}
-                                        className="text-[11px] font-semibold text-slate-500 hover:text-black hover:underline cursor-pointer"
+                                        className="text-xs font-semibold leading-4 text-slate-500 hover:text-black hover:underline cursor-pointer"
                                     >
                                         Forgot password?
                                     </a>
