@@ -23,7 +23,7 @@ const categoryFilters = [
   { id: "Digital Nomad", label: "Remote & Nomad", icon: Globe }
 ];
 
-const countryFilters = ["All", "Greece", "Schengen Countries", "Canada", "USA", "UK", "Australia", "Germany", "Europe", "UAE", "Singapore", "New Zealand"];
+const countryFilters = ["All", "Greece", "Schengen Countries", "Canada", "USA", "UK", "Australia", "Germany", "Europe", "UAE", "Singapore", "New Zealand", "Ireland"];
 
 export const SCHENGEN_DESTINATIONS = [
   'greece', 'germany', 'france', 'italy', 'spain', 'switzerland', 'netherlands',
@@ -137,6 +137,9 @@ export function FindExpertsPortal() {
     const [showMobileFilters, setShowMobileFilters] = useState(false);
     const [selectedCountry, setSelectedCountry] = useState("All");
     const [appliedFrom, setAppliedFrom] = useState("");
+    const [appliedPurpose, setAppliedPurpose] = useState("");
+    const [appliedExpertType, setAppliedExpertType] = useState("");
+    const [appliedSituation, setAppliedSituation] = useState("");
     const [consultantType, setConsultantType] = useState("All");
     const [consultantMode, setConsultantMode] = useState("All");
     const [sortOpen, setSortOpen] = useState(false);
@@ -563,7 +566,7 @@ export function FindExpertsPortal() {
             const textQuery = params.get("q") || params.get("query") || params.get("search") || "";
             if (textQuery) { setSearchText(textQuery); initQ = textQuery; setSortBy("relevance"); }
 
-            const countryQuery = params.get("country") || params.get("destination") || "";
+            const countryQuery = params.get("country") || (params.get("destination") !== "Other" ? (params.get("destination") || "") : "");
             if (countryQuery) {
                 const cLower = countryQuery.toLowerCase();
                 const matchCountry = countryFilters.find(c => {
@@ -577,6 +580,8 @@ export function FindExpertsPortal() {
                         (cLower.includes("australia") && cfLower === "australia") ||
                         (cLower.includes("canada") && cfLower === "canada") ||
                         (cLower.includes("germany") && cfLower === "germany") ||
+                        (cLower.includes("ireland") && cfLower === "ireland") ||
+                        (cLower.includes("new zealand") && cfLower === "new zealand") ||
                         (cLower.includes("greece") && cfLower === "greece") ||
                         (cLower.includes("schengen") && cfLower.includes("schengen"));
                 });
@@ -624,6 +629,28 @@ export function FindExpertsPortal() {
                 setAppliedFrom(fromQuery);
             }
 
+            const purposeParam = params.get("purpose") || "";
+            if (purposeParam) {
+                setAppliedPurpose(purposeParam);
+            }
+
+            const expertTypeParam = params.get("expertType") || "";
+            if (expertTypeParam) {
+                setAppliedExpertType(expertTypeParam);
+                const etLower = expertTypeParam.toLowerCase();
+                if (etLower.includes("immigration lawyer") || etLower.includes("mara")) {
+                    setConsultantType("Registered Agency");
+                }
+            }
+
+            const situationParam = params.get("situation") || "";
+            if (situationParam) {
+                setAppliedSituation(situationParam);
+                if (situationParam.toLowerCase().includes("visa rejected")) {
+                    setCategory("Visa Appeals");
+                }
+            }
+
             const catQuery = params.get("category") || "";
             if (catQuery) {
                 const cat = catQuery.toLowerCase().trim();
@@ -646,6 +673,11 @@ export function FindExpertsPortal() {
                     setSearchText(initQ);
                 }
                 initPurpose = catQuery;
+            } else if (purposeParam && !situationParam.toLowerCase().includes("visa rejected")) {
+                const pLow = purposeParam.toLowerCase();
+                if (pLow.includes("study")) setCategory("Student Visa");
+                else if (pLow.includes("work") || pLow.includes("pr") || pLow.includes("relocation") || pLow.includes("family")) setCategory("PR");
+                else if (pLow.includes("tourist") || pLow.includes("business")) setCategory("Visit");
             }
 
             const shortCat = params.get("cat") || "";
@@ -970,6 +1002,9 @@ export function FindExpertsPortal() {
                     setCategory("All"); 
                     setSelectedCountry("All"); 
                     setAppliedFrom("");
+                    setAppliedPurpose("");
+                    setAppliedExpertType("");
+                    setAppliedSituation("");
                     setConsultantType("All"); 
                     setConsultantMode("All"); 
                     setCity("All Cities"); 
@@ -1247,6 +1282,24 @@ export function FindExpertsPortal() {
                                     <button onClick={() => setAppliedFrom("")} className="hover:text-red-500 font-extrabold text-[13px] ml-1 cursor-pointer">×</button>
                                 </span>
                             )}
+                            {appliedPurpose && (
+                                <span className="text-[11px] bg-purple-100 text-[#430f7a] border border-purple-200 px-3 py-1 rounded-full font-bold flex items-center gap-1.5 shadow-2xs font-sans">
+                                    Purpose: {appliedPurpose}
+                                    <button onClick={() => setAppliedPurpose("")} className="hover:text-red-500 font-extrabold text-[13px] ml-1 cursor-pointer">×</button>
+                                </span>
+                            )}
+                            {appliedExpertType && (
+                                <span className="text-[11px] bg-purple-100 text-[#430f7a] border border-purple-200 px-3 py-1 rounded-full font-bold flex items-center gap-1.5 shadow-2xs font-sans">
+                                    Expert: {appliedExpertType}
+                                    <button onClick={() => setAppliedExpertType("")} className="hover:text-red-500 font-extrabold text-[13px] ml-1 cursor-pointer">×</button>
+                                </span>
+                            )}
+                            {appliedSituation && (
+                                <span className="text-[11px] bg-purple-100 text-[#430f7a] border border-purple-200 px-3 py-1 rounded-full font-bold flex items-center gap-1.5 shadow-2xs font-sans">
+                                    Situation: {appliedSituation}
+                                    <button onClick={() => setAppliedSituation("")} className="hover:text-red-500 font-extrabold text-[13px] ml-1 cursor-pointer">×</button>
+                                </span>
+                            )}
                             {selectedCountry !== "All" && (
                                 <span className="text-[11px] bg-[#430f7a] text-white px-3 py-1 rounded-full font-bold flex items-center gap-1.5 shadow-xs font-sans">
                                     🌍 Country: {selectedCountry}
@@ -1271,7 +1324,7 @@ export function FindExpertsPortal() {
                                     <button onClick={() => { setSearchText(""); fetchExperts("", selectedCountry); }} className="hover:text-red-300 font-extrabold text-[13px] ml-1 cursor-pointer">×</button>
                                 </span>
                             )}
-                            {(category !== "All" || city !== "All Cities" || selectedCountry !== "All" || appliedFrom !== "" || searchText.trim() !== "" || rating !== "Any" || avail !== "Anytime") && (
+                            {(category !== "All" || city !== "All Cities" || selectedCountry !== "All" || appliedFrom !== "" || appliedPurpose !== "" || appliedExpertType !== "" || appliedSituation !== "" || searchText.trim() !== "" || rating !== "Any" || avail !== "Anytime") && (
                                 <button
                                     onClick={() => {
                                         setSearchText("");
@@ -1281,6 +1334,9 @@ export function FindExpertsPortal() {
                                         setAvail("Anytime");
                                         setSelectedCountry("All");
                                         setAppliedFrom("");
+                                        setAppliedPurpose("");
+                                        setAppliedExpertType("");
+                                        setAppliedSituation("");
                                     }}
                                     className="text-[11px] text-slate-500 hover:text-[#430f7a] font-bold underline px-1 cursor-pointer font-sans"
                                 >
