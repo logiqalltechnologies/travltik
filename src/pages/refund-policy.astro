@@ -1,0 +1,134 @@
+---
+// src/pages/refund-policy.astro
+import Layout from '../layouts/Layout.astro';
+import { Shield, AlertCircle } from 'lucide-react';
+---
+
+<Layout 
+  title="Refund & Cancellation Policy" 
+  description="Refund and Cancellation Policy for AbroadZen, operated by Logiqall Technologies — covering digital products, subscriptions via Paddle, and consultant milestone escrow."
+>
+  <div class="bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] min-h-screen py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+      
+      <!-- Premium Hero Section -->
+      <div class="text-center mb-16 animate-fade-in">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-light border border-brand/20 text-xs font-bold text-brand mb-4">
+          <Shield class="w-3.5 h-3.5" />
+          <span>Legal Center</span>
+        </div>
+        <h1 class="font-sans text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-[-0.03em] mb-4 leading-tight">
+          Refund &amp; Cancellation Policy
+        </h1>
+        <p class="font-sans text-xs sm:text-sm font-bold text-slate-500 mb-3">
+          Last Updated: December 9, 2026
+        </p>
+        <p class="font-sans text-sm sm:text-base text-slate-500 max-w-2xl mx-auto font-medium leading-relaxed">
+          Welcome to AbroadZen, a platform operated by Logiqall Technologies (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;). This Refund and Cancellation Policy explains the terms under which refunds are processed for our digital products, subscriptions, and expert consultant services.
+        </p>
+      </div>
+
+      <!-- Legal Document Layout -->
+      <div class="bg-white rounded-3xl border border-slate-100 shadow-xl overflow-hidden p-6 sm:p-10 md:p-12 space-y-10">
+
+        <!-- Intro Callout -->
+        <div class="bg-amber-50/60 border border-amber-200 rounded-2xl p-5 sm:p-6 flex gap-4 items-start">
+          <AlertCircle class="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
+          <div>
+            <h4 class="font-sans text-sm font-bold text-amber-900 mb-1">Important Policy Scope</h4>
+            <p class="font-sans text-xs sm:text-sm text-amber-800 font-medium leading-relaxed">
+              Digital SaaS products and subscriptions are processed by Paddle.com as Merchant of Record, whereas independent consultant services are governed by milestone escrow agreements between the visa seeker and the service provider.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Digital Products and Subscriptions -->
+        <div class="space-y-4">
+          <h2 class="font-sans text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-brand-light text-brand flex items-center justify-center text-xs font-bold shrink-0">1</span>
+            Digital Products and Subscriptions
+          </h2>
+          <div class="pl-0 sm:pl-10 space-y-3 font-sans text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+            <ul class="list-disc pl-5 space-y-2 text-slate-700">
+              <li>
+                <strong>Merchant of Record:</strong> For all digital purchases (including AI tools, IELTS mock tests, and subscription plans), Paddle.com acts as our Merchant of Record.
+              </li>
+              <li>
+                <strong>Refund Window:</strong> You may request a refund within 7 days of purchase, provided the digital credits or tools have not been substantially used or consumed.
+              </li>
+              <li>
+                <strong>Cancellation:</strong> You can cancel your subscription at any time. Cancellation stops future billing, but no refunds are provided for partial billing cycles.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Section 2: Consultant Services and Milestone Escrow -->
+        <div class="space-y-4">
+          <h2 class="font-sans text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#00b070]/10 text-[#00b070] flex items-center justify-center text-xs font-bold shrink-0">2</span>
+            Consultant Services and Milestone Escrow
+          </h2>
+          <div class="pl-0 sm:pl-10 space-y-3 font-sans text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+            <p>
+              AbroadZen and Logiqall Technologies act strictly as technology facilitators connecting visa seekers with independent service providers (consultants). We do not provide the services ourselves.
+            </p>
+            <ul class="list-disc pl-5 space-y-2 text-slate-700">
+              <li>
+                <strong>Escrow Protection:</strong> Payments for consultant services are held securely in an escrow system. Funds are released to the consultant ONLY after the visa seeker confirms that the agreed milestone has been fulfilled.
+              </li>
+              <li>
+                <strong>Refund Responsibility:</strong> Any request for a refund regarding consultant services must be directed to the respective service provider. Logiqall Technologies and AbroadZen hold absolutely NO financial liability or responsibility to refund monies for unmet milestones or service disputes.
+              </li>
+              <li>
+                <strong>Milestone Agreements:</strong> Refund terms for services vary strictly from service to service, based entirely on the specific milestone and refund agreement mutually agreed upon between the visa seeker and the service provider during the booking process.
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Section 3: Dispute Resolution -->
+        <div class="space-y-4">
+          <h2 class="font-sans text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#00b070]/10 text-[#00b070] flex items-center justify-center text-xs font-bold shrink-0">3</span>
+            Dispute Resolution
+          </h2>
+          <div class="pl-0 sm:pl-10 space-y-3 font-sans text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+            <p>
+              If a visa seeker is unsatisfied with a milestone submission, they must raise a dispute within 5 days before the funds are released from escrow. Our team will facilitate communication, but the final resolution remains between the seeker and the consultant.
+            </p>
+          </div>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Section 4: Contact Us -->
+        <div class="space-y-4">
+          <h2 class="font-sans text-lg sm:text-xl font-bold text-slate-900 flex items-center gap-3">
+            <span class="w-7 h-7 rounded-lg bg-[#00b070]/10 text-[#00b070] flex items-center justify-center text-xs font-bold shrink-0">4</span>
+            Contact Us
+          </h2>
+          <div class="pl-0 sm:pl-10 space-y-3 font-sans text-xs sm:text-sm text-slate-600 leading-relaxed font-medium">
+            <p>
+              For digital product refunds, please contact Paddle customer support. For any platform-related queries, contact us at <a href="mailto:support@abroadzen.com" class="font-bold text-[#430f7a] hover:underline">support@abroadzen.com</a>.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick Action Back Link -->
+      <div class="text-center mt-12">
+        <a href="/" class="inline-flex items-center gap-2 bg-[#0c1a2e] hover:bg-[#0f2a40] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-lg transition-all" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+          <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" /></svg>
+          Back to Home
+        </a>
+      </div>
+
+    </div>
+  </div>
+</Layout>
