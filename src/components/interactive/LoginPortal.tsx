@@ -1,7 +1,6 @@
 import React, { useState, useRef } from "react";
 import { Mail, Lock, Eye, EyeOff, ArrowRight, ArrowLeft, Loader2, X } from "lucide-react";
 import { useAuth, AuthProvider } from "../providers/auth-provider";
-import { TurnstileWidget } from "../common/TurnstileWidget";
 import { ForgotEmailModal } from "./ForgotEmailModal";
 
 function LoginPortalContent() {
@@ -23,8 +22,6 @@ function LoginPortalContent() {
     const [loading, setLoading] = useState(false);
     const [googleLoading, setGoogleLoading] = useState(false);
     const [googleLoadingText, setGoogleLoadingText] = useState("");
-    const [turnstileToken, setTurnstileToken] = useState("");
-    const [turnstileKey, setTurnstileKey] = useState(0);
     const [referralCode, setReferralCode] = useState("");
     const [showForgotEmail, setShowForgotEmail] = useState(false);
 
@@ -144,7 +141,7 @@ function LoginPortalContent() {
                 sessionStorage.setItem("google_auth_return", targetDestination);
             }
             const res = await Promise.race([
-                signInWithGoogle('seeker', 'login', turnstileToken),
+                signInWithGoogle('seeker', 'login'),
                 new Promise((_, reject) => setTimeout(() => reject(new Error("Google sign-in timed out. Please try again.")), 120000))
             ]) as any;
 
@@ -195,14 +192,10 @@ function LoginPortalContent() {
             triggerInputShake(passwordInputRef);
             return;
         }
-        if (!turnstileToken) {
-            setError("Please complete the human verification check before signing in.");
-            return;
-        }
         setError("");
         setLoading(true);
         try {
-            await signIn(email, password, turnstileToken, referralCode);
+            await signIn(email, password, "", referralCode);
             const userStr = typeof window !== "undefined" ? (localStorage.getItem("travltik_user")) : null;
             let resolvedType: string | undefined;
             if (userStr) {
@@ -215,8 +208,6 @@ function LoginPortalContent() {
         } catch (err: any) {
             const cleanErr = formatAuthError(err?.message || err?.code);
             setError(cleanErr || err?.message || "Invalid email or password.");
-            setTurnstileToken("");
-            setTurnstileKey((k) => k + 1);
             triggerInputShake(passwordInputRef);
         } finally {
             setLoading(false);
@@ -428,16 +419,6 @@ function LoginPortalContent() {
                                     </a>
                                 </div>
                             </div>
-
-                            <TurnstileWidget
-                                key={turnstileKey}
-                                onSuccess={(token) => {
-                                    setTurnstileToken(token);
-                                    if (error) setError("");
-                                }}
-                                onExpire={() => setTurnstileToken("")}
-                                theme="light"
-                            />
 
                             <button
                                 type="submit"

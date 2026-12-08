@@ -1,6 +1,5 @@
 import type { APIRoute } from 'astro';
 import { loginUser, createSession } from '../../backend/auth';
-import { verifyTurnstileToken } from '../../lib/verify-turnstile';
 import { getPool } from '../../backend/db';
 
 export const prerender = false;
@@ -8,19 +7,8 @@ export const prerender = false;
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
-    const { email, password, turnstileToken, role, portal, preferredRole } = body;
+    const { email, password, role, portal, preferredRole } = body;
     const requestedRole = (role || portal || preferredRole) as ('seeker' | 'expert' | undefined);
-    const tokenHeader = request.headers.get('x-turnstile-token');
-    const cfToken = turnstileToken || tokenHeader;
-
-    // Verify Cloudflare Turnstile token
-    const isHuman = await verifyTurnstileToken(cfToken, request);
-    if (!isHuman) {
-      return new Response(JSON.stringify({ status: 'error', message: 'Security validation failed. Human verification required.' }), {
-        status: 403,
-        headers: { 'Content-Type': 'application/json' }
-      });
-    }
 
     if (!email || !password) {
       return new Response(JSON.stringify({ status: 'error', message: 'Email and password are required.' }), {

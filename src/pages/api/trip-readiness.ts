@@ -96,20 +96,6 @@ async function executeWithRetry<T>(fn: () => Promise<T>, maxRetries = 3, initial
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
-    const tokenHeader = request.headers.get('x-turnstile-token');
-    const turnstileToken = body.turnstileToken || body.token || tokenHeader;
-
-    // Verify Cloudflare Turnstile token
-    const isHuman = await verifyTurnstileToken(turnstileToken, request);
-    if (!isHuman) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: 'Security validation failed. Human verification required.'
-        }),
-        { status: 403, headers: { 'Content-Type': 'application/json' } }
-      );
-    }
 
     // 1. Feature Access Protection: User must be signed in
     const userEmail = (

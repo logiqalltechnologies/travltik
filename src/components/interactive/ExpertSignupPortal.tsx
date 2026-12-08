@@ -7,7 +7,6 @@ import {
   Search, Eye, EyeOff, ChevronDown, Mail, Loader2, Tag
 } from "lucide-react";
 import { useAuth, AuthProvider } from "../providers/auth-provider";
-import { TurnstileWidget } from "../common/TurnstileWidget";
 import { CountryCodeSelect } from "../common/CountryCodeSelect";
 import { ALL_COUNTRY_DIAL_CODES } from "../../data/countryDialCodes";
 
@@ -244,7 +243,6 @@ function ExpertSignupPortalContent() {
   const [comingSoonProvider, setComingSoonProvider] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCheckingEmail, setIsCheckingEmail] = useState(false);
-  const [turnstileToken, setTurnstileToken] = useState("");
   const [showAlreadyRegisteredModal, setShowAlreadyRegisteredModal] = useState(false);
   const [existingRegisteredEmail, setExistingRegisteredEmail] = useState("");
 
@@ -634,7 +632,6 @@ function ExpertSignupPortalContent() {
         languages_spoken: JSON.stringify(selectedLanguages),
         escrow_accepted: escrowAccepted,
         milestone_payment: milestonePayment,
-        turnstileToken,
         service_category: selectedServices.includes("work_permit") ? "work_permit" : (selectedServices[0] || "work_permit"),
         serviceCategory: selectedServices.includes("work_permit") ? "work_permit" : (selectedServices[0] || "work_permit"),
         referral_code: referralCode.trim() || undefined,
@@ -1957,16 +1954,6 @@ function ExpertSignupPortalContent() {
                       Terms & Conditions
                     </a>.
                   </span>
-                </div>
-
-                {/* Cloudflare Turnstile bot protection */}
-                <div className="flex justify-center pt-1">
-                  <TurnstileWidget
-                    onSuccess={(t) => setTurnstileToken(t)}
-                    onError={() => setTurnstileToken("")}
-                    onExpire={() => setTurnstileToken("")}
-                    theme="light"
-                  />
                 </div>
 
                 {/* Step 4 Error Banner */}

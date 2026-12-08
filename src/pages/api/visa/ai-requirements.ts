@@ -6292,19 +6292,6 @@ function convertV3ToStructuredRequirements(
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
-    const tokenHeader = request.headers.get('x-turnstile-token');
-    const turnstileToken = body.turnstileToken || body.token || tokenHeader;
-
-    // Verify Cloudflare Turnstile token
-    if (turnstileToken) {
-      const isHuman = await verifyTurnstileToken(turnstileToken, request);
-      if (!isHuman) {
-        return new Response(
-          JSON.stringify({ success: false, error: 'Security validation failed. Human verification required.' }),
-          { status: 403, headers: { 'Content-Type': 'application/json' } }
-        );
-      }
-    }
 
     const rawFrom = body.fromCountry || body.passportCountry || body.passport_country || body.from || 'India';
     const rawTo = body.toCountry || body.destinationCountry || body.destination_country || body.to || 'Greece';
