@@ -1452,7 +1452,7 @@ export function FindExpertsPortal() {
                                     <div
                                         key={e.id}
                                         onClick={() => handleExpertCardClick(e)}
-                                        className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 hover:shadow-lg hover:border-purple-300/70 transition-all duration-300 flex flex-col md:flex-row gap-6 cursor-pointer group font-sans"
+                                        className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 hover:shadow-lg hover:border-[#430f7a]/35 transition-all duration-300 flex flex-col md:flex-row gap-6 cursor-pointer group font-sans"
                                     >
                                         {/* LEFT SECTION (~60%): Avatar + Core Info */}
                                         <div className="flex-1 flex flex-col sm:flex-row gap-4 min-w-0">
@@ -1469,7 +1469,7 @@ export function FindExpertsPortal() {
                                                         }}
                                                     />
                                                 ) : null}
-                                                <div className={`w-16 h-16 rounded-xl bg-gradient-to-br from-purple-500 to-purple-700 text-white flex items-center justify-center text-xl font-bold shrink-0 shadow-2xs select-none font-plus-jakarta ${e.image && !e.image.includes('unsplash') ? 'hidden' : ''}`}>
+                                                <div className={`w-16 h-16 rounded-xl bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white flex items-center justify-center text-xl font-bold shrink-0 shadow-2xs select-none font-plus-jakarta ${e.image && !e.image.includes('unsplash') ? 'hidden' : ''}`}>
                                                     {getInitials(e.name || e.businessName)}
                                                 </div>
                                             </div>
@@ -1483,7 +1483,7 @@ export function FindExpertsPortal() {
                                                             <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0" aria-label="Verified" />
                                                         )}
                                                     </h3>
-                                                    <p className="text-sm font-semibold text-purple-700 mt-0.5">
+                                                    <p className="text-sm font-semibold text-[#430f7a] mt-0.5">
                                                         {e.role || 'Immigration Consultant'}
                                                     </p>
                                                 </div>
@@ -1491,11 +1491,11 @@ export function FindExpertsPortal() {
                                                 {/* Meta Data Row: Based in & Experience */}
                                                 <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-600">
                                                     <span className="inline-flex items-center gap-1.5">
-                                                        <MapPin className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                                                        <MapPin className="w-3.5 h-3.5 text-[#581db5] shrink-0" />
                                                         <span>Based in: <strong className="text-slate-900 font-semibold">{basedInText}</strong></span>
                                                     </span>
                                                     <span className="inline-flex items-center gap-1.5">
-                                                        <Briefcase className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                                                        <Briefcase className="w-3.5 h-3.5 text-[#581db5] shrink-0" />
                                                         <span>Exp: <strong className="text-slate-900 font-semibold">{formattedExp}</strong></span>
                                                     </span>
                                                 </div>
@@ -1564,7 +1564,7 @@ export function FindExpertsPortal() {
                                                         setPaymentExpert(e);
                                                         setPaymentModalOpen(true);
                                                     }}
-                                                    className="w-full py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold text-sm rounded-xl transition cursor-pointer text-center shadow-xs"
+                                                    className="w-full py-2.5 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:via-[#6c22c3] hover:to-[#892dd8] text-white font-semibold text-sm rounded-xl transition cursor-pointer text-center shadow-md shadow-[rgba(88,29,181,0.28)]"
                                                 >
                                                     Book Consultation
                                                 </button>
@@ -1575,12 +1575,12 @@ export function FindExpertsPortal() {
                                                 >
                                                     View Profile
                                                 </a>
-                                                <label className="flex items-center justify-center gap-1.5 pt-1 text-xs font-semibold text-slate-500 hover:text-purple-700 cursor-pointer select-none">
+                                                <label className="flex items-center justify-center gap-1.5 pt-1 text-xs font-semibold text-slate-500 hover:text-[#430f7a] cursor-pointer select-none">
                                                     <input
                                                         type="checkbox"
                                                         checked={isCompared}
                                                         onChange={(evt) => toggleCompareExpert(e.id, evt as any)}
-                                                        className="w-3.5 h-3.5 text-purple-600 rounded border-slate-300 accent-purple-600 cursor-pointer"
+                                                        className="w-3.5 h-3.5 text-[#430f7a] rounded border-slate-300 accent-[#430f7a] cursor-pointer"
                                                     />
                                                     <span>Compare</span>
                                                 </label>
