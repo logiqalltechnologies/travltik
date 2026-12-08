@@ -706,7 +706,6 @@ export function ConsultantDashboard() {
                 { id: "analytics", label: "Analytics", icon: BarChart3 },
                 { id: "promotions", label: "Promotions", icon: Sparkles, badge: "BOOST", badgeColor: "bg-indigo-50 text-indigo-700 border border-indigo-200/60" },
                 { id: "reviews", label: "Reviews", icon: Star },
-                { id: "subscriptions", label: "Subscriptions", icon: DollarSign },
             ]
         },
         {
@@ -973,26 +972,6 @@ export function ConsultantDashboard() {
                                     </div>
                                 ))}
                             </nav>
-
-                            {!isSidebarCollapsed && (
-                                <div className="p-3 bg-gradient-to-br from-emerald-50/90 to-teal-50/90 border border-teal-200/80 rounded-2xl flex items-center justify-between gap-2 shadow-2xs">
-                                    <div className="flex items-center gap-2.5 min-w-0">
-                                        <div className="w-8 h-8 rounded-xl bg-[#00a896]/10 flex items-center justify-center shrink-0">
-                                            <Sparkles className="w-4 h-4 text-[#00a896]" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <h5 className="text-xs font-black text-slate-900 truncate">Upgrade to Pro</h5>
-                                            <p className="text-[10px] font-medium text-slate-500 truncate">Unlimited leads &amp; boost</p>
-                                        </div>
-                                    </div>
-                                    <button 
-                                        onClick={() => setActiveTab("subscriptions")}
-                                        className="bg-slate-900 hover:bg-slate-800 text-white font-bold py-1.5 px-3 rounded-xl text-[11px] shadow-2xs transition-all cursor-pointer shrink-0"
-                                    >
-                                        Upgrade
-                                    </button>
-                                </div>
-                            )}
                         </div>
 
                         {/* Pinned Bottom Actions */}
@@ -1946,46 +1925,7 @@ export function ConsultantDashboard() {
                         </div>
                     )}
 
-                    {/* 12. TAB: SUBSCRIPTIONS */}
-                    {activeTab === "subscriptions" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                                <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Subscription Plans & Billing</h2>
-                                    <p className="text-xs font-medium text-slate-500">Current plan: Basic Plan (Active)</p>
-                                </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="p-5 border-2 border-[#00a896] rounded-2xl bg-teal-50/50 space-y-3">
-                                    <span className="bg-slate-900 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">Current Active</span>
-                                    <h3 className="text-lg font-black text-slate-900">Basic Plan</h3>
-                                    <p className="text-2xl font-black text-slate-900">₹0 <span className="text-xs font-normal text-slate-500">/ forever</span></p>
-                                    <ul className="text-xs font-semibold text-slate-700 space-y-1.5">
-                                        <li>✓ Standard agency profile listing</li>
-                                        <li>✓ Up to 10 client inquiries / month</li>
-                                        <li>✓ Standard support</li>
-                                    </ul>
-                                </div>
-
-                                <div className="p-5 border border-slate-200 rounded-2xl bg-white space-y-3">
-                                    <span className="bg-amber-500 text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">Recommended</span>
-                                    <h3 className="text-lg font-black text-slate-900">Pro Consultant Plan</h3>
-                                    <p className="text-2xl font-black text-[#00a896]">₹2,999 <span className="text-xs font-normal text-slate-500">/ month</span></p>
-                                    <ul className="text-xs font-semibold text-slate-700 space-y-1.5">
-                                        <li>✓ Unlimited client leads & inquiries</li>
-                                        <li>✓ Top verified gold badge</li>
-                                        <li>✓ Featured home page placement</li>
-                                    </ul>
-                                    <button onClick={() => triggerToast("Upgrading to Pro Consultant Plan...")} className="w-full bg-slate-900 text-white py-2 rounded-xl text-xs font-bold">
-                                        Upgrade to Pro
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* 13. TAB: SETTINGS */}
+                    {/* 12. TAB: SETTINGS */}
                     {activeTab === "settings" && (
                         <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
                             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
