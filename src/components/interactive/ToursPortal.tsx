@@ -308,6 +308,8 @@ export function ToursPortal() {
             const params = new URLSearchParams(window.location.search);
             const category = params.get("category");
             const country = params.get("country");
+            const destination = params.get("destination") || "";
+            const tripType = params.get("type") || "";
             const autoGreece = sessionStorage.getItem("auto_open_greece_tour");
 
             if (autoGreece === "true" || country?.toLowerCase() === "greece") {
@@ -320,6 +322,23 @@ export function ToursPortal() {
                 }
             } else if (category === "holiday" || category === "sports" || category === "cruises" || category === "events") {
                 setActiveTab(category);
+            }
+
+            if (destination) {
+                const dLow = destination.toLowerCase();
+                if (dLow.includes("dubai") || dLow.includes("uae")) setHolidayDest("Dubai");
+                else if (dLow.includes("europe") || dLow.includes("switzerland") || dLow.includes("schengen")) setHolidayDest("Europe");
+                else if (dLow.includes("bali")) setHolidayDest("Bali");
+                else if (dLow.includes("thailand")) setHolidayDest("Thailand");
+                else if (dLow.includes("singapore") || dLow.includes("malaysia")) setHolidayDest("Singapore");
+                else if (dLow.includes("maldives")) setHolidayDest("Maldives");
+            }
+
+            if (tripType) {
+                const tLow = tripType.toLowerCase();
+                if (tLow.includes("luxury")) setHolidayTag("Luxury");
+                else if (tLow.includes("budget")) setHolidayTag("Budget");
+                else if (tLow.includes("beach")) setHolidayTag("Beach");
             }
         }
     }, []);

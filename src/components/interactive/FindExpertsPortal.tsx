@@ -633,17 +633,14 @@ export function FindExpertsPortal() {
             if (expertTypeParam) {
                 setAppliedExpertType(expertTypeParam);
                 setSortBy("relevance");
-                const etLower = expertTypeParam.toLowerCase();
-                if (etLower.includes("immigration lawyer") || etLower.includes("mara")) {
-                    setConsultantType("Registered Agency");
-                }
             }
 
             const situationParam = params.get("situation") || "";
             if (situationParam) {
                 setAppliedSituation(situationParam);
                 setSortBy("relevance");
-                if (situationParam.toLowerCase().includes("visa rejected")) {
+                const sitLow = situationParam.toLowerCase();
+                if (sitLow.includes("visa rejected") || sitLow.includes("refused") || sitLow.includes("appeal") || sitLow.includes("reconsideration")) {
                     setCategory("Visa Appeals");
                 }
             }
@@ -670,11 +667,12 @@ export function FindExpertsPortal() {
                     setSearchText(initQ);
                 }
                 initPurpose = catQuery;
-            } else if (purposeParam && !situationParam.toLowerCase().includes("visa rejected")) {
+            } else if (purposeParam && !situationParam.toLowerCase().includes("visa rejected") && !situationParam.toLowerCase().includes("refused") && !situationParam.toLowerCase().includes("appeal")) {
                 const pLow = purposeParam.toLowerCase();
                 if (pLow.includes("study")) setCategory("Student Visa");
-                else if (pLow.includes("work") || pLow.includes("pr") || pLow.includes("relocation") || pLow.includes("family")) setCategory("PR");
-                else if (pLow.includes("tourist") || pLow.includes("business")) setCategory("Visit");
+                else if (pLow.includes("work")) setCategory("Work Permit");
+                else if (pLow.includes("permanent") || pLow.includes("migration") || pLow.includes("pr") || pLow.includes("relocation") || pLow.includes("family")) setCategory("PR");
+                else if (pLow.includes("visit") || pLow.includes("tourism") || pLow.includes("tourist") || pLow.includes("business")) setCategory("Visit");
             }
 
             const shortCat = params.get("cat") || "";
@@ -854,11 +852,18 @@ export function FindExpertsPortal() {
         if (isDbB !== isDbA) return isDbB - isDbA;
 
         if (sortBy === "relevance") {
-            const compositeQuery = [searchText, appliedPurpose, appliedExpertType, appliedSituation]
-                .filter(Boolean)
-                .join(' ');
-            const scoreA = getRelevanceScore(a, compositeQuery);
-            const scoreB = getRelevanceScore(b, compositeQuery);
+            const expertParts = appliedExpertType
+                ? appliedExpertType.split(',').map(s => s.trim()).filter(Boolean)
+                : [];
+            const scoreFor = (item: any) => {
+                let s = getRelevanceScore(item, [searchText, appliedPurpose, appliedSituation].filter(Boolean).join(' '));
+                for (const ep of expertParts) {
+                    s += getRelevanceScore(item, ep);
+                }
+                return s;
+            };
+            const scoreA = scoreFor(a);
+            const scoreB = scoreFor(b);
             if (scoreB !== scoreA) return scoreB - scoreA;
             return (b.rating || 0) - (a.rating || 0);
         }

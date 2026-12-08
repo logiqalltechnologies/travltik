@@ -156,7 +156,7 @@ export const POST: APIRoute = async ({ request }) => {
         JSON.stringify({
           success: false,
           found: false,
-          error: 'Email not found in our database. Please check your name and phone number.',
+          error: 'No matching registered user found with this name or phone number.',
         }),
         { status: 404, headers: { 'Content-Type': 'application/json' } }
       );

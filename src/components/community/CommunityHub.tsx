@@ -174,7 +174,21 @@ export default function CommunityHub() {
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showExpertAlertModal, setShowExpertAlertModal] = useState(false);
 
-  const [activeRoomId, setActiveRoomId] = useState<string>('canada');
+  const [activeRoomId, setActiveRoomId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const c = (params.get('country') || '').toLowerCase();
+      const t = (params.get('topic') || '').toLowerCase();
+      if (c.includes('canada')) return 'canada';
+      if (c.includes('germany')) return 'germany';
+      if (c.includes('united kingdom') || c.includes('uk')) return 'uk';
+      if (c.includes('australia')) return 'australia';
+      if (c.includes('emirates') || c.includes('uae') || c.includes('dubai')) return 'uae';
+      if (c.includes('europe') || c.includes('schengen') || c.includes('global') || t.includes('settling') || t.includes('first week') || t.includes('housing')) return 'lifestyle';
+      if (t.includes('visa') || t.includes('relocation')) return 'travel';
+    }
+    return 'canada';
+  });
   const [roomSearchQuery, setRoomSearchQuery] = useState('');
   const [activeCategoryTab, setActiveCategoryTab] = useState<'All' | 'Direct' | 'Groups'>('All');
   const [globalSearch, setGlobalSearch] = useState('');

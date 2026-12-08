@@ -1972,6 +1972,89 @@ section{padding:96px 0;position:relative}
   border-color:#6b34b3;
   box-shadow:0 0 0 3px rgba(67,15,122,0.1);
 }
+.az-hero-expert-box{
+  background:#f8fafc;
+  border:1px solid #e2e8f0;
+  border-radius:14px;
+  padding:16px 18px;
+  margin-bottom:18px;
+}
+.az-hero-expert-box[hidden]{
+  display:none;
+}
+.az-expert-box-title{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:13px;
+  font-weight:700;
+  color:#1b1233;
+  margin:0 0 3px;
+}
+.az-expert-box-sub{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:12px;
+  font-weight:500;
+  color:#64748b;
+  margin:0 0 12px;
+}
+.az-expert-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px 14px;
+}
+@media(max-width:680px){
+  .az-expert-grid{
+    grid-template-columns:1fr;
+  }
+}
+.az-expert-opt{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 14px;
+  border-radius:10px;
+  border:1px solid #e2e8f0;
+  background:#ffffff;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:13px;
+  font-weight:500;
+  color:#1b1233;
+  cursor:pointer;
+  transition:border-color .15s ease,background-color .15s ease,color .15s ease;
+  user-select:none;
+}
+.az-expert-opt:hover{
+  border-color:#c4b5fd;
+  background:#faf5ff;
+}
+.az-expert-opt.checked{
+  border-color:#581db5;
+  background:#f7f2fe;
+  color:#430f7a;
+  font-weight:600;
+}
+.az-expert-opt input[type="checkbox"]{
+  width:15px;
+  height:15px;
+  accent-color:#581db5;
+  cursor:pointer;
+  flex-shrink:0;
+  margin:0;
+}
+.az-hero-validation{
+  display:none;
+  margin:0 0 12px;
+  padding:10px 14px;
+  border-radius:10px;
+  background:#fef2f2;
+  border:1px solid #fecaca;
+  color:#b91c1c;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  font-size:12.5px;
+  font-weight:600;
+}
+.az-hero-validation.show{
+  display:block;
+}
 .az-hero-cta-row{
   display:flex;
   align-items:center;
@@ -1983,7 +2066,7 @@ section{padding:96px 0;position:relative}
   height:48px;
   border-radius:12px;
   border:none;
-  background:linear-gradient(90deg,#5b21b6 0%,#6d28d9 100%);
+  background:linear-gradient(90deg,#430f7a 0%,#581db5 50%,#6c22c3 100%);
   color:#ffffff;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
   font-size:15px;
@@ -1993,7 +2076,7 @@ section{padding:96px 0;position:relative}
   justify-content:center;
   gap:9px;
   cursor:pointer;
-  box-shadow:0 10px 26px -4px rgba(91,33,182,0.38);
+  box-shadow:0 10px 26px -4px rgba(88,29,181,0.38);
   transition:transform .16s ease,box-shadow .16s ease,filter .16s ease;
 }
 .az-hero-cta-btn:hover{
@@ -3444,13 +3527,14 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
                 <div class="pill-drop-menu" id="pill-dest-menu" style="left:auto;right:0;">
                   <div class="pill-menu-eyebrow">Which country do you want to go to?</div>
                   {[
-                    { name: 'United States', code: 'us' },
                     { name: 'Canada', code: 'ca' },
                     { name: 'United Kingdom', code: 'gb' },
                     { name: 'Australia', code: 'au' },
+                    { name: 'United States', code: 'us' },
                     { name: 'Germany', code: 'de' },
+                    { name: 'France', code: 'fr' },
                     { name: 'New Zealand', code: 'nz' },
-                    { name: 'Ireland', code: 'ie' },
+                    { name: 'United Arab Emirates', code: 'ae' },
                   ].map((c) => (
                     <div class="c-drop-opt" data-v={c.name} data-f={c.code}>
                       <div class="pill-icon-tile">
@@ -3484,64 +3568,73 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
                 <input type="hidden" id="q" name="purpose" value="" />
                 <div class="pill-drop-menu" id="pill-service-menu">
                   <div class="pill-menu-eyebrow">What is your purpose of travel?</div>
-                  <div class="c-drop-opt" data-v="Study Abroad" data-tab="universities">
-                    <div class="pill-icon-tile" style="background:#f7f2fe;color:#6b34b3;border:1px solid #eee3fc;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                    </div>
-                    <div class="pill-text-block">
-                      <div class="pill-item-title">Study Abroad</div>
-                    </div>
-                    <svg class="i chk"><use href="#check"/></svg>
-                  </div>
-                  <div class="c-drop-opt" data-v="Work Visa / PR" data-tab="visas">
-                    <div class="pill-icon-tile" style="background:#eee3fc;color:#430f7a;border:1px solid #dccaf7;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                    </div>
-                    <div class="pill-text-block">
-                      <div class="pill-item-title">Work Visa / PR</div>
-                    </div>
-                    <svg class="i chk"><use href="#check"/></svg>
-                  </div>
-                  <div class="c-drop-opt" data-v="Tourist Visa" data-tab="tours">
+                  <div class="c-drop-opt" data-v="Visit / Tourism" data-tab="tours">
                     <div class="pill-icon-tile" style="background:#e2f7ee;color:#008f5a;border:1px solid #bbf7d0;">
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
                     </div>
                     <div class="pill-text-block">
-                      <div class="pill-item-title">Tourist Visa</div>
+                      <div class="pill-item-title">Visit / Tourism</div>
                     </div>
                     <svg class="i chk"><use href="#check"/></svg>
                   </div>
-                  <div class="c-drop-opt" data-v="Business Visa" data-tab="visas">
+                  <div class="c-drop-opt" data-v="Study abroad" data-tab="universities">
                     <div class="pill-icon-tile" style="background:#f7f2fe;color:#6b34b3;border:1px solid #eee3fc;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                     </div>
                     <div class="pill-text-block">
-                      <div class="pill-item-title">Business Visa</div>
+                      <div class="pill-item-title">Study abroad</div>
                     </div>
                     <svg class="i chk"><use href="#check"/></svg>
                   </div>
-                  <div class="c-drop-opt" data-v="Family / Dependent Visa" data-tab="visas">
+                  <div class="c-drop-opt" data-v="Work abroad" data-tab="visas">
+                    <div class="pill-icon-tile" style="background:#eee3fc;color:#430f7a;border:1px solid #dccaf7;">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    </div>
+                    <div class="pill-text-block">
+                      <div class="pill-item-title">Work abroad</div>
+                    </div>
+                    <svg class="i chk"><use href="#check"/></svg>
+                  </div>
+                  <div class="c-drop-opt" data-v="Permanent residence / Migration" data-tab="visas">
+                    <div class="pill-icon-tile" style="background:#f7f2fe;color:#430f7a;border:1px solid #dccaf7;">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </div>
+                    <div class="pill-text-block">
+                      <div class="pill-item-title">Permanent residence / Migration</div>
+                    </div>
+                    <svg class="i chk"><use href="#check"/></svg>
+                  </div>
+                  <div class="c-drop-opt" data-v="Join family" data-tab="visas">
                     <div class="pill-icon-tile" style="background:#eee3fc;color:#430f7a;border:1px solid #dccaf7;">
                       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                     </div>
                     <div class="pill-text-block">
-                      <div class="pill-item-title">Family / Dependent Visa</div>
+                      <div class="pill-item-title">Join family</div>
                     </div>
                     <svg class="i chk"><use href="#check"/></svg>
                   </div>
-                  <div class="c-drop-opt" data-v="Relocation" data-tab="visas">
-                    <div class="pill-icon-tile" style="background:#e2f7ee;color:#008f5a;border:1px solid #bbf7d0;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                  <div class="c-drop-opt" data-v="Business / Investor" data-tab="visas">
+                    <div class="pill-icon-tile" style="background:#f7f2fe;color:#6b34b3;border:1px solid #eee3fc;">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
                     </div>
                     <div class="pill-text-block">
-                      <div class="pill-item-title">Relocation</div>
+                      <div class="pill-item-title">Business / Investor</div>
+                    </div>
+                    <svg class="i chk"><use href="#check"/></svg>
+                  </div>
+                  <div class="c-drop-opt" data-v="Other / Not sure" data-tab="visas">
+                    <div class="pill-icon-tile" style="background:#f1f5f9;color:#475569;border:1px solid #e2e8f0;">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    </div>
+                    <div class="pill-text-block">
+                      <div class="pill-item-title">Other / Not sure</div>
                     </div>
                     <svg class="i chk"><use href="#check"/></svg>
                   </div>
                 </div>
               </div>
 
-              <!-- Field 4: What is your current situation? -->
+              <!-- Field 5: What is your current situation? -->
               <div class="az-hero-field c-drop" id="pill-situation-drop">
                 <label class="az-field-label">What is your current situation?</label>
                 <button type="button" class="az-field-box c-drop-trigger" id="pill-situation-btn">
@@ -3551,62 +3644,30 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
                 <input type="hidden" id="situation-val" name="situation" value="" />
                 <div class="pill-drop-menu" id="pill-situation-menu" style="left:auto;right:0;">
                   <div class="pill-menu-eyebrow">What is your current situation?</div>
-                  <div class="c-drop-opt" data-v="High School Student">
-                    <div class="pill-icon-tile" style="background:#f7f2fe;color:#6b34b3;border:1px solid #eee3fc;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                  {[
+                    'First-time application',
+                    'Already applied / waiting for a decision',
+                    'Visa refused',
+                    'Renewal / extension',
+                    'Appeal / reconsideration',
+                    'Not sure'
+                  ].map((s) => (
+                    <div class="c-drop-opt" data-v={s}>
+                      <div class="pill-text-block">
+                        <div class="pill-item-title">{s}</div>
+                      </div>
+                      <svg class="i chk"><use href="#check"/></svg>
                     </div>
-                    <div class="pill-text-block">
-                      <div class="pill-item-title">High School Student</div>
-                    </div>
-                    <svg class="i chk"><use href="#check"/></svg>
-                  </div>
-                  <div class="c-drop-opt" data-v="College Student / Graduate">
-                    <div class="pill-icon-tile" style="background:#eee3fc;color:#430f7a;border:1px solid #dccaf7;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-                    </div>
-                    <div class="pill-text-block">
-                      <div class="pill-item-title">College Student / Graduate</div>
-                    </div>
-                    <svg class="i chk"><use href="#check"/></svg>
-                  </div>
-                  <div class="c-drop-opt" data-v="Working Professional (0-3 years)">
-                    <div class="pill-icon-tile" style="background:#e2f7ee;color:#008f5a;border:1px solid #bbf7d0;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                    </div>
-                    <div class="pill-text-block">
-                      <div class="pill-item-title">Working Professional (0-3 years)</div>
-                    </div>
-                    <svg class="i chk"><use href="#check"/></svg>
-                  </div>
-                  <div class="c-drop-opt" data-v="Working Professional (3+ years)">
-                    <div class="pill-icon-tile" style="background:#f7f2fe;color:#6b34b3;border:1px solid #eee3fc;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
-                    </div>
-                    <div class="pill-text-block">
-                      <div class="pill-item-title">Working Professional (3+ years)</div>
-                    </div>
-                    <svg class="i chk"><use href="#check"/></svg>
-                  </div>
-                  <div class="c-drop-opt" data-v="Business Owner">
-                    <div class="pill-icon-tile" style="background:#e2f7ee;color:#008f5a;border:1px solid #bbf7d0;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-                    </div>
-                    <div class="pill-text-block">
-                      <div class="pill-item-title">Business Owner</div>
-                    </div>
-                    <svg class="i chk"><use href="#check"/></svg>
-                  </div>
-                  <div class="c-drop-opt" data-v="Visa Rejected (Need Re-assessment)">
-                    <div class="pill-icon-tile" style="background:#fef2f2;color:#dc2626;border:1px solid #fecaca;">
-                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                    </div>
-                    <div class="pill-text-block">
-                      <div class="pill-item-title">Visa Rejected (Need Re-assessment)</div>
-                    </div>
-                    <svg class="i chk"><use href="#check"/></svg>
-                  </div>
+                  ))}
                 </div>
               </div>
+            </div>
+
+            <!-- Dynamic Field 4: Multi-Select Expert/Organisation Checkboxes -->
+            <div id="az-expert-box" class="az-hero-expert-box" hidden>
+              <p class="az-expert-box-title">What type of expert or organisation do you need?</p>
+              <p class="az-expert-box-sub">Choose one or more. The options are based on your travel purpose.</p>
+              <div id="az-expert-grid" class="az-expert-grid"></div>
             </div>
           </div>
 
@@ -3754,14 +3815,17 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
                 <div class="pill-drop-menu" id="pill-svc-type-menu" style="left:auto;right:0;">
                   <div class="pill-menu-eyebrow">Which service do you need?</div>
                   {[
-                    'Visa Documentation & Filing',
-                    'Forex & International Remittance',
-                    'University Admissions',
-                    'Travel Medical Insurance',
-                    'Escrow Milestone Protection',
-                    'Flight & Hotel Itinerary',
-                    'Document Attestation & Apostille',
-                    'Accommodation & Housing'
+                    'Travel insurance',
+                    'Foreign exchange / Forex',
+                    'International SIM card',
+                    'Flight booking',
+                    'Hotel booking',
+                    'Airport transfer',
+                    'Document translation & attestation',
+                    'Education loan',
+                    'University admissions',
+                    'Escrow milestone protection',
+                    'Other'
                   ].map((s) => (
                     <div class="c-drop-opt" data-v={s}>
                       <div class="pill-text-block"><div class="pill-item-title">{s}</div></div>
@@ -3782,10 +3846,10 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
                 <div class="pill-drop-menu" id="pill-svc-timing-menu">
                   <div class="pill-menu-eyebrow">When do you need it?</div>
                   {[
-                    'Immediately (This Week)',
+                    'As soon as possible',
+                    'Within 7 days',
                     'Within 1 Month',
                     '1 – 3 Months',
-                    '3 – 6 Months',
                     'Just Exploring'
                   ].map((t) => (
                     <div class="c-drop-opt" data-v={t}>
@@ -3894,13 +3958,14 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
             </div>
           </div>
 
+          <div id="az-hero-validation" class="az-hero-validation" role="alert"></div>
           <div class="az-hero-cta-row">
             <button type="button" id="go" class="az-hero-cta-btn">
               <span id="az-hero-cta-label">Find matching experts</span>
             </button>
             <button type="button" id="az-hero-clear-btn" class="az-hero-clear-btn">Clear</button>
           </div>
-          <p class="az-hero-helper" id="az-hero-helper">Select your journey details to connect with matching experts.</p>
+          <p class="az-hero-helper" id="az-hero-helper">Select the expert types that you want to contact. You can choose more than one.</p>
         </div>
 
         <a href="#classifieds" class="az-hero-offers-line">
@@ -6504,16 +6569,114 @@ const heroTabEyebrows = {
   community: 'YOUR SEARCH · A FEW DETAILS'
 };
 const heroTabHelpers = {
-  visas: 'Select your journey details to connect with matching experts.',
+  visas: 'Select the expert types that you want to contact. You can choose more than one.',
   tours: 'Choose your departure city, destination and travel date to explore trips.',
   services: 'Pick the country, service and timing that match your move.',
   community: 'Connect with verified peers, mentors and destination groups.'
 };
 
+const PURPOSE_EXPERT_OPTIONS = {
+  'Visit / Tourism': [
+    'Visa consultant',
+    'Travel agent / Tour operator',
+    'Travel insurance provider',
+    'Immigration lawyer (refusal or complex case)'
+  ],
+  'Study abroad': [
+    'University / College',
+    'Education consultant / Study abroad agency',
+    'Scholarship advisor',
+    'Student loan / Bank loan specialist',
+    'Student visa consultant',
+    'Credential evaluation service',
+    'Student accommodation provider'
+  ],
+  'Work abroad': [
+    'Overseas recruitment agency',
+    'Employer / Hiring company',
+    'Work permit / Immigration consultant',
+    'Immigration lawyer',
+    'Credential evaluation service',
+    'Relocation provider'
+  ],
+  'Permanent residence / Migration': [
+    'Licensed immigration consultant',
+    'Immigration lawyer',
+    'Skills assessment / Credential evaluation agency',
+    'Language test / Coaching provider',
+    'Settlement / Relocation service'
+  ],
+  'Join family': [
+    'Family immigration consultant',
+    'Immigration lawyer',
+    'Document translation / Attestation service'
+  ],
+  'Business / Investor': [
+    'Business immigration consultant',
+    'Immigration lawyer',
+    'Business setup / Incorporation specialist',
+    'Investment / Financial advisor',
+    'Banking / Forex provider'
+  ],
+  'Other / Not sure': [
+    'General immigration consultant',
+    'Immigration lawyer',
+    'Education consultant',
+    'Travel advisor'
+  ]
+};
+
+function hideHeroValidation() {
+  const valBox = document.getElementById('az-hero-validation');
+  if (valBox) {
+    valBox.classList.remove('show');
+    valBox.textContent = '';
+  }
+}
+
+function showHeroValidation(msg) {
+  const valBox = document.getElementById('az-hero-validation');
+  if (valBox) {
+    valBox.textContent = msg;
+    valBox.classList.add('show');
+  }
+}
+
+function renderDynamicExpertOptions(purpose) {
+  const box = document.getElementById('az-expert-box');
+  const grid = document.getElementById('az-expert-grid');
+  if (!box || !grid) return;
+
+  const opts = PURPOSE_EXPERT_OPTIONS[purpose];
+  if (!opts || opts.length === 0) {
+    grid.innerHTML = '';
+    box.setAttribute('hidden', '');
+    return;
+  }
+
+  grid.innerHTML = opts.map((label) => `
+    <label class="az-expert-opt">
+      <input type="checkbox" name="hero-expert-type" value="${label.replace(/"/g, '&quot;')}" />
+      <span>${label}</span>
+    </label>
+  `).join('');
+
+  grid.querySelectorAll('.az-expert-opt input[type="checkbox"]').forEach((cb) => {
+    cb.addEventListener('change', () => {
+      const parentLabel = cb.closest('.az-expert-opt');
+      if (parentLabel) parentLabel.classList.toggle('checked', cb.checked);
+      hideHeroValidation();
+    });
+  });
+
+  box.removeAttribute('hidden');
+}
+
 $$('.az-hero-tab').forEach(btn => {
   btn.addEventListener('click', () => {
     const heroKey = btn.dataset.heroTab || 'visas';
     activeHeroTab = heroKey;
+    hideHeroValidation();
     const wrapEl = document.getElementById('az-hero-search-wrap');
     if (wrapEl) wrapEl.setAttribute('data-active-tab', heroKey);
     $$('.az-hero-tab').forEach(b => {
@@ -6542,6 +6705,7 @@ $$('.az-hero-tab').forEach(btn => {
 const heroClearBtn = document.getElementById('az-hero-clear-btn');
 if (heroClearBtn) {
   heroClearBtn.addEventListener('click', () => {
+    hideHeroValidation();
     const activePanel = document.querySelector(`.az-hero-panel[data-hero-panel="${activeHeroTab}"]`);
     if (!activePanel) return;
     activePanel.querySelectorAll('input[type="hidden"]').forEach(inp => { inp.value = ''; });
@@ -6551,6 +6715,9 @@ if (heroClearBtn) {
       const ph = span.getAttribute('data-placeholder') || 'Choose';
       span.innerHTML = `<span class="pill-placeholder">${ph}</span>`;
     });
+    if (activeHeroTab === 'visas') {
+      renderDynamicExpertOptions('');
+    }
   });
 }
 
@@ -6659,32 +6826,41 @@ if (goBtn) {
     const destVal = (destValRaw && destValRaw !== 'Select Country' && destValRaw !== 'Choose a country' && destValRaw !== 'Choose destination country' && destValRaw !== 'All Countries') ? destValRaw : '';
     const fromVal = ($('#from-val') && $('#from-val').value.trim()) || '';
     const situationVal = ($('#situation-val') && $('#situation-val').value.trim()) || '';
+    const checkedExperts = Array.from(document.querySelectorAll('#az-expert-grid input[name="hero-expert-type"]:checked')).map((el) => el.value.trim()).filter(Boolean);
+
+    if (!destVal && !purposeVal && !situationVal && checkedExperts.length === 0) {
+      showHeroValidation('Please select at least your destination country or travel purpose to find matching experts.');
+      return;
+    }
+    hideHeroValidation();
 
     const params = new URLSearchParams();
     const pLower = purposeVal.toLowerCase();
     const sLower = situationVal.toLowerCase();
+    const eJoinedLower = checkedExperts.join(' ').toLowerCase();
 
     let resolvedCategory = '';
-    if (pLower === 'study abroad') {
+    if (pLower.includes('study')) {
       resolvedCategory = 'Student Visa';
-    } else if (pLower === 'work visa / pr') {
+    } else if (pLower.includes('work')) {
+      resolvedCategory = 'Work Permit';
+    } else if (pLower.includes('permanent') || pLower.includes('migration') || pLower.includes('family')) {
       resolvedCategory = 'PR';
-    } else if (pLower === 'tourist visa' || pLower === 'business visa') {
+    } else if (pLower.includes('visit') || pLower.includes('tourism') || pLower.includes('business')) {
       resolvedCategory = 'Visit';
-    } else if (pLower === 'family / dependent visa' || pLower === 'relocation') {
-      resolvedCategory = 'PR';
     }
 
-    if (sLower.includes('visa rejected') || sLower.includes('re-assessment')) {
+    if (sLower.includes('refused') || sLower.includes('appeal') || sLower.includes('reconsideration')) {
       resolvedCategory = 'Visa Appeals';
-    } else if (!resolvedCategory && sLower.includes('student')) {
-      resolvedCategory = 'Student Visa';
-    } else if (!resolvedCategory && sLower.includes('working professional')) {
-      resolvedCategory = 'Work Permit';
+    } else if (!resolvedCategory && checkedExperts.length > 0) {
+      if (eJoinedLower.includes('university') || eJoinedLower.includes('education') || eJoinedLower.includes('scholarship') || eJoinedLower.includes('student')) resolvedCategory = 'Student Visa';
+      else if (eJoinedLower.includes('recruitment') || eJoinedLower.includes('hiring') || eJoinedLower.includes('work permit')) resolvedCategory = 'Work Permit';
+      else if (eJoinedLower.includes('travel') || eJoinedLower.includes('insurance')) resolvedCategory = 'Visit';
     }
 
     if (resolvedCategory) params.set('category', resolvedCategory);
     if (purposeVal) params.set('purpose', purposeVal);
+    if (checkedExperts.length > 0) params.set('expertType', checkedExperts.join(', '));
     if (situationVal) params.set('situation', situationVal);
     if (destVal) {
       if (destVal !== 'Other') params.set('country', destVal);
@@ -6728,6 +6904,8 @@ if (pillServiceDrop) {
   pillServiceDrop.querySelectorAll('.c-drop-opt').forEach(opt => {
     opt.addEventListener('click', () => {
       const v = opt.dataset.v || '';
+      hideHeroValidation();
+      renderDynamicExpertOptions(v);
       const tab = opt.dataset.tab;
       if (tab && tab !== activeAirbnbTab) {
         const catBtn = document.querySelector(`.airbnb-cat-tab[data-tab="${tab}"]`);
