@@ -110,7 +110,7 @@ export function InternationalJobDriveShowcase() {
             <div className="inline-flex items-center gap-2 bg-[#370c63]/10 border border-[#370c63]/25 text-[#370c63] px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-2.5">
               <Sparkles className="w-3.5 h-3.5 text-[#370c63]" />
               <span>OFFICIAL 2026 RECRUITMENT DRIVES</span>
-              <span>• VERIFIED SPONSORSHIPS</span>
+              <span>• VERIFIED EMPLOYERS</span>
             </div>
             
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#150a2e] tracking-tight font-sora">
@@ -118,7 +118,7 @@ export function InternationalJobDriveShowcase() {
             </h2>
             
             <p className="text-xs sm:text-sm text-[#5d5276] mt-1.5 leading-relaxed max-w-2xl">
-              100% verified employer quotas with direct work permits, LMIA approvals, and EU Blue Card sponsorship queues. Select your destination country to browse official vacancies.
+              100% verified employer quotas with direct work permits, LMIA approvals, and EU Blue Card pathways. Select your destination country to browse official vacancies.
             </p>
           </div>
 

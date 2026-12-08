@@ -168,7 +168,7 @@ export function InternationalJobDrivesPage() {
             </span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal max-w-2xl mx-auto">
-            100% verified employer allocations with guaranteed visa sponsorship queues, LMIA approvals, and EU Blue Card work permits. Apply with Abroad Zen Escrow protection.
+            100% verified employer allocations with direct work permit queues, LMIA approvals, and EU Blue Card pathways. Apply with Abroad Zen Escrow protection.
           </p>
         </div>
 

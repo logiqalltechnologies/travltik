@@ -22,7 +22,7 @@ export function JobCard({ job }: { job: any }) {
                 </div>
                 <div className="mt-3">
                     <span className="text-[11px] font-semibold text-red-700 bg-red-50 px-2.5 py-1 rounded-full inline-flex items-center gap-1 border border-red-100">
-                        ✅ Visa sponsorship
+                        ✅ Work permit support
                     </span>
                 </div>
                 <div className="mt-auto pt-4 border-t border-gray-100 flex justify-between items-center">

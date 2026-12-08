@@ -55,7 +55,7 @@ const initialJobs = [
     logo: "https://images.unsplash.com/photo-1549924231-f129b911e442?w=120&h=120&fit=crop",
     heroImg: "/images/job_tech_engineer.png",
     tags: ["React", "Node.js", "AWS", "LMIA"],
-    desc: "Looking for an experienced Full Stack Engineer. LMIA sponsorship available for the right candidate.",
+    desc: "Looking for an experienced Full Stack Engineer. LMIA work permit pathway available for the right candidate.",
     icon: Code2,
     iconColor: "from-violet-500 to-indigo-600",
   },
@@ -104,7 +104,7 @@ const initialJobs = [
     logo: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=120&h=120&fit=crop",
     heroImg: "/images/job_chef_london.png",
     tags: ["Fine Dining", "Skilled Worker Visa", "Tier 2"],
-    desc: "Prestigious fine-dining establishment seeks experienced executive chef. Full UK Skilled Worker visa sponsorship.",
+    desc: "Prestigious fine-dining establishment seeks experienced executive chef. Full UK Skilled Worker permit support.",
     icon: ChefHat,
     iconColor: "from-emerald-500 to-teal-600",
   },
@@ -128,7 +128,7 @@ const initialJobs = [
     logo: "https://images.unsplash.com/photo-1573804633927-bfcbcd909acd?w=120&h=120&fit=crop",
     heroImg: "/images/job_data_scientist_berlin.png",
     tags: ["Python", "ML/AI", "EU Blue Card", "Relocation"],
-    desc: "Join our AI research division in Berlin. EU Blue Card sponsorship, flexible hours, and relocation package included.",
+    desc: "Join our AI research division in Berlin. EU Blue Card work permit guidance, flexible hours, and relocation package included.",
     icon: Code2,
     iconColor: "from-amber-500 to-blue-600",
   },
@@ -152,7 +152,7 @@ const initialJobs = [
     logo: "https://images.unsplash.com/photo-1562774053-701939374585?w=120&h=120&fit=crop",
     heroImg: "/images/job_university_lecturer_auckland.png",
     tags: ["MBA", "PhD", "Work Visa NZ", "Relocation"],
-    desc: "Auckland University seeks Business faculty. Employer-sponsored work visa, family visa included, accommodation support.",
+    desc: "Auckland University seeks Business faculty. Accredited employer work visa support, family visa included, accommodation support.",
     icon: GraduationCap,
     iconColor: "from-purple-500 to-violet-600",
   },
@@ -160,7 +160,7 @@ const initialJobs = [
 
 const countryCards = [
   { name: "Canada",       code: "ca", jobs: "Verified Pilot", img: "/images/dest_canada_cold.png" },
-  { name: "Dubai, UAE",   code: "ae", jobs: "Direct Sponsor", img: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=500&h=300&fit=crop&q=90" },
+  { name: "Dubai, UAE",   code: "ae", jobs: "Employment Visa", img: "https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=500&h=300&fit=crop&q=90" },
   { name: "UK",           code: "gb", jobs: "Skilled Worker", img: "https://images.unsplash.com/photo-1513635269975-59663e0ac1ad?w=500&h=300&fit=crop&q=90" },
   { name: "Australia",    code: "au", jobs: "Verified Pilot", img: "https://images.unsplash.com/photo-1523482580672-f109ba8cb9be?w=500&h=300&fit=crop&q=90" },
   { name: "Germany",      code: "de", jobs: "EU Blue Card",   img: "https://images.unsplash.com/photo-1467269204594-9661b134dd2b?w=500&h=300&fit=crop&q=90" },
@@ -394,7 +394,7 @@ export function JobsPortal() {
         documentsCount: 1,
         addonsCount: 0,
         submittedAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        targetDate: 'Employer Interview & Sponsorship',
+        targetDate: 'Employer Interview & Work Permit Review',
         createdAt: new Date().toISOString(),
       };
 
@@ -709,7 +709,7 @@ export function JobsPortal() {
               {[
                 { label: "Salary", value: activeJob.salary, sub: activeJob.salaryNote },
                 { label: "Posted", value: activeJob.posted, sub: "ago" },
-                { label: "Visa", value: "Sponsored", sub: "Work permit" },
+                { label: "Visa", value: "Work Permit", sub: "Official filing" },
                 { label: "Relocation", value: activeJob.relocation ? "Included" : "Not offered", sub: "" },
               ].map(item => (
                 <div key={item.label} className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-center">
@@ -725,7 +725,7 @@ export function JobsPortal() {
               {activeJob.tags.map((t: string) => (
                 <span key={t} className="bg-brand-light text-brand border border-brand/20 px-3 py-1 rounded-lg text-[10px] font-medium tracking-normal">{t}</span>
               ))}
-              {activeJob.sponsorship && <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-lg text-[10px] font-medium tracking-normal flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5" />Visa Sponsored</span>}
+              {activeJob.sponsorship && <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-lg text-[10px] font-medium tracking-normal flex items-center gap-1"><CheckCircle className="w-3.5 h-3.5" />Work Permit Support</span>}
               {activeJob.relocation && <span className="bg-violet-50 text-violet-700 border border-violet-200 px-3 py-1 rounded-lg text-[10px] font-medium tracking-normal flex items-center gap-1"><Plane className="w-3.5 h-3.5" />Relocation</span>}
             </div>
 
@@ -733,7 +733,7 @@ export function JobsPortal() {
             <div className="border-t border-slate-100 py-5">
               <h3 className="text-xs font-extrabold text-navy tracking-wider mb-2">Job Description</h3>
               <p className="text-sm text-[#475569] leading-relaxed">
-                {activeJob.desc} We are hiring premium international candidates for this role. Direct visa filing, relocation credits, and official employer sponsorships will be arranged by our expert immigration panel.
+                {activeJob.desc} We are hiring premium international candidates for this role. Direct work permit filing, relocation credits, and verified employer onboarding will be arranged by our expert immigration panel.
               </p>
             </div>
 
@@ -855,7 +855,7 @@ export function JobsPortal() {
                       }}
                       className="bg-white hover:bg-[#FAF5FC] text-[#430f7a] font-extrabold text-sm px-8 py-3.5 rounded-full transition-all duration-300 transform hover:scale-[1.02] shadow-xl tracking-wide active:scale-[0.98] select-none cursor-pointer"
                   >
-                      Browse Sponsorship Jobs
+                      Browse Global Jobs
                   </button>
               </div>
           </div>
@@ -917,7 +917,7 @@ export function JobsPortal() {
                 <div className={`w-9 h-5 rounded-full transition-all relative ${sponsorOnly ? "bg-[#00b070]" : "bg-slate-200"}`}>
                   <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${sponsorOnly ? "left-4" : "left-0.5"}`} />
                 </div>
-                <span className="text-xs font-semibold text-slate-700">Visa Sponsored Only</span>
+                <span className="text-xs font-semibold text-slate-700">Work Permit Support Only</span>
               </label>
               <label className="flex items-center gap-2 cursor-pointer select-none" onClick={() => setRelocationOnly(!relocationOnly)}>
                 <div className={`w-9 h-5 rounded-full transition-all relative ${relocationOnly ? "bg-[#00b070]" : "bg-slate-200"}`}>
@@ -1095,7 +1095,7 @@ export function JobsPortal() {
                     <div className={`w-9 h-5 rounded-full transition-all relative ${sponsorOnly ? "bg-[#00b070]" : "bg-gray-200"}`}>
                       <span className={`absolute top-0.5 w-4 h-4 bg-white rounded-full shadow transition-all ${sponsorOnly ? "left-4" : "left-0.5"}`} />
                     </div>
-                    <span className="text-xs text-[#475569] font-semibold">Visa Sponsored</span>
+                    <span className="text-xs text-[#475569] font-semibold">Work Permit Support</span>
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer" onClick={() => setRelocationOnly(!relocationOnly)}>
                     <div className={`w-9 h-5 rounded-full transition-all relative ${relocationOnly ? "bg-[#00b070]" : "bg-gray-200"}`}>
@@ -1239,7 +1239,7 @@ export function JobsPortal() {
                         <div className="flex gap-1.5 flex-wrap items-center mt-3.5">
                           {job.sponsorship && (
                             <span className="bg-[#f4eff9] text-[#1b1233] border border-[rgba(55,12,99,0.14)] px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wide flex items-center gap-1 shadow-2xs">
-                              <CheckCircle className="w-3 h-3 text-[#1b1233]" /> Visa Sponsored
+                              <CheckCircle className="w-3 h-3 text-[#1b1233]" /> Work Permit Support
                             </span>
                           )}
                           {job.relocation && (
@@ -1357,7 +1357,7 @@ export function JobsPortal() {
                 {/* Form Content */}
                 <form onSubmit={handleConfirmApplication} className="p-6 space-y-4">
                   <div className="bg-blue-50/70 border border-blue-100 rounded-xl p-3 text-xs text-blue-900 leading-relaxed">
-                    💡 <strong>Direct Hiring & Sponsorship:</strong> Please verify your details below. The verified immigration sponsor will contact you regarding required documents and interviews.
+                    💡 <strong>Direct Hiring &amp; Work Permits:</strong> Please verify your details below. The verified employer team will contact you regarding required documents and interviews.
                   </div>
 
                   {/* Full Name */}

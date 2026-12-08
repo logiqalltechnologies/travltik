@@ -813,7 +813,7 @@ export function DesktopHomeSection() {
                   </h4>
                   <p className="text-[11px] text-slate-500 font-medium">
                     {activeCategory === 'jobs' 
-                      ? 'Browse verified job listings, sponsorship employers and LMIA-approved vacancies.' 
+                      ? 'Browse verified job listings, international employers and LMIA-approved vacancies.' 
                       : 'Connect with certified bar-admitted attorneys for appeals, court representation and PR.'}
                   </p>
                 </div>
