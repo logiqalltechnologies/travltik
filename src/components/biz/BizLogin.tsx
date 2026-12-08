@@ -1,20 +1,27 @@
 import { useState } from 'react';
+import { TurnstileWidget } from '../common/TurnstileWidget';
 
 export function BizLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileKey, setTurnstileKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
+    if (!turnstileToken) {
+      setError('Please complete the human verification check before signing in.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
       const res = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, role: 'expert' }),
+        body: JSON.stringify({ email, password, role: 'expert', turnstileToken }),
       });
       const data = await res.json();
       if (res.ok && (data.status === 'success' || data.success)) {
@@ -27,6 +34,8 @@ export function BizLogin() {
         window.location.href = '/biz/dashboard';
       } else {
         setError(data.message || data.error || 'Invalid email or password.');
+        setTurnstileToken('');
+        setTurnstileKey((k) => k + 1);
       }
     } catch (err: any) {
       setError(err.message || 'Login failed. Please try again.');
@@ -64,6 +73,16 @@ export function BizLogin() {
           className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </div>
+
+      <TurnstileWidget
+        key={turnstileKey}
+        onSuccess={(token) => {
+          setTurnstileToken(token);
+          if (error) setError('');
+        }}
+        onExpire={() => setTurnstileToken('')}
+        theme="light"
+      />
 
       {error && (
         <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">

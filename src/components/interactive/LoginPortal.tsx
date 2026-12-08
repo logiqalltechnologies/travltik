@@ -24,6 +24,7 @@ function LoginPortalContent() {
     const [googleLoading, setGoogleLoading] = useState(false);
     const [googleLoadingText, setGoogleLoadingText] = useState("");
     const [turnstileToken, setTurnstileToken] = useState("");
+    const [turnstileKey, setTurnstileKey] = useState(0);
     const [referralCode, setReferralCode] = useState("");
     const [showForgotEmail, setShowForgotEmail] = useState(false);
 
@@ -194,6 +195,10 @@ function LoginPortalContent() {
             triggerInputShake(passwordInputRef);
             return;
         }
+        if (!turnstileToken) {
+            setError("Please complete the human verification check before signing in.");
+            return;
+        }
         setError("");
         setLoading(true);
         try {
@@ -210,6 +215,8 @@ function LoginPortalContent() {
         } catch (err: any) {
             const cleanErr = formatAuthError(err?.message || err?.code);
             setError(cleanErr || err?.message || "Invalid email or password.");
+            setTurnstileToken("");
+            setTurnstileKey((k) => k + 1);
             triggerInputShake(passwordInputRef);
         } finally {
             setLoading(false);
@@ -421,6 +428,16 @@ function LoginPortalContent() {
                                     </a>
                                 </div>
                             </div>
+
+                            <TurnstileWidget
+                                key={turnstileKey}
+                                onSuccess={(token) => {
+                                    setTurnstileToken(token);
+                                    if (error) setError("");
+                                }}
+                                onExpire={() => setTurnstileToken("")}
+                                theme="light"
+                            />
 
                             <button
                                 type="submit"
