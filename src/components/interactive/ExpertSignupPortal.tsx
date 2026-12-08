@@ -223,6 +223,8 @@ function ExpertSignupPortalContent() {
   const [destinationSearch, setDestinationSearch] = useState("");
   const [experience, setExperience] = useState("");
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
+  const [escrowAccepted, setEscrowAccepted] = useState(true);
+  const [milestonePayment, setMilestonePayment] = useState(true);
 
   // ─── Field-Level Error Tracking ──────────────────────────────────────────
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -627,8 +629,11 @@ function ExpertSignupPortalContent() {
         expertise_tags: selectedServices,
         destinations: selectedDestinations,
         countries_expertise: JSON.stringify(selectedDestinations),
+        experience: experience,
         experience_years: experience,
         languages_spoken: JSON.stringify(selectedLanguages),
+        escrow_accepted: escrowAccepted,
+        milestone_payment: milestonePayment,
         turnstileToken,
         service_category: selectedServices.includes("work_permit") ? "work_permit" : (selectedServices[0] || "work_permit"),
         serviceCategory: selectedServices.includes("work_permit") ? "work_permit" : (selectedServices[0] || "work_permit"),
@@ -1655,6 +1660,50 @@ function ExpertSignupPortalContent() {
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Payment & Trust Preferences */}
+            <div>
+              <label className="block text-xs font-bold text-slate-800 mb-2">
+                Payment &amp; Trust Settings
+              </label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => setEscrowAccepted(v => !v)}
+                  className={`flex items-center justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                    escrowAccepted
+                      ? "border-emerald-400 bg-emerald-50/60 text-emerald-950"
+                      : "border-slate-200 bg-slate-50/60 text-slate-600"
+                  }`}
+                >
+                  <div>
+                    <div className="text-xs font-bold">Escrow Accepted</div>
+                    <div className="text-[11px] text-slate-500">Protected stage-by-stage client escrow</div>
+                  </div>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${escrowAccepted ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-600"}`}>
+                    {escrowAccepted ? "Yes" : "No"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setMilestonePayment(v => !v)}
+                  className={`flex items-center justify-between p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                    milestonePayment
+                      ? "border-blue-400 bg-blue-50/60 text-blue-950"
+                      : "border-slate-200 bg-slate-50/60 text-slate-600"
+                  }`}
+                >
+                  <div>
+                    <div className="text-xs font-bold">Milestone Payment</div>
+                    <div className="text-[11px] text-slate-500">Accept structured milestone installments</div>
+                  </div>
+                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${milestonePayment ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-600"}`}>
+                    {milestonePayment ? "Yes" : "No"}
+                  </span>
+                </button>
               </div>
             </div>
 

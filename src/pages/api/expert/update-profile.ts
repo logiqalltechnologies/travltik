@@ -27,7 +27,11 @@ export const POST: APIRoute = async ({ request }) => {
       expertise_tags,
       countries_expertise,
       profile_photo,
-      service_category
+      service_category,
+      experience,
+      experience_years,
+      escrow_accepted,
+      milestone_payment
     } = body;
 
     if (!email) {
@@ -53,6 +57,10 @@ export const POST: APIRoute = async ({ request }) => {
       }
     }
 
+    const resolvedExperience = String(experience || experience_years || '').trim();
+    const resolvedEscrowAccepted = escrow_accepted !== undefined ? !!escrow_accepted : true;
+    const resolvedMilestonePayment = milestone_payment !== undefined ? !!milestone_payment : true;
+
     // Check if expert exists, if not insert, else update
     const checkRes = await pool.query('SELECT id FROM experts WHERE LOWER(email) = LOWER($1)', [cleanEmail]);
 
@@ -63,9 +71,9 @@ export const POST: APIRoute = async ({ request }) => {
           business_name, email, password_hash, contact_number, advisor_type,
           about_me, portfolio_link, office_address, city, state, country,
           gov_registration_number, expertise_tags, countries_expertise, profile_photo, is_verified, verification_status,
-          service_category
+          service_category, experience, experience_years, escrow_protected, escrow_accepted, milestone_payment
         )
-        VALUES ($1, $2, '', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, TRUE, 'active', $15)
+        VALUES ($1, $2, '', $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, TRUE, 'active', $15, $16, $17, $18, $19, $20)
         RETURNING *;
       `, [
         finalBusinessName,
@@ -82,7 +90,12 @@ export const POST: APIRoute = async ({ request }) => {
         finalTags,
         finalCountries,
         profile_photo || '',
-        finalServiceCategory
+        finalServiceCategory,
+        resolvedExperience,
+        resolvedExperience,
+        resolvedEscrowAccepted,
+        resolvedEscrowAccepted,
+        resolvedMilestonePayment
       ]);
       expertRow = insertRes.rows[0];
     } else {
@@ -103,9 +116,14 @@ export const POST: APIRoute = async ({ request }) => {
           countries_expertise = COALESCE($12, countries_expertise),
           profile_photo = COALESCE($13, profile_photo),
           service_category = CASE WHEN $14 != '' THEN $14 ELSE service_category END,
+          experience = CASE WHEN $15 != '' THEN $15 ELSE experience END,
+          experience_years = CASE WHEN $15 != '' THEN $15 ELSE experience_years END,
+          escrow_protected = COALESCE($16, escrow_protected),
+          escrow_accepted = COALESCE($16, escrow_accepted),
+          milestone_payment = COALESCE($17, milestone_payment),
           is_verified = TRUE,
           verification_status = 'active'
-        WHERE LOWER(email) = LOWER($15)
+        WHERE LOWER(email) = LOWER($18)
         RETURNING *;
       `, [
         finalBusinessName,
@@ -122,6 +140,9 @@ export const POST: APIRoute = async ({ request }) => {
         finalCountries,
         profile_photo || '',
         finalServiceCategory,
+        resolvedExperience,
+        escrow_accepted !== undefined ? !!escrow_accepted : null,
+        milestone_payment !== undefined ? !!milestone_payment : null,
         cleanEmail
       ]);
       expertRow = updateRes.rows[0];

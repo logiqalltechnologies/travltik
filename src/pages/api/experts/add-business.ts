@@ -43,7 +43,8 @@ export const POST: APIRoute = async ({ request }) => {
         headers: { 'Content-Type': 'application/json' },
       });
     }
-    const { businessType, businessName, website, email, phone, country, city, description } = data;
+    const { businessType, businessName, website, email, phone, country, city, description, experience, experienceYears } = data;
+    const resolvedExperience = String(experience || experienceYears || '').trim() || null;
 
     // Validation
     if (!businessName || !email || !country || !city) {
@@ -91,8 +92,10 @@ export const POST: APIRoute = async ({ request }) => {
     const result = await pool.query(
       `INSERT INTO experts (
         business_name, business_type, website, email, contact_number, 
-        country, city, about_me, is_claimed, claim_status, password_hash
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, false, 'unclaimed', 'unclaimed_placeholder')
+        country, city, about_me, experience, experience_years,
+        escrow_protected, escrow_accepted, milestone_payment,
+        is_claimed, claim_status, password_hash
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, true, true, true, false, 'unclaimed', 'unclaimed_placeholder')
       RETURNING id, business_name as name`,
       [
         businessName.trim(), 
@@ -102,7 +105,9 @@ export const POST: APIRoute = async ({ request }) => {
         phone ? phone.trim() : null, 
         country.trim(), 
         city.trim(), 
-        description ? description.trim() : null
+        description ? description.trim() : null,
+        resolvedExperience,
+        resolvedExperience
       ]
     );
 

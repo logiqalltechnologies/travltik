@@ -270,6 +270,8 @@ export async function runMigrations() {
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS pin_code VARCHAR(50);`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS full_name VARCHAR(150);`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS experience_years VARCHAR(50);`);
+  await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS experience VARCHAR(50);`);
+  await p.query(`UPDATE experts SET experience = experience_years WHERE (experience IS NULL OR experience = '') AND experience_years IS NOT NULL AND experience_years != '';`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS languages_spoken TEXT;`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS is_google_verified BOOLEAN DEFAULT FALSE;`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS service_category VARCHAR(100);`);
@@ -282,6 +284,8 @@ export async function runMigrations() {
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS languages TEXT[];`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS location VARCHAR(100);`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS escrow_protected BOOLEAN DEFAULT TRUE;`);
+  await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS escrow_accepted BOOLEAN DEFAULT TRUE;`);
+  await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS milestone_payment BOOLEAN DEFAULT TRUE;`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS rating DECIMAL(2,1) DEFAULT 4.8;`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS review_count INTEGER DEFAULT 12;`);
   await p.query(`ALTER TABLE experts ADD COLUMN IF NOT EXISTS referral_code VARCHAR(50);`);

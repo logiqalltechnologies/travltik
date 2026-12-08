@@ -24,7 +24,8 @@ export const POST: APIRoute = async ({ request }) => {
       license_document_url, expertise_tags, countries_expertise,
       business_type, year_established, business_email, business_phone,
       website, city, state, country, pin_code, full_name,
-      experience_years, languages_spoken, services, is_google_verified,
+      experience, experience_years, languages_spoken, services, is_google_verified,
+      escrow_accepted, milestone_payment,
       referral_code, invite_code
     } = body;
 
@@ -107,6 +108,10 @@ export const POST: APIRoute = async ({ request }) => {
 
     // ── Step 3: Insert Expert Record with Race Condition Protection ───
     try {
+      const resolvedExperience = String(experience || experience_years || '').trim();
+      const resolvedEscrowAccepted = escrow_accepted !== false;
+      const resolvedMilestonePayment = milestone_payment !== false;
+
       await pool.query(`
         INSERT INTO experts (
           business_name, email, password_hash, contact_number, advisor_type, 
@@ -114,10 +119,11 @@ export const POST: APIRoute = async ({ request }) => {
           license_document_url, expertise_tags, countries_expertise,
           business_type, year_established, business_email, business_phone,
           website, city, state, country, pin_code, full_name,
-          experience_years, languages_spoken, is_google_verified, service_category,
+          experience, experience_years, languages_spoken, is_google_verified, service_category,
+          escrow_protected, escrow_accepted, milestone_payment,
           referral_code, channel_partner_id
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28);
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29, $30, $31, $32);
       `, [
         resolvedBusinessName,
         cleanEmail,
@@ -141,10 +147,14 @@ export const POST: APIRoute = async ({ request }) => {
         country || '',
         pin_code || '',
         full_name || '',
-        experience_years || '',
+        resolvedExperience,
+        resolvedExperience,
         resolvedLanguages,
         !!is_google_verified,
         resolvedServiceCategory,
+        resolvedEscrowAccepted,
+        resolvedEscrowAccepted,
+        resolvedMilestonePayment,
         cleanReferralCode || null,
         matchedChannelPartnerId
       ]);

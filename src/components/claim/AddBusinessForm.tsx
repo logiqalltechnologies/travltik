@@ -24,6 +24,7 @@ export function AddBusinessForm({ initialUser }: AddBusinessFormProps = {}) {
     phone: '',
     country: '',
     city: '',
+    experience: '',
     description: '',
   });
   const [loading, setLoading] = useState(false);
@@ -255,6 +256,22 @@ export function AddBusinessForm({ initialUser }: AddBusinessFormProps = {}) {
                   className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1.5">Years of Experience</label>
+              <select
+                value={formData.experience}
+                onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
+                className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Select Years of Experience</option>
+                <option value="Less than 1 Year">Less than 1 Year</option>
+                <option value="1 - 3 Years">1 - 3 Years</option>
+                <option value="3 - 5 Years">3 - 5 Years</option>
+                <option value="5 - 10 Years">5 - 10 Years</option>
+                <option value="10+ Years">10+ Years</option>
+              </select>
             </div>
 
             <div>
