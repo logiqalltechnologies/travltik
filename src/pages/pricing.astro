@@ -1,0 +1,57 @@
+---
+// src/pages/pricing.astro
+import Layout from '../layouts/Layout.astro';
+import RoutePricing from '../components/pathways/RoutePricing.astro';
+import { Sparkles } from 'lucide-react';
+---
+
+<Layout
+  title="Pricing & AI Visa Query Plans | AbroadZen"
+  description="Transparent pricing for AbroadZen AI Visa Queries, SOP & Cover Letter tools, Refusal Risk Audits, and Milestone Escrow Visa Services."
+>
+  <div class="bg-gradient-to-b from-[#f8fafc] to-[#f1f5f9] min-h-screen py-14 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- Top Badge & Page Title -->
+      <div class="text-center max-w-2xl mx-auto mb-4">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-light border border-brand/20 text-xs font-bold text-brand mb-3">
+          <Sparkles class="w-3.5 h-3.5" />
+          <span>AbroadZen Plans &amp; Pricing</span>
+        </div>
+        <h1 class="font-sans text-3xl sm:text-4xl md:text-5xl font-extrabold text-slate-900 tracking-[-0.03em] leading-tight">
+          Simple, Query-Based Pricing
+        </h1>
+        <p class="font-sans text-sm sm:text-base text-slate-500 mt-3 font-medium leading-relaxed">
+          Pay only for the AI Visa Queries and digital dossier tools you need. One-time packs with zero recurring surprises.
+        </p>
+      </div>
+
+      <!-- Existing Query Pricing Cards & Transparency Grid -->
+      <RoutePricing country="" purpose="" />
+
+      <!-- Legal & Billing Summary Strip for Full Transparency -->
+      <div class="mt-12 max-w-4xl mx-auto bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <h3 class="font-sans text-sm sm:text-base font-bold text-slate-900">
+            Billing, Refunds &amp; Merchant Information
+          </h3>
+          <p class="font-sans text-xs sm:text-sm text-slate-600 leading-relaxed">
+            Operated by <strong>Logiqall Technologies</strong>. Eligible digital purchases are covered by our 7-day refund policy. Questions? Email <a href="mailto:hello@abroadzen.com" class="font-bold text-[#430f7a] hover:underline">hello@abroadzen.com</a>.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs font-bold">
+          <a href="/refund-policy" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+            Refund Policy
+          </a>
+          <a href="/terms" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+            Terms
+          </a>
+          <a href="/privacy" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 transition-colors">
+            Privacy
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</Layout>
