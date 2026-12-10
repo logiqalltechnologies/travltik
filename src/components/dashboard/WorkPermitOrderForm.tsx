@@ -871,14 +871,14 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             {/* SECTION 2: Benefits Provided by Employer */}
             <div id="section-benefits" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   2
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1b1233]">
                     Benefits Provided by Employer
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-[#675f80]">
                     Select all benefits included in the offer (optional)
                   </p>
                 </div>
@@ -1041,14 +1041,14 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             {/* SECTION 3: Total Cost per Client */}
             <div id="section-benefits-cost" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   3
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1b1233]">
                     Total Cost per Client
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-[#675f80]">
                     Enter the complete cost breakdown per candidate, including all fees.
                   </p>
                 </div>
@@ -1231,14 +1231,14 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             {/* SECTION 4: Custom Process Steps */}
             <div id="section-steps" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   4
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1b1233]">
                     Custom Process Steps
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-[#675f80]">
                     Define the steps you will follow for this work permit process. You can add payment milestones at specific stages (optional).
                   </p>
                 </div>
@@ -1342,14 +1342,14 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             {/* SECTION 5: Additional Information */}
             <div id="section-additional" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   5
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1b1233]">
                     Additional Information
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-[#675f80]">
                     Include any extra details, terms and conditions, or special instructions.
                   </p>
                 </div>
@@ -1373,14 +1373,14 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             {/* SECTION 6: Upload Ad Banner / Promotional Poster */}
             <div id="section-banner" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   6
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1b1233]">
                     Upload Ad Banner
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-[#675f80]">
                     Upload a high-resolution promotional banner or flyer. This will be shown on the Abroad Zen /jobs portal and client search results.
                   </p>
                 </div>
@@ -1516,14 +1516,14 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             {/* SECTION 7: Refund Policies and Assurances */}
             <div id="section-refund" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7 space-y-6">
               <div className="flex items-start gap-3.5 mb-2">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   7
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1b1233]">
                     Refund Policies and Assurances
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-[#675f80]">
                     Specify your candidate refund policy, money-back guarantees, and client protection assurances.
                   </p>
                 </div>
@@ -1612,14 +1612,14 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             {/* SECTION 8: Agree to All Terms and Conditions & Submit Query */}
             <div id="section-terms" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7 space-y-5">
               <div className="flex items-start gap-3.5 mb-2">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   8
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1b1233]">
                     Agree to All Terms and Conditions & Submit Query
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-[#675f80]">
                     Review and confirm all commitments, refund policies, and verification warranties before submitting your work permit offer.
                   </p>
                 </div>
@@ -1852,7 +1852,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
               <button
                 type="button"
                 onClick={() => onCancel ? onCancel() : (window.location.href = "/service-provider/dashboard")}
-                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 text-xs sm:text-sm font-bold shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="flex-1 py-2.5 rounded-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white text-xs sm:text-sm font-bold shadow-[0_8px_22px_-6px_rgba(88,29,181,0.5)] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <span>Go to Dashboard</span>
                 <ChevronRight className="w-4 h-4" />
