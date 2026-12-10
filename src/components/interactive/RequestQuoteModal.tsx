@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { 
   X, 
   Send, 
@@ -56,6 +57,7 @@ export function RequestQuoteModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     // Auto-fill logged in seeker credentials if available
@@ -70,11 +72,11 @@ export function RequestQuoteModal({
     } catch (e) {}
 
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = prevOverflow;
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,14 +128,16 @@ export function RequestQuoteModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-xs animate-fadeIn font-sans cursor-pointer"
+      className="fixed inset-0 z-[10050] flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn font-sans cursor-pointer"
       onClick={onClose}
+      data-lenis-prevent="true"
     >
       <div
         className="bg-white border border-slate-200 w-full max-w-xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-slate-900 relative cursor-default"
         onClick={(e) => e.stopPropagation()}
+        data-lenis-prevent="true"
       >
         
         {/* Modal Top Banner */}
@@ -319,8 +323,8 @@ export function RequestQuoteModal({
               Your Contact Details
             </h4>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="min-w-0">
                 <label className="text-[10px] font-bold text-slate-700 block mb-1">Full Name</label>
                 <input
                   type="text"
@@ -331,7 +335,7 @@ export function RequestQuoteModal({
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <label className="text-[10px] font-bold text-slate-700 block mb-1">Email Address *</label>
                 <input
                   type="email"
@@ -343,7 +347,7 @@ export function RequestQuoteModal({
                 />
               </div>
 
-              <div>
+              <div className="sm:col-span-2 min-w-0">
                 <label className="text-[10px] font-bold text-slate-700 block mb-1">Phone / WhatsApp</label>
                 <div className="flex gap-2">
                   <div className="w-28 shrink-0">
@@ -358,7 +362,7 @@ export function RequestQuoteModal({
                     placeholder="9876543210"
                     value={seekerPhone}
                     onChange={(e) => setSeekerPhone(e.target.value)}
-                    className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#00a896]"
+                    className="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#00a896]"
                   />
                 </div>
               </div>
@@ -394,6 +398,7 @@ export function RequestQuoteModal({
 
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

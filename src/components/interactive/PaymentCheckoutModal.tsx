@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { 
   X, 
   CreditCard, 
@@ -59,6 +60,7 @@ export function PaymentCheckoutModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     // Auto-fill user credentials from localStorage if present
@@ -73,11 +75,11 @@ export function PaymentCheckoutModal({
     } catch (e) {}
 
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = prevOverflow;
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const handleInitiatePayment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,14 +155,16 @@ export function PaymentCheckoutModal({
     }
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-xs animate-fadeIn font-sans cursor-pointer"
+      className="fixed inset-0 z-[10050] flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn font-sans cursor-pointer"
       onClick={onClose}
+      data-lenis-prevent="true"
     >
       <div
         className="bg-white border border-slate-200 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-slate-900 relative cursor-default"
         onClick={(e) => e.stopPropagation()}
+        data-lenis-prevent="true"
       >
         
         {/* Top Header */}
@@ -275,7 +279,7 @@ export function PaymentCheckoutModal({
                       placeholder="98765 43210"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      className="flex-1 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#00a896]"
+                      className="flex-1 min-w-0 px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:outline-none focus:border-[#00a896]"
                     />
                   </div>
                 </div>
@@ -395,6 +399,7 @@ export function PaymentCheckoutModal({
 
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

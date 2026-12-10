@@ -690,13 +690,13 @@ export function ExpertProfileDetail({
 
                 {expertCountries.length > 0 ? (
                   <>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    <div className="flex flex-wrap gap-2">
                       {visibleCountries.map((cName: string, idx: number) => {
                         const code = resolveCountryFlagCode(cName);
                         return (
                           <div
                             key={idx}
-                            className="flex items-center gap-2 px-3 py-2 rounded-full border border-[#dccaf7]/70 bg-[#faf8fd] text-xs font-bold text-[#1b1233]"
+                            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#dccaf7]/70 bg-[#faf8fd] text-xs font-bold text-[#1b1233]"
                           >
                             {code ? (
                               <img
@@ -708,7 +708,7 @@ export function ExpertProfileDetail({
                             ) : (
                               <Globe className="w-3.5 h-3.5 text-[#581db5] shrink-0" />
                             )}
-                            <span className="truncate">{cName}</span>
+                            <span>{cName}</span>
                           </div>
                         );
                       })}

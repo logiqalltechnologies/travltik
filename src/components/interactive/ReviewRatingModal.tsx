@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { 
   X, 
   Star, 
@@ -53,6 +54,7 @@ export function ReviewRatingModal({
 
   useEffect(() => {
     if (!isOpen) return;
+    const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     // Auto-fill authenticated seeker information if stored locally
@@ -66,11 +68,11 @@ export function ReviewRatingModal({
     } catch (e) {}
 
     return () => {
-      document.body.style.overflow = "unset";
+      document.body.style.overflow = prevOverflow;
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const toggleTag = (tag: string) => {
     if (selectedTags.includes(tag)) {
@@ -131,9 +133,17 @@ export function ReviewRatingModal({
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-xs animate-fadeIn font-sans">
-      <div className="bg-white border border-slate-200 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-slate-900 relative">
+  return createPortal(
+    <div
+      className="fixed inset-0 z-[10050] flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 backdrop-blur-sm animate-fadeIn font-sans cursor-pointer"
+      onClick={onClose}
+      data-lenis-prevent="true"
+    >
+      <div
+        className="bg-white border border-slate-200 w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] text-slate-900 relative cursor-default"
+        onClick={(e) => e.stopPropagation()}
+        data-lenis-prevent="true"
+      >
         
         {/* Header */}
         <div className="bg-gradient-to-r from-[#481268] to-[#00a896] p-5 sm:p-6 text-white relative">
@@ -314,6 +324,7 @@ export function ReviewRatingModal({
 
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
