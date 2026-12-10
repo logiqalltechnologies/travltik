@@ -343,23 +343,23 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
 
             {/* TOP BREADCRUMB / HEADER */}
             <div className="mb-6">
-                <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-2">
+                <div className="flex items-center gap-2 text-xs font-semibold text-[#675f80] mb-2">
                     {onBack && (
                         <button 
                             type="button" 
                             onClick={onBack} 
-                            className="hover:text-slate-900 transition-colors flex items-center gap-1 cursor-pointer"
+                            className="hover:text-[#430f7a] transition-colors flex items-center gap-1 cursor-pointer"
                         >
                             <ArrowLeft className="w-3.5 h-3.5" /> Back to Classifieds
                         </button>
                     )}
                     {onBack && <span>/</span>}
-                    <span className="text-slate-900 font-bold">New Classified Ad</span>
+                    <span className="text-[#430f7a] font-bold">New Classified Ad</span>
                 </div>
-                <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1b1233] tracking-[-0.02em]">
                     Post a Classified Ad
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
+                <p className="text-xs sm:text-sm text-[#675f80] mt-1 font-medium">
                     Share your latest offer or requirement with travellers and service seekers.
                 </p>
             </div>
@@ -371,8 +371,8 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
                 <div className="lg:col-span-7 space-y-6">
                     
                     {/* 1. SELECT CLASSIFIED TYPE */}
-                    <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-2xs">
-                        <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 mb-3.5">
+                    <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-5 sm:p-6 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)]">
+                        <h2 className="text-xs font-black uppercase tracking-wider text-[#430f7a] mb-3.5">
                             1. Select Classified Type
                         </h2>
                         
@@ -888,14 +888,14 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
                             Review your ad before publishing. You can edit or deactivate it anytime from your dashboard.
                         </p>
 
-                        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+                        <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-[#f7f2fe]">
                             {/* Save Draft */}
                             <button
                                 type="button"
                                 onClick={handleSaveDraft}
-                                className="border border-slate-300 hover:border-slate-400 text-slate-700 hover:text-slate-900 text-xs font-bold px-4 py-2.5 rounded-xl transition-colors flex items-center gap-1.5 cursor-pointer"
+                                className="border border-[#dccaf7] hover:border-[#581db5] bg-white hover:bg-[#f7f2fe] text-[#430f7a] text-xs font-bold px-5 py-2.5 rounded-full transition-colors flex items-center gap-1.5 cursor-pointer"
                             >
-                                <Save className="w-4 h-4 text-slate-500" /> Save Draft
+                                <Save className="w-4 h-4 text-[#581db5]" /> Save Draft
                             </button>
 
                             {/* Preview & Publish Action Group */}
@@ -907,7 +907,7 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
                                         if (previewEl) previewEl.scrollIntoView({ behavior: "smooth" });
                                         showToast("Ad Preview updated live!");
                                     }}
-                                    className="bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                                    className="bg-gradient-to-r from-[#00b070] to-[#008f5a] hover:brightness-105 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
                                 >
                                     <Eye className="w-4 h-4" /> Preview Ad
                                 </button>
@@ -916,11 +916,7 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
                                     type="button"
                                     disabled={isSubmitting}
                                     onClick={handlePublishButtonClick}
-                                    className={`text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer ${
-                                        classifiedType === "premium"
-                                            ? "bg-indigo-600 hover:bg-indigo-700"
-                                            : "bg-slate-900 hover:bg-slate-800"
-                                    }`}
+                                    className="bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white text-xs font-bold px-6 py-2.5 rounded-full shadow-[0_8px_22px_-6px_rgba(88,29,181,0.5)] transition-all flex items-center gap-1.5 cursor-pointer"
                                 >
                                     {classifiedType === "premium" ? (
                                         <>
@@ -939,10 +935,10 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
                 </div>
 
                 {/* RIGHT COLUMN: LIVE AD PREVIEW & INFO (5 Cols) */}
-                <div id="ad-live-preview" className="lg:col-span-5 space-y-6 lg:sticky lg:top-6">
+                <div id="ad-live-preview" className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
                     
                     {/* AD PREVIEW CARD */}
-                    <div className="bg-white rounded-3xl border border-slate-200 shadow-xl overflow-hidden transition-all">
+                    <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/80 shadow-[0_18px_44px_-18px_rgba(67,15,122,0.18)] overflow-hidden transition-all">
                         
                         {/* Preview Top Header */}
                         <div className="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/60">

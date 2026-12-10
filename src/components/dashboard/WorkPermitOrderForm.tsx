@@ -594,14 +594,14 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             </div>
 
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600 shadow-sm">
+              <div className="w-11 h-11 rounded-2xl bg-[#f7f2fe] border border-[#dccaf7] flex items-center justify-center text-[#581db5] shadow-xs">
                 <Briefcase className="w-5 h-5" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-[#1b1233] tracking-[-0.02em]">
                   Create Work Permit Offer
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-500 font-normal">
+                <p className="text-xs sm:text-sm text-[#675f80] font-medium">
                   Share job opportunities and help candidates get work permits to work abroad.
                 </p>
               </div>
@@ -609,30 +609,30 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
           </div>
 
           {/* Top Actions */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 flex-wrap">
             <button
               onClick={handleSaveDraft}
               type="button"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold shadow-sm transition-all active:scale-[0.98]"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#dccaf7] bg-white hover:bg-[#f7f2fe] hover:border-[#581db5] text-[#430f7a] text-xs font-bold shadow-xs transition-all cursor-pointer active:scale-[0.98]"
             >
-              <Save className="w-4 h-4 text-slate-500" />
+              <Save className="w-4 h-4 text-[#581db5]" />
               <span>Save as Draft</span>
             </button>
             <button
               onClick={handlePublish}
               disabled={isPublishing}
               type="button"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 text-sm font-bold shadow-md shadow-emerald-500/20 transition-all active:scale-[0.98] disabled:opacity-75 cursor-pointer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white text-xs font-bold shadow-[0_8px_22px_-6px_rgba(88,29,181,0.5)] transition-all active:scale-[0.98] disabled:opacity-75 cursor-pointer"
             >
-              <Send className="w-4 h-4 text-slate-950" />
+              <Send className="w-4 h-4 text-[#00c985]" />
               <span>{isPublishing ? 'Publishing...' : 'Publish Offer'}</span>
             </button>
           </div>
         </div>
 
-        {/* 8-Step Stepper Bar */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3 mb-6 overflow-x-auto scrollbar-none">
-          <div className="flex items-center justify-between min-w-[980px] px-2 sm:px-4">
+        {/* 8-Step Stepper Bar (Responsive Grid — Zero Clipping on All Screens) */}
+        <div className="bg-white/95 backdrop-blur-sm rounded-[24px] border border-[#dccaf7]/70 shadow-[0_14px_34px_-18px_rgba(67,15,122,0.12)] p-3 mb-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-2">
             {[
               { num: 1, label: 'Job Details', id: 'section-job-details' },
               { num: 2, label: 'Benefits', id: 'section-benefits' },
@@ -642,32 +642,32 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
               { num: 6, label: 'Ad Banner', id: 'section-banner' },
               { num: 7, label: 'Refund & Assurances', id: 'section-refund' },
               { num: 8, label: 'Terms & Submit', id: 'section-terms' },
-            ].map((step, idx, arr) => {
+            ].map((step) => {
               const isActive = activeStepTab === step.num;
               return (
-                <React.Fragment key={step.num}>
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection(step.num, step.id)}
-                    className="flex items-center gap-2.5 py-1 px-2 rounded-lg group transition-all"
-                  >
-                    <span className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center transition-all ${
-                      isActive 
-                        ? 'bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black ring-4 ring-emerald-100 shadow-sm' 
-                        : 'bg-slate-100 text-slate-600 group-hover:bg-slate-200'
-                    }`}>
-                      {step.num}
-                    </span>
-                    <span className={`text-xs font-semibold whitespace-nowrap transition-colors ${
-                      isActive ? 'text-emerald-800 font-bold' : 'text-slate-600 group-hover:text-slate-900'
-                    }`}>
-                      {step.label}
-                    </span>
-                  </button>
-                  {idx < arr.length - 1 && (
-                    <div className="h-0.5 flex-1 mx-3 bg-slate-200/80 rounded-full min-w-[20px]" />
-                  )}
-                </React.Fragment>
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => scrollToSection(step.num, step.id)}
+                  className={`flex items-center gap-2 py-2 px-2.5 rounded-2xl border text-left group transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-[#f7f2fe] border-[#c4a6f0] shadow-xs'
+                      : 'bg-white border-transparent hover:bg-[#f7f2fe]/60 hover:border-[#dccaf7]/60'
+                  }`}
+                >
+                  <span className={`w-6 h-6 rounded-full text-[11px] font-extrabold flex items-center justify-center shrink-0 transition-all ${
+                    isActive 
+                      ? 'bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-sm' 
+                      : 'bg-[#f7f2fe] text-[#430f7a] group-hover:bg-[#eee3fc]'
+                  }`}>
+                    {step.num}
+                  </span>
+                  <span className={`text-[11px] font-bold leading-tight transition-colors ${
+                    isActive ? 'text-[#430f7a]' : 'text-[#675f80] group-hover:text-[#1b1233]'
+                  }`}>
+                    {step.label}
+                  </span>
+                </button>
               );
             })}
           </div>
@@ -680,16 +680,16 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
           <div className="lg:col-span-8 space-y-6">
 
             {/* SECTION 1: Job Details */}
-            <div id="section-job-details" className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+            <div id="section-job-details" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
-                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
+                <div className="w-7 h-7 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
                   1
                 </div>
                 <div>
-                  <h2 className="text-base sm:text-lg font-bold text-slate-900">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[#1b1233]">
                     Job Details
                   </h2>
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-[#675f80]">
                     Provide the core information about the job and employment.
                   </p>
                 </div>
@@ -1623,18 +1623,18 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
                 <button
                   type="button"
                   onClick={() => onCancel ? onCancel() : (window.location.href = "/service-provider/dashboard")}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold shadow-sm transition-all cursor-pointer text-center"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-full border border-[#dccaf7] bg-white hover:bg-[#f7f2fe] text-[#430f7a] text-xs font-bold shadow-xs transition-all cursor-pointer text-center"
                 >
-                  Cancel & Return
+                  Cancel &amp; Return
                 </button>
 
                 <button
                   type="button"
                   onClick={handlePublish}
                   disabled={isPublishing || !agreeTerms || !agreeAuthenticity}
-                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-xl text-xs font-extrabold shadow-md transition-all active:scale-[0.98] cursor-pointer ${
+                  className={`w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3 rounded-full text-xs font-extrabold shadow-md transition-all active:scale-[0.98] cursor-pointer ${
                     agreeTerms && agreeAuthenticity && !isPublishing
-                      ? 'bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 hover:from-emerald-300 hover:to-teal-300 text-slate-950 shadow-emerald-500/25'
+                      ? 'bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white shadow-[#581db5]/30'
                       : 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
                   }`}
                 >
@@ -1647,106 +1647,106 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
           </div>
 
           {/* RIGHT COLUMN: 4 Sidebar Widgets */}
-          <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-6">
+          <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
 
             {/* WIDGET 1: Hero Banner Card */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 text-center">
+            <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 text-center">
               <div className="w-24 h-24 mx-auto mb-4 relative flex items-center justify-center">
-                <div className="absolute inset-0 bg-gradient-to-tr from-emerald-100 to-teal-50 rounded-full scale-110 opacity-70" />
-                <div className="relative w-16 h-12 bg-white rounded-lg border-2 border-emerald-400 shadow-sm p-1.5 flex flex-col justify-between -translate-x-2 -translate-y-1">
+                <div className="absolute inset-0 bg-gradient-to-tr from-[#eee3fc] to-[#e2f7ee] rounded-full scale-110 opacity-80" />
+                <div className="relative w-16 h-12 bg-white rounded-lg border-2 border-[#00b070] shadow-sm p-1.5 flex flex-col justify-between -translate-x-2 -translate-y-1">
                   <div className="flex items-center gap-1">
-                    <div className="w-3.5 h-3.5 rounded-full bg-emerald-600 flex items-center justify-center text-[7px] text-white font-bold">
+                    <div className="w-3.5 h-3.5 rounded-full bg-[#430f7a] flex items-center justify-center text-[7px] text-white font-bold">
                       👤
                     </div>
                     <div className="space-y-0.5 flex-1">
-                      <div className="h-1 bg-emerald-400 rounded-full w-full" />
-                      <div className="h-1 bg-emerald-200 rounded-full w-2/3" />
+                      <div className="h-1 bg-[#00b070] rounded-full w-full" />
+                      <div className="h-1 bg-[#eee3fc] rounded-full w-2/3" />
                     </div>
                   </div>
                   <div className="h-0.5 bg-slate-100 rounded-full w-full" />
                 </div>
-                <div className="absolute right-0 bottom-0 w-10 h-10 rounded-full bg-gradient-to-tr from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 flex items-center justify-center shadow-md border-2 border-white">
+                <div className="absolute right-0 bottom-0 w-10 h-10 rounded-full bg-gradient-to-tr from-[#430f7a] to-[#581db5] text-white flex items-center justify-center shadow-md border-2 border-white">
                   <span className="text-sm">🌐</span>
                 </div>
               </div>
 
-              <h3 className="text-sm sm:text-base font-bold text-slate-900 mb-1.5">
+              <h3 className="text-sm sm:text-base font-extrabold text-[#1b1233] mb-1.5">
                 Create a Work Permit Offer
               </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-[#675f80] leading-relaxed">
                 Fill in the details below to post your work permit opportunity and reach qualified candidates worldwide.
               </p>
             </div>
 
             {/* WIDGET 2: Reach Global Talent */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+            <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-5">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <div className="w-6 h-6 rounded-full bg-[#e2f7ee] text-[#008f5a] flex items-center justify-center">
                   <Info className="w-3.5 h-3.5" />
                 </div>
-                <h4 className="text-xs sm:text-sm font-bold text-slate-900">
+                <h4 className="text-xs sm:text-sm font-extrabold text-[#1b1233]">
                   Reach global talent
                 </h4>
               </div>
 
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2.5 text-xs text-slate-600 font-medium">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                <div className="flex items-center gap-2.5 text-xs text-[#4b4268] font-medium">
+                  <Check className="w-4 h-4 text-[#00b070] shrink-0 stroke-[2.5]" />
                   <span>Access qualified professionals</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-xs text-slate-600 font-medium">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                <div className="flex items-center gap-2.5 text-xs text-[#4b4268] font-medium">
+                  <Check className="w-4 h-4 text-[#00b070] shrink-0 stroke-[2.5]" />
                   <span>Manage applications easily</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-xs text-slate-600 font-medium">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5]" />
+                <div className="flex items-center gap-2.5 text-xs text-[#4b4268] font-medium">
+                  <Check className="w-4 h-4 text-[#00b070] shrink-0 stroke-[2.5]" />
                   <span>Track leads and responses</span>
                 </div>
               </div>
             </div>
 
             {/* WIDGET 3: Quick Tips */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+            <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-5">
               <div className="flex items-center gap-2 mb-3">
-                <div className="w-5 h-5 rounded-full bg-amber-50 text-amber-600 flex items-center justify-center">
+                <div className="w-6 h-6 rounded-full bg-[#f7f2fe] text-[#581db5] flex items-center justify-center">
                   <Lightbulb className="w-3.5 h-3.5" />
                 </div>
-                <h4 className="text-xs sm:text-sm font-bold text-slate-900">
+                <h4 className="text-xs sm:text-sm font-extrabold text-[#1b1233]">
                   Quick Tips
                 </h4>
               </div>
 
               <div className="space-y-2.5">
-                <div className="flex items-start gap-2.5 text-xs text-slate-600 font-medium">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5] mt-0.5" />
+                <div className="flex items-start gap-2.5 text-xs text-[#4b4268] font-medium">
+                  <Check className="w-4 h-4 text-[#00b070] shrink-0 stroke-[2.5] mt-0.5" />
                   <span>Be specific about the job role, skills required and benefits.</span>
                 </div>
-                <div className="flex items-start gap-2.5 text-xs text-slate-600 font-medium">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5] mt-0.5" />
+                <div className="flex items-start gap-2.5 text-xs text-[#4b4268] font-medium">
+                  <Check className="w-4 h-4 text-[#00b070] shrink-0 stroke-[2.5] mt-0.5" />
                   <span>Include accurate costs and payment milestones.</span>
                 </div>
-                <div className="flex items-start gap-2.5 text-xs text-slate-600 font-medium">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5] mt-0.5" />
+                <div className="flex items-start gap-2.5 text-xs text-[#4b4268] font-medium">
+                  <Check className="w-4 h-4 text-[#00b070] shrink-0 stroke-[2.5] mt-0.5" />
                   <span>Add clear and realistic process steps with timelines.</span>
                 </div>
-                <div className="flex items-start gap-2.5 text-xs text-slate-600 font-medium">
-                  <Check className="w-4 h-4 text-emerald-600 shrink-0 stroke-[2.5] mt-0.5" />
+                <div className="flex items-start gap-2.5 text-xs text-[#4b4268] font-medium">
+                  <Check className="w-4 h-4 text-[#00b070] shrink-0 stroke-[2.5] mt-0.5" />
                   <span>You can edit this offer anytime before publishing.</span>
                 </div>
               </div>
             </div>
 
             {/* WIDGET 4: Need Help? */}
-            <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5">
+            <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-5">
               <div className="flex items-center gap-2.5 mb-2">
-                <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
+                <div className="w-8 h-8 rounded-xl bg-[#f7f2fe] border border-[#dccaf7] flex items-center justify-center text-[#581db5]">
                   <Headphones className="w-4 h-4" />
                 </div>
                 <div>
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900">
+                  <h4 className="text-xs sm:text-sm font-extrabold text-[#1b1233]">
                     Need Help?
                   </h4>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#675f80]">
                     Our support team is here to assist you.
                   </p>
                 </div>
@@ -1755,7 +1755,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
               <button
                 type="button"
                 onClick={() => showToast('Connecting you with Abroad Zen Support representative...', 'info')}
-                className="w-full mt-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-emerald-700 hover:bg-emerald-50 text-xs font-bold transition-colors shadow-sm"
+                className="w-full mt-3 py-2.5 rounded-full border border-[#dccaf7] hover:border-[#581db5] hover:bg-[#f7f2fe] text-[#430f7a] text-xs font-bold transition-colors shadow-xs cursor-pointer"
               >
                 Chat with Support
               </button>

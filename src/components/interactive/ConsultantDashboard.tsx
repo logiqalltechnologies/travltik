@@ -1,14 +1,22 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { 
     DollarSign, Users, CheckCircle, Clock, TrendingUp, BarChart3, GripVertical, 
     Settings, X, Save, Edit2, Globe, Sparkles, ArrowLeft, LogOut, LayoutDashboard, 
     Menu, Briefcase, Calendar, Plus, ChevronRight, ChevronLeft, ChevronDown, Bell, Search, Lock, 
     FileText, LayoutGrid, Star, ShieldCheck, CheckSquare, MessageSquare, Camera, Upload, Trash2, Image, ArrowUpRight, HelpCircle, Eye, AlertTriangle, ExternalLink, Megaphone, User, Send, Filter, CheckCircle2, RefreshCw, BadgeCheck, Phone, Mail, MapPin, Building2
 } from "lucide-react";
-import { ProviderVerificationModal } from "./ProviderVerificationModal";
-import { WorkPermitOrderForm } from "../dashboard/WorkPermitOrderForm";
-import { PostClassifiedAdForm } from "../dashboard/PostClassifiedAdForm";
 import { CountryCodeSelect } from "../common/CountryCodeSelect";
+
+const ProviderVerificationModal = lazy(() => import("./ProviderVerificationModal").then(m => ({ default: m.ProviderVerificationModal })));
+const WorkPermitOrderForm = lazy(() => import("../dashboard/WorkPermitOrderForm").then(m => ({ default: m.WorkPermitOrderForm })));
+const PostClassifiedAdForm = lazy(() => import("../dashboard/PostClassifiedAdForm").then(m => ({ default: m.PostClassifiedAdForm })));
+
+const TabLoadingFallback = () => (
+    <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-12 text-center shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] animate-pulse">
+        <div className="w-10 h-10 rounded-full bg-[#eee3fc] mx-auto mb-3" />
+        <p className="text-xs font-bold text-[#675f80]">Loading workspace...</p>
+    </div>
+);
 
 // Shared AbroadZen landing-page surface & button styles for consistent polish
 const AZ_CARD = "bg-white/95 backdrop-blur-sm rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] transition-all duration-300";
@@ -1568,10 +1576,12 @@ export function ConsultantDashboard() {
                         </>
                     )}
 
-                    {/* 2. TAB: PROFILE & BUSINESS */}
+                    {/* 2. TAB: WORK PERMITS */}
                     {activeTab === "work-permit" && (
                         <div className="w-full animate-fade-up">
-                            <WorkPermitOrderForm isEmbedded={true} onCancel={() => setActiveTab("overview")} />
+                            <Suspense fallback={<TabLoadingFallback />}>
+                                <WorkPermitOrderForm isEmbedded={true} onCancel={() => setActiveTab("overview")} />
+                            </Suspense>
                         </div>
                     )}
 
@@ -1890,14 +1900,16 @@ export function ConsultantDashboard() {
                     {/* 6. TAB: POST CLASSIFIED AD / OFFERS */}
                     {activeTab === "classifieds" && (
                         classifiedsViewMode === "form" ? (
-                            <PostClassifiedAdForm
-                                onBack={() => setClassifiedsViewMode("list")}
-                                onAdCreated={(newAd) => {
-                                    setClassifiedsList(prev => [newAd, ...prev]);
-                                    setShowSuccessToast(true);
-                                    setTimeout(() => setShowSuccessToast(false), 4000);
-                                }}
-                            />
+                            <Suspense fallback={<TabLoadingFallback />}>
+                                <PostClassifiedAdForm
+                                    onBack={() => setClassifiedsViewMode("list")}
+                                    onAdCreated={(newAd) => {
+                                        setClassifiedsList(prev => [newAd, ...prev]);
+                                        setShowSuccessToast(true);
+                                        setTimeout(() => setShowSuccessToast(false), 4000);
+                                    }}
+                                />
+                            </Suspense>
                         ) : (
                             <div className={`${AZ_CARD} p-6 space-y-6`}>
                                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-4">
@@ -2761,13 +2773,17 @@ export function ConsultantDashboard() {
                 </div>
             )}
 
-            {/* Provider Verification Modal */}
-            <ProviderVerificationModal
-                isOpen={isVerificationModalOpen}
-                onClose={() => setIsVerificationModalOpen(false)}
-                expertEmail={typeof window !== 'undefined' ? localStorage.getItem("expert_email") || "" : ""}
-                expertName={profile.name}
-            />
+            {/* Provider Verification Modal (Lazy Mounted Only When Opened) */}
+            {isVerificationModalOpen && (
+                <Suspense fallback={null}>
+                    <ProviderVerificationModal
+                        isOpen={isVerificationModalOpen}
+                        onClose={() => setIsVerificationModalOpen(false)}
+                        expertEmail={providerEmail || profile.email || ""}
+                        expertName={profile.name}
+                    />
+                </Suspense>
+            )}
         </div>
     );
 }
