@@ -23,8 +23,8 @@ if (!expert && expertIdStr) {
   try {
     await runMigrations();
     const pool = getReadPool();
-    const cleanId = expertIdStr.replace(/^db_/i, '').trim();
-    const numId = parseInt(cleanId, 10);
+    const cleanId = expertIdStr.replace(/^(?:db_|expert_)/i, '').trim();
+    const numId = /^\d+$/.test(cleanId) ? parseInt(cleanId, 10) : NaN;
     
     let dbRow: any = null;
     if (!isNaN(numId)) {
@@ -35,8 +35,11 @@ if (!expert && expertIdStr) {
     }
 
     if (!dbRow) {
-      // Try finding by business_name or email prefix
-      const resName = await pool.query('SELECT * FROM experts WHERE LOWER(business_name) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1', [cleanId]);
+      // Try finding by business_name, full_name, or email
+      const resName = await pool.query(
+        'SELECT * FROM experts WHERE LOWER(business_name) = LOWER($1) OR LOWER(full_name) = LOWER($1) OR LOWER(email) = LOWER($1) LIMIT 1',
+        [cleanId]
+      );
       if (resName.rows && resName.rows.length > 0) {
         dbRow = resName.rows[0];
       }
@@ -59,8 +62,11 @@ if (!expert && expertIdStr) {
       const tags = parseArray(dbRow.expertise_tags);
       const countries = parseArray(dbRow.countries_expertise);
 
-      // Fetch real reviews for this expert from reviews table
+      // Fetch real reviews, bookings count, ads, and active campaigns for this expert
       let realReviews: any[] = [];
+      let realClientsCount = 0;
+      let realClassifieds: any[] = [];
+      let realCampaigns: any[] = [];
       try {
         const revRes = await pool.query(
           `SELECT id, expert_id, expert_name, seeker_name, rating, feedback, tags, is_verified_transaction, created_at 
@@ -84,6 +90,60 @@ if (!expert && expertIdStr) {
         console.warn('[expert/[id].astro] Error fetching reviews:', e);
       }
 
+      if (dbRow.email) {
+        try {
+          const bkRes = await pool.query(
+            `SELECT COUNT(*)::int AS cnt FROM bookings WHERE LOWER(expert_email) = LOWER($1)`,
+            [dbRow.email]
+          );
+          realClientsCount = bkRes.rows?.[0]?.cnt || 0;
+        } catch {}
+
+        try {
+          const adsRes = await pool.query(
+            `SELECT * FROM ads WHERE LOWER(expert_email) = LOWER($1) AND (status IS NULL OR status != 'deleted') ORDER BY id DESC LIMIT 12`,
+            [dbRow.email]
+          );
+          if (adsRes.rows?.length) {
+            realClassifieds = adsRes.rows.map((ad: any) => ({
+              id: String(ad.id),
+              title: ad.title,
+              sub: ad.description || '',
+              badge: ad.ad_type === 'premium' ? '⚡ PREMIUM VERIFIED' : (ad.category || 'CLASSIFIED'),
+              badgeColor: ad.ad_type === 'premium' ? 'bg-[#581db5] text-white' : 'bg-[#430f7a] text-white',
+              price: ad.price || 'FREE',
+              priceSub: ad.country || 'Verified Listing',
+              tag1: ad.category || 'Classified',
+              tag2: ad.country || 'Global',
+              tag3: ad.ad_type === 'premium' ? 'Featured' : 'Direct',
+              image: ad.cover_photo || '',
+              href: `/classifieds/${ad.id}`,
+              whatsapp: ad.contact_phone || '',
+              isDirectByExpert: true,
+              popular: ad.ad_type === 'premium'
+            }));
+          }
+        } catch {}
+
+        try {
+          const jobsRes = await pool.query(
+            `SELECT * FROM work_permit_jobs WHERE LOWER(expert_email) = LOWER($1) AND status = 'active' ORDER BY created_at DESC LIMIT 12`,
+            [dbRow.email]
+          );
+          if (jobsRes.rows?.length) {
+            realCampaigns = jobsRes.rows.map((job: any) => ({
+              id: job.offer_id || `wp-${job.id}`,
+              title: job.title,
+              desc: job.description || `${job.country || ''} ${job.employment_type || 'Work Permit'} opportunity`.trim(),
+              price: job.salary || 'Contact Provider',
+              tag: job.country || job.category || 'Work Permit',
+              image: job.hero_img || '/images/job_construction_greece.png',
+              href: '/jobs'
+            }));
+          }
+        } catch {}
+      }
+
       const calcReviewsCount = realReviews.length;
       const calcAvgRating = calcReviewsCount > 0
         ? Number((realReviews.reduce((acc, curr) => acc + (Number(curr.rating) || 5), 0) / calcReviewsCount).toFixed(1))
@@ -95,23 +155,27 @@ if (!expert && expertIdStr) {
         businessName: dbRow.business_name || '',
         fullName: dbRow.full_name || '',
         role: dbRow.advisor_type || 'Immigration & Visa Consultant',
-        city: dbRow.city || dbRow.office_address || 'Hyderabad',
+        city: dbRow.city || '',
         state: dbRow.state || '',
-        country: dbRow.country || 'India',
+        country: dbRow.country || '',
         address: dbRow.office_address || '',
-        bio: dbRow.about_me || 'Verified Abroad Zen Immigration and Visa Consultant.',
+        bio: dbRow.about_me || '',
         email: dbRow.email || '',
         phone: dbRow.contact_number || '',
         govReg: dbRow.gov_registration_number || '',
-        tags: tags.length > 0 ? tags : ['Tourist Visa', 'Student Visa', 'Work Visa', 'PR Pathway'],
-        countries: countries.length > 0 ? countries : ['India', 'Canada', 'United Kingdom', 'Australia'],
+        tags,
+        countries,
         image: (dbRow.profile_photo && !dbRow.profile_photo.includes('unsplash.com')) ? dbRow.profile_photo : '',
         rating: calcAvgRating,
         reviews: calcReviewsCount,
         reviewsList: realReviews,
+        clientsCount: realClientsCount,
+        classifieds: realClassifieds,
+        services: realCampaigns,
+        serviceCategory: dbRow.service_category || '',
         isVerified: dbRow.is_verified === true || dbRow.verification_status === 'active',
-        experienceYears: dbRow.experience_years || '5+ Years',
-        hourlyRate: dbRow.hourly_rate || 49,
+        experienceYears: dbRow.experience_years ? String(dbRow.experience_years) : '',
+        hourlyRate: dbRow.hourly_rate || 0,
         languages: parseArray(dbRow.languages_spoken)
       };
     }

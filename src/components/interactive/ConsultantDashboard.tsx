@@ -1243,7 +1243,7 @@ export function ConsultantDashboard() {
                 <div className="flex items-center gap-2 sm:gap-2.5">
                     {/* View Public Directory Profile */}
                     <a 
-                        href={`/consultant/${profile.id || 'expert'}`}
+                        href={`/expert/${profile.id || 'globalpath'}`}
                         target="_blank"
                         rel="noreferrer"
                         className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#430f7a] bg-[#f7f2fe] hover:bg-[#eee3fc] border border-[#dccaf7]/80 rounded-full transition-all hover:-translate-y-0.5 cursor-pointer"

@@ -1,16 +1,17 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { 
-  Star, MapPin, CheckCircle, ShieldCheck, Clock, Award, 
-  Building2, Users, Globe, Phone, Mail, ChevronRight, 
-  ChevronDown, ExternalLink, MessageSquare, ArrowRight, 
-  Share2, Bookmark, Check, Calendar, ArrowLeft, Heart,
-  Sparkles, FileText, AlertCircle, MessageCircle, Tag,
-  Zap, Plane, Flame, Percent, FileCheck, RotateCcw, Video, HelpCircle
+import {
+  Star, MapPin, CheckCircle, ShieldCheck, Clock, Award,
+  Building2, Users, Globe, Phone, Mail, ChevronRight, ChevronLeft,
+  ChevronDown, ExternalLink, MessageSquare, ArrowRight,
+  Share2, Bookmark, Check, Calendar, Headphones,
+  Sparkles, FileText, AlertCircle, MessageCircle,
+  Zap, Briefcase, Crown, Quote, BadgeCheck, Images
 } from 'lucide-react';
 import { RequestQuoteModal } from './RequestQuoteModal';
 import { ReviewRatingModal } from './ReviewRatingModal';
 import { DisputeReportModal } from './DisputeReportModal';
 import { PaymentCheckoutModal } from './PaymentCheckoutModal';
+import { getCountryCodeByName } from '../../data/countries';
 
 export interface ExpertProfileDetailProps {
   expert: {
@@ -30,6 +31,9 @@ export interface ExpertProfileDetailProps {
     rating?: number;
     reviews?: number;
     reviewsList?: any[];
+    clientsCount?: number;
+    classifieds?: any[];
+    services?: any[];
     galleryImages?: Array<{ url: string; title: string }>;
     isVerified?: boolean;
     isRemote?: boolean;
@@ -48,6 +52,16 @@ export interface ExpertProfileDetailProps {
   onClose?: () => void;
 }
 
+function resolveCountryFlagCode(name: string): string {
+  const lower = (name || '').trim().toLowerCase();
+  if (!lower) return '';
+  if (lower === 'uae' || lower === 'united arab emirates') return 'ae';
+  if (lower === 'uk' || lower === 'united kingdom') return 'gb';
+  if (lower === 'usa' || lower === 'united states') return 'us';
+  const code = getCountryCodeByName(name);
+  return code && code !== 'un' ? code : '';
+}
+
 export function ExpertProfileDetail({
   expert,
   initialReviews = [],
@@ -57,8 +71,11 @@ export function ExpertProfileDetail({
 }: ExpertProfileDetailProps) {
   if (!expert) return null;
 
-  const [activeTab, setActiveTab] = useState<'overview' | 'services' | 'classifieds' | 'expertise' | 'reviews' | 'gallery' | 'faqs'>('overview');
+  const [activeTab, setActiveTab] = useState<'about' | 'services' | 'countries' | 'reviews' | 'gallery' | 'contact'>('about');
   const [selectedReviewFilter, setSelectedReviewFilter] = useState<string>('All reviews');
+  const [isBioExpanded, setIsBioExpanded] = useState(false);
+  const [showAllCountries, setShowAllCountries] = useState(false);
+  const [reviewSlideIdx, setReviewSlideIdx] = useState(0);
   const [isSaved, setIsSaved] = useState(false);
   const [copied, setCopied] = useState(false);
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
@@ -68,25 +85,20 @@ export function ExpertProfileDetail({
   const [reportModalOpen, setReportModalOpen] = useState(false);
   const [paymentModalOpen, setPaymentModalOpen] = useState(false);
 
-  // Real Reviews state
   const [reviewsList, setReviewsList] = useState<any[]>(() => {
     if (initialReviews && initialReviews.length > 0) return initialReviews;
     if (expert.reviewsList && expert.reviewsList.length > 0) return expert.reviewsList;
     return [];
   });
-  const [loadingReviews, setLoadingReviews] = useState(false);
 
-  // Parse numeric expert ID for reviews API
   const numericExpertId = useMemo(() => {
     if (typeof expert.id === 'number') return expert.id;
     const match = String(expert.id).replace(/\D/g, '');
     return match ? parseInt(match, 10) : 0;
   }, [expert.id]);
 
-  // Fetch real reviews from API on mount if not provided
   useEffect(() => {
     if (numericExpertId > 0 && (!reviewsList || reviewsList.length === 0)) {
-      setLoadingReviews(true);
       fetch(`/api/reviews?expertId=${numericExpertId}`)
         .then(res => res.json())
         .then(data => {
@@ -103,287 +115,156 @@ export function ExpertProfileDetail({
             setReviewsList(formatted);
           }
         })
-        .catch(err => {
-          console.warn('[ExpertProfileDetail] Failed to fetch reviews:', err);
-        })
-        .finally(() => {
-          setLoadingReviews(false);
-        });
+        .catch(() => {});
     }
   }, [numericExpertId]);
 
-  const displayName = expert.businessName || expert.name || expert.fullName || 'Verified Consultant';
-  const displayRole = expert.role || 'Visa & Immigration Consultant';
-  const displayCity = expert.city || 'Remote';
-  const displayCountry = expert.country || 'India';
-  const displayLocation = expert.city ? `${expert.city}, ${expert.country || 'India'}` : (expert.country || 'Remote');
+  const displayName = expert.businessName || expert.name || expert.fullName || 'Verified Service Provider';
+  const displayRole = expert.role || 'Immigration & Visa Consultancy';
+  const locationParts = [expert.city, expert.state, expert.country].map(s => (s || '').trim()).filter(Boolean);
+  const displayLocation = locationParts.length > 0
+    ? Array.from(new Set(locationParts)).slice(0, 2).join(', ')
+    : 'Remote / Worldwide';
 
-  // Compute real review count and average rating
   const reviewCount = reviewsList.length;
   const computedAvgRating = reviewCount > 0
     ? (reviewsList.reduce((acc, curr) => acc + (Number(curr.rating) || 5), 0) / reviewCount)
     : (expert.rating && expert.reviews ? Number(expert.rating) : 0);
-  const ratingVal = reviewCount > 0 ? computedAvgRating.toFixed(1) : (computedAvgRating > 0 ? computedAvgRating.toFixed(1) : 'New');
+  const ratingVal = reviewCount > 0 || computedAvgRating > 0 ? computedAvgRating.toFixed(1) : 'New';
 
-  const experienceText = expert.experienceYears ? `${expert.experienceYears}` : 'Verified Consultant';
+  const realClientsCount = typeof expert.clientsCount === 'number' ? expert.clientsCount : 0;
+  const experienceText = expert.experienceYears ? String(expert.experienceYears).trim() : 'Registered';
 
-  const expertTags = (expert.tags && expert.tags.length > 0) 
-    ? expert.tags 
-    : ['Visa Consultation', 'Documentation Audit', 'Application Review'];
+  const expertTags = (expert.tags && expert.tags.length > 0)
+    ? expert.tags
+    : ['Visa Advisory', 'Documentation Review', 'Consultation'];
 
   const expertCountries = (expert.countries && expert.countries.length > 0 && expert.countries[0] !== 'Worldwide')
     ? expert.countries
-    : [expert.country || 'India'];
+    : (expert.country ? [expert.country] : []);
 
   const expertLanguages = (expert.languages && expert.languages.length > 0)
     ? expert.languages
     : ['English'];
 
-  const bioText = expert.bio || expert.aboutMe || 
-    `${displayName} is a verified immigration and visa consultant on Abroad Zen. Connect directly to evaluate your eligibility, get personalized document checklists, and receive guidance through your visa process.`;
+  const bioText = (expert.bio || expert.aboutMe || '').trim() ||
+    `${displayName} is a registered service provider on AbroadZen offering transparent visa assistance, documentation support, and milestone-protected consultations.`;
 
-  // Identify real registered DB experts vs UI mock/demo experts
   const isRealDbExpert = String(expert?.id || '').startsWith('db_');
-  const isMockExpert = !isRealDbExpert;
 
-  // Dynamic services: real DB experts only show real registered services (no dummy packages)
-  const hourlyRateNum = typeof expert.hourlyRate === 'number' ? expert.hourlyRate : parseInt(String(expert.hourlyRate || '49'), 10) || 49;
-  const currencySymbol = expert.country === 'India' ? '₹' : '$';
-  const multiplier = expert.country === 'India' ? 80 : 1;
-  const baseRate = hourlyRateNum * multiplier;
-
-  const servicesOffered = useMemo(() => {
-    if (isRealDbExpert) {
-      return Array.isArray((expert as any).services) && (expert as any).services.length > 0
-        ? (expert as any).services
-        : [];
+  // Services / Work Permit Offers from real DB + registered provider data
+  const registeredServices = useMemo(() => {
+    if (Array.isArray(expert.services) && expert.services.length > 0) {
+      return expert.services;
     }
-    return [
-      {
-        title: 'Initial Case Evaluation & Eligibility',
-        desc: 'Comprehensive review of your passport, travel history, qualifications, and country eligibility pathways.',
-        price: `${currencySymbol}${baseRate.toLocaleString()}`,
-        tag: 'Recommended'
-      },
-      {
-        title: 'Document Audit & Application Drafting',
-        desc: 'Detailed checklist verification, cover letter drafting, financial document review, and embassy portal readiness.',
-        price: `${currencySymbol}${(baseRate * 2.5).toLocaleString()}`,
-        tag: 'Thorough Audit'
-      },
-      {
-        title: 'End-to-End Filing & Interview Prep',
-        desc: 'Full submission management, appointment guidance, mock interview preparation, and real-time updates.',
-        price: `${currencySymbol}${(baseRate * 5).toLocaleString()}`,
-        tag: 'Full Advisory'
-      }
-    ];
-  }, [baseRate, currencySymbol, isRealDbExpert, expert]);
+    if (!isRealDbExpert) {
+      const hourlyRateNum = typeof expert.hourlyRate === 'number' ? expert.hourlyRate : parseInt(String(expert.hourlyRate || '49'), 10) || 49;
+      const currencySymbol = expert.country === 'India' ? '₹' : '$';
+      const baseRate = hourlyRateNum * (expert.country === 'India' ? 80 : 1);
+      return [
+        {
+          id: 'pkg-eval',
+          title: 'Initial Case Evaluation & Eligibility',
+          desc: 'Review of passport, travel history, qualifications, and eligible visa pathways.',
+          price: `${currencySymbol}${baseRate.toLocaleString()}`,
+          tag: 'Consultation',
+          image: '/images/passport/visa-stamp.jpg',
+        },
+        {
+          id: 'pkg-audit',
+          title: 'Document Audit & Application Filing',
+          desc: 'Complete document checklist verification, cover letter drafting, and portal readiness.',
+          price: `${currencySymbol}${(baseRate * 2.5).toLocaleString()}`,
+          tag: 'Documentation',
+          image: '/images/law_office.png',
+        },
+      ];
+    }
+    return [];
+  }, [expert.services, expert.hourlyRate, expert.country, isRealDbExpert]);
 
-  // Verified Corridor Classified Deals & Special Offers
-  const platformCorridorOffers = useMemo(() => {
-    return [
-      {
-        id: 'cl-greece-cricket',
-        title: 'Greece Cricket Tour — Official Europe T20',
-        sub: 'Official Europe Series · Athens & Corfu · Risingat Sports Partner with Schengen Visa support.',
-        badge: '🏏 FEATURED SPORT TOUR',
-        badgeColor: 'bg-[#430f7a] text-white',
-        price: '₹2,50,000',
-        priceSub: 'All-inclusive · Visa + Flights + 4-Star Stay',
-        tag1: 'Schengen Visa',
-        tag2: '3x T20 Series',
-        tag3: 'Match Kit Included',
-        image: '/images/greece-cricket-card.png',
-        href: '/tours?category=sports&country=greece',
-        popular: true
-      },
-      {
-        id: 'cl-canada-drive',
-        title: 'Canada 2026 Official Job & PR Drive',
-        sub: '19 In-Demand Job Roles across Healthcare, Tech & Skilled Trades with direct LMIA work permits.',
-        badge: '🍁 OFFICIAL DRIVE 2026',
-        badgeColor: 'bg-black text-white',
-        price: 'CAD $3,200/mo',
-        priceSub: 'Direct Employer Hiring · 100% Escrow Hold',
-        tag1: 'LMIA Verified',
-        tag2: '987 Seats',
-        tag3: 'PR Fast-Track',
-        image: 'https://images.unsplash.com/photo-1517935703635-271907604a25?w=800&h=1200&fit=crop&q=90',
-        href: '/jobs#international-job-drives-2026',
-        popular: true
-      },
-      {
-        id: 'cl-forex-card',
-        title: 'Multi-Currency International Forex Card',
-        sub: 'Zero markup fees, instant digital activation, accepted in 193+ countries for students and travelers.',
-        badge: 'ZERO CONVENIENCE FEE',
-        badgeColor: 'bg-[#581db5] text-white',
-        price: '₹0 Free Card',
-        priceSub: 'Instant Issue · Zero Loading Fee',
-        tag1: 'Forex Card',
-        tag2: 'Save up to ₹3,000',
-        tag3: 'Instant App',
-        image: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=800&h=1200&fit=crop&q=90',
-        href: '/#classifieds',
-        popular: false
-      },
-      {
-        id: 'cl-dubai-special',
-        title: 'Dubai 5D/4N Luxury Tour & Visa Combo',
-        sub: 'Desert Safari, Marina Dhow Cruise, 4-Star Hotel Stay & Guaranteed 60-day Express E-Visa.',
-        badge: 'FLAT ₹34,500 DEAL',
-        badgeColor: 'bg-black text-white',
-        price: '₹34,500',
-        priceSub: 'Complete Family Combo · 100% Escrow',
-        tag1: 'Holiday Combo',
-        tag2: 'Immediate Batch',
-        tag3: '4-Star Stay',
-        image: 'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=800&h=1200&fit=crop&q=90',
-        href: '/tours?destination=Dubai',
-        popular: false
-      }
-    ];
-  }, []);
-
-  // Dynamic Classified Ads: real experts show ONLY their own ads (no fake corridor offers); mock experts keep demo offers
+  // Real Classifieds belonging STRICTLY to this expert
   const [displayedClassifieds, setDisplayedClassifieds] = useState<any[]>(() => {
-    if (expert.classifieds && Array.isArray(expert.classifieds) && expert.classifieds.length > 0) {
+    if (Array.isArray(expert.classifieds) && expert.classifieds.length > 0) {
       return expert.classifieds;
     }
-    if (isRealDbExpert) {
-      return [];
-    }
-    return [
-      {
-        id: 'cl-greece-cricket',
-        title: 'Greece Cricket Tour — Official Europe T20',
-        sub: 'Official Europe Series · Athens & Corfu · Risingat Sports Partner with Schengen Visa support.',
-        badge: '🏏 FEATURED SPORT TOUR',
-        badgeColor: 'bg-[#430f7a] text-white',
-        price: '₹2,50,000',
-        priceSub: 'All-inclusive · Visa + Flights + 4-Star Stay',
-        tag1: 'Schengen Visa',
-        tag2: '3x T20 Series',
-        tag3: 'Match Kit Included',
-        image: '/images/greece-cricket-card.png',
-        href: '/tours?category=sports&country=greece',
-        popular: true
-      },
-      {
-        id: 'cl-canada-drive',
-        title: 'Canada 2026 Official Job & PR Drive',
-        sub: '19 In-Demand Job Roles across Healthcare, Tech & Skilled Trades with direct LMIA work permits.',
-        badge: '🍁 OFFICIAL DRIVE 2026',
-        badgeColor: 'bg-black text-white',
-        price: 'CAD $3,200/mo',
-        priceSub: 'Direct Employer Hiring · 100% Escrow Hold',
-        tag1: 'LMIA Verified',
-        tag2: '987 Seats',
-        tag3: 'PR Fast-Track',
-        image: 'https://images.unsplash.com/photo-1517935703635-271907604a25?w=800&h=1200&fit=crop&q=90',
-        href: '/jobs#international-job-drives-2026',
-        popular: true
-      },
-      {
-        id: 'cl-forex-card',
-        title: 'Multi-Currency International Forex Card',
-        sub: 'Zero markup fees, instant digital activation, accepted in 193+ countries for students and travelers.',
-        badge: 'ZERO CONVENIENCE FEE',
-        badgeColor: 'bg-[#581db5] text-white',
-        price: '₹0 Free Card',
-        priceSub: 'Instant Issue · Zero Loading Fee',
-        tag1: 'Forex Card',
-        tag2: 'Save up to ₹3,000',
-        tag3: 'Instant App',
-        image: 'https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=800&h=1200&fit=crop&q=90',
-        href: '/#classifieds',
-        popular: false
-      },
-      {
-        id: 'cl-dubai-special',
-        title: 'Dubai 5D/4N Luxury Tour & Visa Combo',
-        sub: 'Desert Safari, Marina Dhow Cruise, 4-Star Hotel Stay & Guaranteed 60-day Express E-Visa.',
-        badge: 'FLAT ₹34,500 DEAL',
-        badgeColor: 'bg-black text-white',
-        price: '₹34,500',
-        priceSub: 'Complete Family Combo · 100% Escrow',
-        tag1: 'Holiday Combo',
-        tag2: 'Immediate Batch',
-        tag3: '4-Star Stay',
-        image: 'https://images.unsplash.com/photo-1518684079-3c830dcef090?w=800&h=1200&fit=crop&q=90',
-        href: '/tours?destination=Dubai',
-        popular: false
-      }
-    ];
+    return [];
   });
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === 'undefined') return;
+    const base = Array.isArray(expert.classifieds) ? expert.classifieds : [];
+    const expEmail = (expert.email || '').trim().toLowerCase();
+    if (!expEmail) {
+      setDisplayedClassifieds(base);
+      return;
+    }
+
     try {
-      const stored = localStorage.getItem("active_classified_ads");
+      const stored = localStorage.getItem('active_classified_ads');
       if (stored) {
         const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const expName = displayName.toLowerCase().trim();
-          const expEmail = (expert.email || '').toLowerCase().trim();
-          const expId = String(expert.id || '').toLowerCase().trim();
+        if (Array.isArray(parsed)) {
           const matched = parsed.filter((ad: any) => {
-            const comp = (ad.company || '').toLowerCase().trim();
-            const em = (ad.expert_email || '').toLowerCase().trim();
-            const aid = String(ad.expert_id || '').toLowerCase().trim();
-            return (aid && aid === expId) || (comp && (expName.includes(comp) || comp.includes(expName))) || (em && em === expEmail);
+            const em = (ad?.expert_email || '').trim().toLowerCase();
+            return em && em === expEmail;
           });
-
           if (matched.length > 0) {
             const mapped = matched.map((ad: any) => ({
-              id: ad.id || `ad-${Date.now()}`,
+              id: String(ad.id),
               title: ad.title,
-              sub: ad.description || `Special verified ad listing published directly by ${displayName}.`,
-              badge: ad.type === 'premium' ? '⚡ PREMIUM VERIFIED' : `✓ POSTED BY ${displayName.toUpperCase()}`,
-              badgeColor: ad.type === 'premium' ? 'bg-[#581db5] text-white' : 'bg-black text-white',
-              price: ad.price || 'Free Consultation',
-              priceSub: ad.validTo ? `Valid until ${ad.validTo}` : 'Direct Verification',
-              tag1: ad.category || 'Classified Ad',
-              tag2: ad.country || 'Global Mobility',
-              tag3: 'Direct Expert Deal',
-              image: ad.cover_photo || (ad.images && ad.images[0]) || '/images/greece-cricket-card.png',
+              sub: ad.description || '',
+              badge: ad.type === 'premium' ? '⚡ PREMIUM VERIFIED' : (ad.category || 'CLASSIFIED'),
+              badgeColor: ad.type === 'premium' ? 'bg-[#581db5] text-white' : 'bg-[#430f7a] text-white',
+              price: ad.price || 'FREE',
+              priceSub: ad.country || 'Verified Listing',
+              tag1: ad.category || 'Classified',
+              tag2: ad.country || 'Global',
+              tag3: ad.type === 'premium' ? 'Featured' : 'Direct',
+              image: ad.cover_photo || (ad.images && ad.images[0]) || '',
               href: `/classifieds/${ad.id}`,
-              whatsapp: ad.contactPhone,
+              whatsapp: ad.contactPhone || ad.contact_phone || '',
               isDirectByExpert: true,
-              popular: true
+              popular: ad.type === 'premium'
             }));
-            const baseClassifieds = (expert.classifieds && Array.isArray(expert.classifieds) && expert.classifieds.length > 0)
-              ? expert.classifieds
-              : (isMockExpert ? platformCorridorOffers : []);
-            setDisplayedClassifieds([...mapped, ...baseClassifieds.filter((c: any) => !mapped.some(m => m.title === c.title))]);
+            const seen = new Set(base.map((b: any) => String(b.id)));
+            const localOnly = mapped.filter((m: any) => !seen.has(String(m.id)));
+            setDisplayedClassifieds([...localOnly, ...base]);
             return;
           }
         }
       }
-    } catch(err) {
-      console.error(err);
-    }
-    const fallback = (expert.classifieds && Array.isArray(expert.classifieds) && expert.classifieds.length > 0)
-      ? expert.classifieds
-      : (isMockExpert ? platformCorridorOffers : []);
-    setDisplayedClassifieds(fallback);
-  }, [displayName, expert.email, expert.id, expert.classifieds, platformCorridorOffers, isMockExpert]);
+    } catch {}
+    setDisplayedClassifieds(base);
+  }, [expert.classifieds, expert.email]);
 
-  // Gallery: only real images if uploaded by expert
+  const combinedOfferings = useMemo(() => {
+    const cls = displayedClassifieds.map((c: any) => ({
+      id: `ad-${c.id}`,
+      title: c.title,
+      desc: c.sub || c.description || '',
+      price: c.price || 'FREE',
+      tag: c.tag2 || c.tag1 || 'Classified',
+      image: c.image || '',
+      href: c.href || `/classifieds/${c.id}`,
+      isClassified: true,
+    }));
+    const srv = registeredServices.map((s: any, idx: number) => ({
+      id: s.id || `srv-${idx}`,
+      title: s.title,
+      desc: s.desc || '',
+      price: s.price || 'Contact Provider',
+      tag: s.tag || 'Service',
+      image: s.image || '',
+      href: s.href || '',
+      isClassified: false,
+    }));
+    return [...cls, ...srv];
+  }, [displayedClassifieds, registeredServices]);
+
   const galleryImages = expert.galleryImages || [];
 
-  // Compute rating percentage breakdown from REAL reviews
   const ratingBreakdown = useMemo(() => {
-    if (reviewCount === 0) {
-      return [
-        { star: '5 star', count: 0, pct: 0 },
-        { star: '4 star', count: 0, pct: 0 },
-        { star: '3 star', count: 0, pct: 0 },
-        { star: '2 star', count: 0, pct: 0 },
-        { star: '1 star', count: 0, pct: 0 },
-      ];
-    }
     const counts: Record<number, number> = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
     reviewsList.forEach(r => {
       const star = Math.min(5, Math.max(1, Math.round(Number(r.rating) || 5)));
@@ -394,18 +275,11 @@ export function ExpertProfileDetail({
       return {
         star: `${star} star`,
         count: c,
-        pct: Math.round((c / reviewCount) * 100)
+        pct: reviewCount > 0 ? Math.round((c / reviewCount) * 100) : 0
       };
     });
   }, [reviewsList, reviewCount]);
 
-  // Filter reviews by active tag
-  const filteredReviews = useMemo(() => {
-    if (selectedReviewFilter === 'All reviews') return reviewsList;
-    return reviewsList.filter(r => (r.type || '').toLowerCase().includes(selectedReviewFilter.toLowerCase()));
-  }, [reviewsList, selectedReviewFilter]);
-
-  // Dynamic review filter options from existing review tags
   const reviewFilterOptions = useMemo(() => {
     const opts = new Set<string>(['All reviews']);
     reviewsList.forEach(r => {
@@ -414,47 +288,29 @@ export function ExpertProfileDetail({
     return Array.from(opts);
   }, [reviewsList]);
 
+  const filteredReviews = useMemo(() => {
+    if (selectedReviewFilter === 'All reviews') return reviewsList;
+    return reviewsList.filter(r => (r.type || '').toLowerCase().includes(selectedReviewFilter.toLowerCase()));
+  }, [reviewsList, selectedReviewFilter]);
+
   const faqs = [
     {
       category: 'DOCUMENTATION AUDIT',
       badge: 'Checklist',
-      q: 'What documents do I need to prepare for our initial consultation?',
-      a: `To make your preliminary case evaluation maximally effective, please keep the following ready:
-• Valid Passport (clear digital copy of bio-data pages and current travel stamps)
-• Updated Resume / CV highlighting your work history and education (for work & PR routes)
-• Academic transcripts and degree certificates
-• Language proficiency scores (IELTS / PTE / TOEFL / CELPIP) if already completed
-• Prior Refusal Letters (if applicable), so ${displayName} can dissect the exact consular refusal codes and formulate counter-arguments.`
+      q: 'What documents should I prepare before my consultation?',
+      a: `Please keep your valid passport copy, updated CV/resume, academic transcripts, language scores (if applicable), and any prior visa correspondence ready so ${displayName} can assess your eligibility accurately.`
     },
     {
-      category: 'ESCROW & MILESTONE HOLD',
+      category: 'ESCROW PROTECTION',
       badge: '100% Protected',
-      q: 'How does Abroad Zen Milestone Escrow protect my consultation & filing fees?',
-      a: 'Your payments are deposited securely into Abroad Zen Milestone Escrow and never released upfront. Funds remain safeguarded in the platform escrow vault and are disbursed to the consultant only after you verify and approve each completed milestone deliverable (such as document audit sign-off, application draft review, or final embassy portal submission proof).'
+      q: 'How does AbroadZen Milestone Escrow protect my payments?',
+      a: 'Consultation and milestone payments booked through AbroadZen remain protected in escrow until the agreed deliverable or stage confirmation is completed.'
     },
     {
-      category: 'PROCESSING TIMELINES',
-      badge: 'Fast Turnaround',
-      q: 'What is the expected timeline from initial file audit to embassy submission?',
-      a: 'Preliminary document eligibility and deficiency audits take 24 to 48 hours. Comprehensive dossier preparation—including statement of purpose (SOP) drafting, sponsor verification, and embassy portal draft readiness—is typically completed within 7 to 14 business days, aligned precisely with upcoming intake cycles.'
-    },
-    {
-      category: 'REFUSAL APPEALS',
-      badge: 'GCMS Audit',
-      q: 'Can you assist if my visa application was previously rejected?',
-      a: `Yes, ${displayName} has deep experience in handling refusal remedies and judicial reconsideration. We retrieve your official GCMS / CAIPS case notes from immigration authorities to pinpoint the officer's exact refusal grounds (e.g., Section 214(b) immigrant intent, ties to home country, or financial ambiguity) and re-file with ironclad counter-evidence.`
-    },
-    {
-      category: 'REMOTE CONSULTATION',
-      badge: 'HD Video Call',
-      q: 'Can I consult remotely if I live in another city or outside India?',
-      a: `Absolutely! Over 75% of our clients consult via secure Google Meet or Zoom video sessions. You can securely upload all documentation to our encrypted portal, receive real-time screen-share walkthroughs of government application forms, and track every stage in your client dashboard.`
-    },
-    {
-      category: 'TRANSPARENCY & CODE OF ETHICS',
-      badge: 'Code of Ethics',
-      q: 'Do you guarantee 100% visa approval?',
-      a: 'Under official regulatory codes of ethics, no registered immigration consultant or attorney can legally guarantee a visa grant, as final statutory discretion rests exclusively with sovereign consular officers. What we guarantee is a 100% error-free legal dossier strictly compliant with ministerial regulations, giving your application the highest statistical probability of approval.'
+      category: 'CONSULTATION FORMAT',
+      badge: 'Remote & Office',
+      q: 'Can I consult remotely from another city or country?',
+      a: `Yes, you can send a direct message or request an online video consultation with ${displayName} directly from this profile.`
     }
   ];
 
@@ -466,104 +322,66 @@ export function ExpertProfileDetail({
     }
   };
 
-  const scrollToSection = (tabKey: any) => {
+  const scrollToSection = (tabKey: 'about' | 'services' | 'countries' | 'reviews' | 'gallery' | 'contact') => {
     setActiveTab(tabKey);
-    const targetId = `section-${tabKey}`;
-    const el = document.getElementById(targetId) || document.getElementById(tabKey);
+    const el = document.getElementById(`section-${tabKey}`);
     if (el) {
-      // Check if inside modal container (overflow-y-auto)
       const modalContainer = el.closest('.overflow-y-auto') as HTMLElement | null;
       if (modalContainer) {
         const containerRect = modalContainer.getBoundingClientRect();
         const elRect = el.getBoundingClientRect();
         const relativeTop = elRect.top - containerRect.top + modalContainer.scrollTop;
-        modalContainer.scrollTo({
-          top: Math.max(0, relativeTop - 85),
-          behavior: 'smooth'
-        });
+        modalContainer.scrollTo({ top: Math.max(0, relativeTop - 85), behavior: 'smooth' });
       } else {
-        const yOffset = -90;
-        const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        const y = el.getBoundingClientRect().top + window.pageYOffset - 90;
         window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
-      }
-    } else if (tabKey === 'classifieds') {
-      const alt = document.getElementById('section-classifieds') || document.getElementById('classifieds');
-      if (alt) {
-        alt.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else {
-        window.location.href = '/tours';
       }
     }
   };
 
-  const getCountryFlag = (cName: string) => {
-    const map: Record<string, string> = {
-      'India': '🇮🇳', 'UK': '🇬🇧', 'United Kingdom': '🇬🇧',
-      'Canada': '🇨🇦', 'Australia': '🇦🇺', 'Germany': '🇩🇪',
-      'USA': '🇺🇸', 'United States': '🇺🇸', 'Poland': '🇵🇱',
-      'New Zealand': '🇳🇿', 'UAE': '🇦🇪', 'Singapore': '🇸🇬',
-      'France': '🇫🇷', 'Italy': '🇮🇹', 'Netherlands': '🇳🇱'
-    };
-    return map[cName] || '🌐';
-  };
+  const visibleCountries = showAllCountries ? expertCountries : expertCountries.slice(0, 6);
+  const currentReviewSlide = reviewsList.length > 0 ? reviewsList[reviewSlideIdx % reviewsList.length] : null;
+  const shouldTruncateBio = bioText.length > 220;
+  const shownBio = !isBioExpanded && shouldTruncateBio ? `${bioText.slice(0, 220).trim()}...` : bioText;
 
-  const getCountryCode = (cName: string) => {
-    const map: Record<string, string> = {
-      'India': 'in', 'UK': 'gb', 'United Kingdom': 'gb',
-      'Canada': 'ca', 'Australia': 'au', 'Germany': 'de',
-      'USA': 'us', 'United States': 'us', 'Poland': 'pl',
-      'New Zealand': 'nz', 'UAE': 'ae', 'Singapore': 'sg',
-      'France': 'fr', 'Italy': 'it', 'Netherlands': 'nl',
-      'Greece': 'gr', 'Portugal': 'pt', 'Qatar': 'qa',
-      'Saudi Arabia': 'sa', 'Kuwait': 'kw'
-    };
-    return map[cName] || 'ca';
-  };
+  const initials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w: string) => w.charAt(0).toUpperCase())
+    .join('') || 'AZ';
 
   return (
-    <div className={`w-full bg-transparent text-slate-800 font-sans ${isModal ? 'p-0' : 'min-h-screen py-4 sm:py-6'}`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* TOP BREADCRUMBS */}
-        <div className="flex items-center justify-between text-xs text-slate-500 mb-5 pb-2.5 border-b border-[rgba(67,15,122,0.08)] font-medium">
+    <div className={`w-full bg-transparent text-[#1b1233] font-sans ${isModal ? 'p-0' : 'min-h-screen py-4 sm:py-6'}`}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+
+        {/* TOP BREADCRUMBS (Minimal & Clean) */}
+        <div className="flex items-center justify-between text-xs text-[#675f80] font-medium">
           <div className="flex items-center gap-1.5 flex-wrap">
             <a href="/" className="hover:text-[#430f7a] transition-colors">Home</a>
             <span className="text-slate-300">›</span>
-            <a href="/find-experts" className="hover:text-[#430f7a] transition-colors">Service Providers</a>
+            <a href="/find-experts" className="hover:text-[#430f7a] transition-colors">Find Experts</a>
             <span className="text-slate-300">›</span>
-            <a href="/find-experts" className="hover:text-[#430f7a] transition-colors">Visa &amp; Immigration</a>
-            <span className="text-slate-300">›</span>
-            <span className="text-[#1b1233] font-bold truncate max-w-[200px] sm:max-w-none">{displayName}</span>
+            <span className="text-[#1b1233] font-bold truncate max-w-[220px] sm:max-w-none">{displayName}</span>
           </div>
 
           <div className="flex items-center gap-2">
-            <button 
+            <button
+              type="button"
               onClick={() => setIsSaved(!isSaved)}
-              className={`p-1.5 px-3 rounded-xl border transition-all flex items-center gap-1.5 text-[11px] font-bold ${isSaved ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-white border-[rgba(67,15,122,0.12)] text-[#430f7a] hover:bg-[#faf6fe] shadow-2xs'}`}
-              title="Save Provider"
+              className={`px-3 py-1.5 rounded-full border transition-all flex items-center gap-1.5 text-[11px] font-bold cursor-pointer ${
+                isSaved ? 'bg-amber-50 border-amber-200 text-amber-700' : 'bg-white border-[#dccaf7]/80 text-[#430f7a] hover:bg-[#f7f2fe]'
+              }`}
             >
               <Bookmark className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-500 text-amber-500' : ''}`} />
-              <span className="hidden sm:inline">{isSaved ? 'Saved' : 'Save'}</span>
-            </button>
-
-            <button 
-              onClick={handleShare}
-              className="p-1.5 px-3 rounded-xl border border-[rgba(67,15,122,0.12)] bg-white text-[#430f7a] hover:bg-[#faf6fe] transition-all flex items-center gap-1.5 text-[11px] font-bold relative shadow-2xs"
-              title="Share Provider"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Share</span>
-              {copied && (
-                <span className="absolute -bottom-7 right-0 bg-[#1b1233] text-white text-[10px] font-bold px-2 py-0.5 rounded-lg shadow whitespace-nowrap z-50">
-                  Copied!
-                </span>
-              )}
+              <span>{isSaved ? 'Saved' : 'Save'}</span>
             </button>
 
             {isModal && onClose && (
-              <button 
+              <button
+                type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-xl border border-[rgba(67,15,122,0.12)] bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-all cursor-pointer font-bold px-2.5"
+                className="px-2.5 py-1.5 rounded-full border border-[#dccaf7]/80 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition-all cursor-pointer font-bold text-xs"
                 title="Close"
               >
                 ✕
@@ -572,548 +390,475 @@ export function ExpertProfileDetail({
           </div>
         </div>
 
-        {/* HERO HEADER CARD (Matches Landing Page .sbox / .atlys-card luxury feel) */}
-        <div className="bg-white rounded-[28px] border-[1.5px] border-[rgba(67,15,122,0.12)] shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] overflow-hidden mb-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
-            
-            {/* Left Column: Brand Info & Primary CTAs */}
-            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-9 flex flex-col justify-between">
-              <div>
-                <div className="flex items-start gap-4 sm:gap-5">
-                  {/* Square Brand Logo */}
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#faf6fe] border-[1.5px] border-[rgba(67,15,122,0.12)] p-2 shrink-0 flex items-center justify-center shadow-xs overflow-hidden relative">
-                    {expert.image && !expert.image.includes('unsplash') ? (
-                      <img 
-                        src={expert.image} 
-                        alt={displayName} 
-                        className="w-full h-full object-cover rounded-xl"
-                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                      />
-                    ) : null}
-                    <div className={`w-full h-full rounded-xl bg-gradient-to-br from-[#1b1233] via-[#370c63] to-[#430f7a] text-white flex flex-col items-center justify-center font-bold font-sans ${expert.image && !expert.image.includes('unsplash') ? 'hidden' : ''}`}>
-                      <span className="text-xl tracking-tight leading-none">
-                        {displayName.split(' ').slice(0, 2).map((w: string) => w.charAt(0).toUpperCase()).join('')}
-                      </span>
-                      <span className="text-[8px] uppercase tracking-wider text-purple-200 mt-1 font-extrabold">VERIFIED</span>
-                    </div>
-                  </div>
+        {/* HERO BANNER CARD (Scenic Skyline + Overlapping Circular Avatar + Inline Metrics) */}
+        <section className="relative rounded-[28px] border border-[#dccaf7]/90 shadow-[0_18px_46px_-18px_rgba(67,15,122,0.18)] overflow-hidden bg-[#f6f8ff]">
+          {/* Scenic Skyline Image Layer on Right + Crisp Frosted Fade on Left */}
+          <img
+            src="/images/hero_landmarks_skyline.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-right opacity-85 pointer-events-none select-none"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#f7f8ff] via-[#f4f6fe]/94 sm:via-[#f4f6fe]/88 to-[#f4f6fe]/20 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-white/85 via-transparent to-white/25 pointer-events-none" />
 
-                  {/* Title & Badges */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap mb-1.5">
-                      <span className="bg-[#f4eff9] text-[#1b1233] border border-[rgba(55,12,99,0.14)] text-[11px] font-extrabold px-3 py-0.5 rounded-full flex items-center gap-1.5 shadow-2xs">
-                        <CheckCircle className="w-3.5 h-3.5 text-[#1b1233]" /> Abroad Zen Verified
-                      </span>
-                      {expert.govReg && (
-                        <span className="bg-[#f4eff9] text-[#430f7a] border border-[#e9dcf7] text-[10px] font-bold px-2.5 py-0.5 rounded-md">
-                          Reg #{expert.govReg}
-                        </span>
-                      )}
-                    </div>
-
-                    <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1b1233] tracking-tight leading-tight">
-                      {displayName}
-                    </h1>
-
-                    <p className="text-xs sm:text-sm font-semibold text-[#675f80] mt-1 flex items-center gap-1.5 flex-wrap">
-                      <span>{displayRole}</span>
-                      <span className="text-slate-300">•</span>
-                      <span className="text-[#675f80] flex items-center gap-1">
-                        <MapPin className="w-3.5 h-3.5 text-[#1b1233]" /> {displayLocation}
-                      </span>
-                    </p>
-
-                    {/* Quick Metrics Pills */}
-                    <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 mt-3.5 pt-3.5 border-t border-[rgba(67,15,122,0.08)] text-xs">
-                      <div className="flex items-center gap-1.5 font-bold text-[#1b1233] bg-[#fffbeb] border border-[#fde68a] px-3 py-1 rounded-xl shadow-2xs">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                        <span>{ratingVal}</span>
-                        <span className="text-[11px] font-medium text-slate-500">({reviewCount} reviews)</span>
-                      </div>
-
-                      <div className="bg-[#f4eff9] border border-[rgba(67,15,122,0.12)] text-[#430f7a] font-bold px-3 py-1 rounded-xl flex items-center gap-1.5 shadow-2xs">
-                        <Award className="w-3.5 h-3.5 text-[#430f7a]" />
-                        <span>{experienceText}</span>
-                      </div>
-
-                      <div className="bg-[#f4eff9] border border-[rgba(55,12,99,0.14)] text-[#1b1233] font-bold px-3 py-1 rounded-xl flex items-center gap-1.5 shadow-2xs">
-                        <Clock className="w-3.5 h-3.5 text-[#1b1233]" />
-                        <span>Response within 2 hours</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* CTAs */}
-              <div className="flex flex-col sm:flex-row items-center gap-3 mt-6 pt-5 border-t border-[rgba(67,15,122,0.08)]">
-                <button
-                  onClick={() => setQuoteModalOpen(true)}
-                  className="w-full sm:w-auto bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:via-[#6c22c3] hover:to-[#892dd8] active:scale-95 text-white font-extrabold text-xs px-7 py-3.5 rounded-2xl shadow-[0_8px_20px_-6px_rgba(88,29,181,0.5)] hover:shadow-[0_12px_24px_-6px_rgba(88,29,181,0.65)] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>Contact Provider</span>
-                </button>
-
-                <button
-                  onClick={() => setPaymentModalOpen(true)}
-                  className="w-full sm:w-auto bg-white hover:bg-[#faf6fe] border-[1.5px] border-[rgba(88,29,181,0.22)] text-[#581db5] hover:text-[#430f7a] font-extrabold text-xs px-6 py-3.5 rounded-2xl shadow-2xs hover:border-[#581db5] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Calendar className="w-4 h-4 text-[#581db5]" />
-                  <span>Request a Consultation</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Right Column: Signature Abroad Zen Luxury Violet & Emerald Banner */}
-            <div className="lg:col-span-5 relative min-h-[250px] lg:min-h-full overflow-hidden bg-gradient-to-br from-[#2a084e] via-[#430f7a] to-[#581db5] flex items-center justify-center p-8">
-              {/* Aerodynamic flight trail & emerald glow */}
-              <div className="absolute -top-20 -right-20 w-60 h-60 bg-[#7525ca]/25 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute -bottom-20 -left-20 w-60 h-60 bg-[#7525ca]/45 rounded-full blur-3xl pointer-events-none" />
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-[#6c22c3]/25 rounded-full blur-3xl pointer-events-none" />
-              
-              {/* Subtle supersonic trail SVG motif */}
-              <svg className="absolute inset-0 w-full h-full opacity-15 pointer-events-none" viewBox="0 0 400 300" fill="none">
-                <path d="M-50,280 Q150,150 420,40" stroke="rgba(255,255,255,0.4)" strokeWidth="2.5" strokeDasharray="6 6" />
-                <path d="M-20,290 Q170,170 450,60" stroke="#ffffff" strokeWidth="1.5" strokeDasharray="4 8" />
-              </svg>
-
-              <div className="relative z-10 text-center text-white px-4 space-y-3.5">
-                <div className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-white bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                  <span>ABROAD ZEN VERIFIED · ESCROW BACKED</span>
-                </div>
-
-                <h3 className="text-xl sm:text-2xl font-black tracking-tight leading-snug drop-shadow-sm font-sans">
-                  “Your Global Journey, <br />
-                  <span className="bg-gradient-to-r from-white via-purple-100 to-purple-200 bg-clip-text text-transparent">
-                    Supercharged by Real Experts
-                  </span>”
-                </h3>
-
-                <p className="text-xs text-purple-100/90 max-w-xs mx-auto leading-relaxed font-medium">
-                  {expert.isVerified ? 'Government-registered immigration advisory & audit filing with 100% milestone escrow hold.' : 'Verified direct immigration counsel and visa filing guidance.'}
-                </p>
-
-                <div className="pt-2 flex items-center justify-center gap-3 text-[11px] text-purple-200/90 font-bold">
-                  <span className="flex items-center gap-1 text-white">
-                    <ShieldCheck className="w-3.5 h-3.5" /> 100% Escrow Protection
-                  </span>
-                  <span>•</span>
-                  <span>Direct Milestone Delivery</span>
-                </div>
-              </div>
-            </div>
-
+          {/* Top-Right Status Pill */}
+          <div className="relative z-10 flex justify-end px-5 pt-4 sm:px-7 sm:pt-5">
+            <span className="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-md border border-amber-200/90 text-[#1b1233] text-[11px] font-extrabold px-3.5 py-1.5 rounded-full shadow-sm">
+              <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
+              <span>{expert.isVerified ? 'Verified Service Provider' : 'Registered Service Provider'}</span>
+            </span>
           </div>
-        </div>
 
-        {/* TOP STICKY NAVIGATION TABS STRIP (Full Width, Floating Glassmorphism - Moved UP as Requested) */}
-        <div className="sticky top-2 sm:top-4 z-30 mb-8 bg-white/95 backdrop-blur-xl rounded-full border-[1.5px] border-[rgba(55,12,99,0.12)] p-1.5 shadow-[0_12px_36px_-10px_rgba(55,12,99,0.14),0_2px_6px_rgba(0,0,0,0.02)] overflow-x-auto custom-scrollbar flex items-center justify-start sm:justify-center gap-1.5 transition-all">
-          {[
-            { id: 'overview', label: 'Overview' },
-            ...(servicesOffered.length > 0 ? [{ id: 'services', label: 'Services' }] : []),
-            ...(displayedClassifieds.length > 0 ? [{ id: 'classifieds', label: 'Classifieds', badge: 'NEW' }] : []),
-            { id: 'expertise', label: 'Areas of Expertise' },
-            { id: 'reviews', label: `Reviews (${reviewCount})` },
-            { id: 'gallery', label: 'Gallery' },
-            { id: 'faqs', label: 'FAQs' },
-          ].map(tab => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                scrollToSection(tab.id);
-              }}
-              className={`px-4 sm:px-5 py-2.5 rounded-full text-xs font-extrabold transition-all whitespace-nowrap cursor-pointer flex items-center gap-1.5 select-none ${
-                activeTab === tab.id
-                  ? 'bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white shadow-[0_4px_14px_rgba(88,29,181,0.35)] scale-[1.02]'
-                  : 'text-[#675f80] hover:text-[#1b1233] hover:bg-[#f4eff9]'
-              }`}
-            >
-              <span>{tab.label}</span>
-              {tab.badge && (
-                <span className={`text-[9px] uppercase px-1.5 py-0.5 rounded-full font-black ${
-                  activeTab === tab.id ? 'bg-black text-white' : 'bg-[#f4eff9] text-[#1b1233] border border-[rgba(55,12,99,0.14)]'
-                }`}>
-                  {tab.badge}
+          {/* Main Hero Content */}
+          <div className="relative z-10 px-5 pb-6 pt-2 sm:px-8 sm:pb-8 flex flex-col md:flex-row items-start md:items-center gap-6">
+            {/* Overlapping Large Circular Brand Logo */}
+            <div className="relative shrink-0">
+              <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white p-1.5 border-4 border-white shadow-[0_14px_34px_-10px_rgba(67,15,122,0.28)] overflow-hidden flex items-center justify-center">
+                {expert.image && !expert.image.includes('unsplash') ? (
+                  <img
+                    src={expert.image}
+                    alt={displayName}
+                    className="w-full h-full object-cover rounded-full"
+                    onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                  />
+                ) : (
+                  <div className="w-full h-full rounded-full bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white flex flex-col items-center justify-center font-black">
+                    <span className="text-3xl tracking-tight leading-none">{initials}</span>
+                  </div>
+                )}
+              </div>
+              {expert.isVerified && (
+                <span
+                  className="absolute bottom-1.5 right-1.5 w-8 h-8 rounded-full bg-[#2563eb] text-white flex items-center justify-center ring-4 ring-white shadow-md"
+                  title="Verified Provider"
+                >
+                  <Check className="w-4 h-4 stroke-[3]" />
                 </span>
               )}
-            </button>
-          ))}
-        </div>
-
-        {/* MILESTONE STATS BAR (Landing Page Style) */}
-        <div className="bg-white rounded-[28px] border-[1.5px] border-[rgba(67,15,122,0.12)] p-5 sm:p-6 mb-8 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)]">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-[rgba(67,15,122,0.08)] text-center">
-            
-            <div className="pt-2 sm:pt-0">
-              <div className="flex items-center justify-center gap-1.5 text-amber-500 font-black text-xl">
-                <Star className="w-4 h-4 fill-amber-400" />
-                <span className="text-[#1b1233]">{ratingVal}</span>
-              </div>
-              <p className="text-[11px] font-bold text-[#675f80] uppercase tracking-wider mt-1">{reviewCount} Reviews</p>
             </div>
 
-            <div className="pt-2 sm:pt-0 sm:pl-4">
-              <div className="flex items-center justify-center gap-1.5 text-[#1b1233] font-black text-xl">
-                <Users className="w-4 h-4" />
-                <span className="text-[#1b1233]">{reviewCount > 0 ? `${reviewCount}+` : 'Active'}</span>
+            {/* Center/Left Provider Identity & Metrics */}
+            <div className="flex-1 min-w-0 max-w-3xl space-y-2.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#1b1233] tracking-[-0.025em] leading-tight">
+                  {displayName}
+                </h1>
+                {expert.isVerified && (
+                  <BadgeCheck className="w-6 h-6 text-[#2563eb] fill-[#2563eb]/10 shrink-0" />
+                )}
+                {expert.govReg && (
+                  <span className="text-[10.5px] font-extrabold text-[#430f7a] bg-white/90 border border-[#dccaf7] px-2.5 py-0.5 rounded-full">
+                    Reg #{expert.govReg}
+                  </span>
+                )}
               </div>
-              <p className="text-[11px] font-bold text-[#675f80] uppercase tracking-wider mt-1">{reviewCount > 0 ? 'Verified Reviews' : 'Direct Booking'}</p>
-            </div>
 
-            <div className="pt-2 sm:pt-0 sm:pl-4">
-              <div className="flex items-center justify-center gap-1.5 text-[#430f7a] font-black text-xl">
-                <Award className="w-4 h-4" />
-                <span className="text-[#1b1233]">{String(experienceText).split(' ')[0]}</span>
+              <p className="text-sm sm:text-[15px] font-semibold text-[#4b4268]">
+                {displayRole}
+              </p>
+
+              {/* Star Rating Row */}
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-center gap-0.5 text-amber-400">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star
+                      key={s}
+                      className={`w-4 h-4 ${
+                        reviewCount > 0 && s <= Math.round(Number(ratingVal) || 5)
+                          ? 'fill-amber-400 text-amber-400'
+                          : 'text-slate-300'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-sm font-black text-[#1b1233]">
+                  {ratingVal}
+                </span>
+                <span className="text-xs font-semibold text-[#675f80]">
+                  ({reviewCount} {reviewCount === 1 ? 'Review' : 'Reviews'})
+                </span>
               </div>
-              <p className="text-[11px] font-bold text-[#675f80] uppercase tracking-wider mt-1">Years Experience</p>
-            </div>
 
-            <div className="pt-2 sm:pt-0 sm:pl-4">
-              <div className="flex items-center justify-center gap-1.5 text-[#1b1233] font-black text-xl">
-                <Clock className="w-4 h-4" />
-                <span className="text-[#1b1233]">Direct</span>
+              {/* 4-Metric Inline Row */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 pt-2 max-w-2xl">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
+                    <Users className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-tight">
+                      {realClientsCount > 0 ? `${realClientsCount}+` : 'Active'}
+                    </div>
+                    <div className="text-[11px] font-medium text-[#675f80] truncate">
+                      {realClientsCount > 0 ? 'Bookings' : 'On AbroadZen'}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-blue-50 border border-blue-200/80 text-[#2563eb] flex items-center justify-center shrink-0">
+                    <Globe className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-tight">
+                      {expertCountries.length > 0 ? `${expertCountries.length}` : 'Global'}
+                    </div>
+                    <div className="text-[11px] font-medium text-[#675f80] truncate">Countries</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#f7f2fe] border border-[#dccaf7] text-[#581db5] flex items-center justify-center shrink-0">
+                    <Briefcase className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-tight truncate">
+                      {experienceText}
+                    </div>
+                    <div className="text-[11px] font-medium text-[#675f80] truncate">Experience</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#e2f7ee] border border-[#00b070]/30 text-[#008f5a] flex items-center justify-center shrink-0">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-tight truncate">
+                      {displayLocation}
+                    </div>
+                    <div className="text-[11px] font-medium text-[#675f80] truncate">Location</div>
+                  </div>
+                </div>
               </div>
-              <p className="text-[11px] font-bold text-[#675f80] uppercase tracking-wider mt-1">Consultation Access</p>
-            </div>
 
-            <div className="pt-2 sm:pt-0 sm:pl-4 col-span-2 sm:col-span-1">
-              <div className="flex items-center justify-center gap-1.5 text-[#370c63] font-black text-xl">
-                <Globe className="w-4 h-4 text-[#1b1233]" />
-                <span className="text-[#1b1233]">{expertCountries.length}+</span>
-              </div>
-              <p className="text-[11px] font-bold text-[#675f80] uppercase tracking-wider mt-1">Countries Served</p>
+              <p className="text-xs sm:text-[13px] font-medium text-[#4b4268] leading-relaxed line-clamp-2 max-w-2xl pt-1">
+                {bioText}
+              </p>
             </div>
+          </div>
+        </section>
 
+        {/* HORIZONTAL PILL NAVIGATION BAR + SHARE PROFILE */}
+        <div className="sticky top-2 sm:top-3 z-30 bg-white/95 backdrop-blur-xl rounded-[20px] border border-[#dccaf7]/80 px-3 py-2.5 shadow-[0_12px_34px_-14px_rgba(67,15,122,0.16)] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {[
+              { id: 'about' as const, label: 'About', icon: Building2 },
+              { id: 'services' as const, label: 'Services', icon: Briefcase },
+              { id: 'countries' as const, label: 'Countries', icon: Globe },
+              { id: 'reviews' as const, label: `Reviews (${reviewCount})`, icon: Star },
+              { id: 'gallery' as const, label: 'Gallery', icon: Images },
+              { id: 'contact' as const, label: 'Contact', icon: Mail },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => scrollToSection(tab.id)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
+                    isActive
+                      ? 'bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white shadow-[0_6px_16px_-4px_rgba(88,29,181,0.45)]'
+                      : 'text-[#4b4268] hover:text-[#430f7a] hover:bg-[#f7f2fe]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="mt-4 pt-3.5 border-t border-[rgba(67,15,122,0.08)] flex items-center justify-center gap-2 text-[11px] text-[#675f80] text-center">
-            <AlertCircle className="w-3.5 h-3.5 text-[#1b1233] shrink-0" />
-            <span>Provider-reported metrics are verified via platform reviews &amp; audited documents. Official visa approval decisions rest solely with government embassies.</span>
-          </div>
+          <button
+            type="button"
+            onClick={handleShare}
+            className="relative inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:brightness-110 text-white text-xs font-bold shadow-sm transition-all shrink-0 cursor-pointer"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{copied ? 'Link Copied!' : 'Share Profile'}</span>
+            <span className="sm:hidden">{copied ? 'Copied' : 'Share'}</span>
+          </button>
         </div>
 
-        {/* MAIN 2-COLUMN LAYOUT */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* LEFT MAIN CONTENT COLUMN */}
-          <div className="lg:col-span-8 space-y-8">
-            
-            {/* SECTION 1: ABOUT PROVIDER */}
-            <div id="section-overview" className="scroll-mt-24 sm:scroll-mt-28 bg-white rounded-[28px] border-[1.5px] border-[rgba(67,15,122,0.12)] p-6 sm:p-8 lg:p-9 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] space-y-6">
-              <div>
-                <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight flex items-center gap-2">
-                  <span>About {displayName}</span>
-                </h2>
-                <p className="text-sm text-[#675f80] leading-relaxed mt-3 whitespace-pre-line font-normal">
-                  {bioText}
-                </p>
-              </div>
+        {/* MAIN 2-COLUMN BODY GRID */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-              {/* Areas of Expertise Tag Pills */}
-              <div id="section-expertise" className="scroll-mt-24 sm:scroll-mt-28 pt-4 border-t border-[rgba(67,15,122,0.08)]">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#430f7a] mb-3">
-                  Areas of Expertise
-                </h3>
+          {/* LEFT MAIN COLUMN (8 COLS) */}
+          <div className="lg:col-span-8 space-y-6">
+
+            {/* 1. ABOUT PROVIDER CARD */}
+            <section id="section-about" className="scroll-mt-24 bg-white rounded-[24px] border border-[#dccaf7]/80 p-6 sm:p-7 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)]">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
+                <div className="md:col-span-7 space-y-4">
+                  <div>
+                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">
+                      About {displayName}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-[#4b4268] leading-relaxed mt-2.5 whitespace-pre-line font-medium">
+                      {shownBio}
+                    </p>
+                  </div>
+
+                  <div className="space-y-2 pt-1">
+                    {[
+                      'Transparent Milestone Process',
+                      'Direct Consultation & Eligibility Support',
+                      'Escrow-Protected Service Delivery',
+                      expert.govReg ? `Registered Credential (${expert.govReg})` : 'Verified Platform Member'
+                    ].map((point, idx) => (
+                      <div key={idx} className="flex items-center gap-2.5 text-xs sm:text-[13px] font-semibold text-[#1b1233]">
+                        <span className="w-5 h-5 rounded-full bg-[#e2f7ee] text-[#008f5a] flex items-center justify-center shrink-0">
+                          <Check className="w-3 h-3 stroke-[3]" />
+                        </span>
+                        <span>{point}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {shouldTruncateBio && (
+                    <button
+                      type="button"
+                      onClick={() => setIsBioExpanded(prev => !prev)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[#dccaf7] hover:border-[#581db5] bg-white hover:bg-[#f7f2fe] text-[#430f7a] text-xs font-bold transition-all cursor-pointer"
+                    >
+                      <span>{isBioExpanded ? 'Show Less' : 'Read More'}</span>
+                      <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isBioExpanded ? 'rotate-180' : ''}`} />
+                    </button>
+                  )}
+                </div>
+
+                {/* Clean Editorial Protection Visual Panel on Right (Zero Stock People Fake Faces) */}
+                <div className="md:col-span-5">
+                  <div className="rounded-[20px] bg-gradient-to-br from-[#f7f2fe] via-white to-[#e2f7ee]/70 border border-[#dccaf7]/80 p-5 space-y-3.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#430f7a] bg-white px-2.5 py-1 rounded-full border border-[#dccaf7]">
+                        AbroadZen Trust
+                      </span>
+                      <ShieldCheck className="w-5 h-5 text-[#008f5a]" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#1b1233]">100% Milestone Escrow</h3>
+                      <p className="text-[11px] text-[#675f80] font-medium mt-1 leading-relaxed">
+                        Payments made on AbroadZen are safeguarded in escrow and released only on completed stages.
+                      </p>
+                    </div>
+                    <div className="pt-2 border-t border-[#dccaf7]/60 flex items-center justify-between text-[11px] font-bold text-[#1b1233]">
+                      <span>Languages</span>
+                      <span className="text-[#430f7a] truncate max-w-[160px]">{expertLanguages.join(', ')}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 2. AREAS OF EXPERTISE & COUNTRIES WE SERVE (2-Column Split Cards) */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Areas of Expertise */}
+              <section className="bg-white rounded-[24px] border border-[#dccaf7]/80 p-6 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] space-y-4">
+                <div className="flex items-center gap-2">
+                  <Star className="w-4 h-4 text-amber-500 fill-amber-400 shrink-0" />
+                  <h3 className="text-base font-extrabold text-[#1b1233] tracking-tight">Areas of Expertise</h3>
+                </div>
+
                 <div className="flex flex-wrap gap-2">
                   {expertTags.map((tag: string, idx: number) => (
-                    <span 
+                    <span
                       key={idx}
-                      className="bg-[#f4eff9] border border-[rgba(67,15,122,0.14)] text-[#430f7a] text-xs font-bold px-3.5 py-1.5 rounded-xl hover:bg-[#ece2f7] transition-colors"
+                      className="px-3.5 py-1.5 rounded-full bg-[#f7f2fe] border border-[#dccaf7]/80 text-[#430f7a] text-xs font-bold"
                     >
                       {tag}
                     </span>
                   ))}
                 </div>
-              </div>
+              </section>
 
-              {/* Countries Served Grid */}
-              <div className="pt-4 border-t border-[rgba(67,15,122,0.08)]">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#430f7a] mb-3">
-                  Countries Served
-                </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {expertCountries.map((cName: string, idx: number) => (
-                    <div 
-                      key={idx}
-                      className="flex items-center gap-2 p-2.5 rounded-xl border border-[rgba(67,15,122,0.10)] bg-[#faf8fd] text-xs font-bold text-[#1b1233]"
-                    >
-                      <img 
-                        src={`https://flagcdn.com/w40/${getCountryCode(cName)}.png`} 
-                        alt={cName} 
-                        className="w-5 h-3.5 object-cover rounded-xs shadow-2xs shrink-0" 
-                        loading="lazy" 
-                      />
-                      <span className="truncate">{cName}</span>
+              {/* Countries We Serve */}
+              <section id="section-countries" className="scroll-mt-24 bg-white rounded-[24px] border border-[#dccaf7]/80 p-6 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-[#2563eb] shrink-0" />
+                    <h3 className="text-base font-extrabold text-[#1b1233] tracking-tight">Countries We Serve</h3>
+                  </div>
+                  {expertCountries.length > 0 && (
+                    <span className="text-[11px] font-extrabold text-[#430f7a] bg-[#f7f2fe] border border-[#dccaf7] px-2.5 py-0.5 rounded-full">
+                      {expertCountries.length}
+                    </span>
+                  )}
+                </div>
+
+                {expertCountries.length > 0 ? (
+                  <>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {visibleCountries.map((cName: string, idx: number) => {
+                        const code = resolveCountryFlagCode(cName);
+                        return (
+                          <div
+                            key={idx}
+                            className="flex items-center gap-2 px-3 py-2 rounded-full border border-[#dccaf7]/70 bg-[#faf8fd] text-xs font-bold text-[#1b1233]"
+                          >
+                            {code ? (
+                              <img
+                                src={`https://flagcdn.com/w40/${code}.png`}
+                                alt={cName}
+                                className="w-4 h-3 object-cover rounded-[2px] border border-slate-200 shrink-0"
+                                loading="lazy"
+                              />
+                            ) : (
+                              <Globe className="w-3.5 h-3.5 text-[#581db5] shrink-0" />
+                            )}
+                            <span className="truncate">{cName}</span>
+                          </div>
+                        );
+                      })}
                     </div>
-                  ))}
-                </div>
-              </div>
 
-              {/* Languages Spoken */}
-              <div className="pt-4 border-t border-[rgba(67,15,122,0.08)]">
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#430f7a] mb-2">
-                  Languages Spoken
-                </h3>
-                <p className="text-xs font-bold text-[#1b1233]">
-                  {expertLanguages.join(", ")}
-                </p>
-              </div>
-
-              {/* Professional Credentials Checklist */}
-              <div className="pt-4 border-t border-[rgba(67,15,122,0.08)] bg-[#faf8fd] -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 lg:-mx-9 lg:-mb-9 p-6 sm:p-8 lg:p-9 rounded-b-[26px]">
-                <h3 className="text-sm font-extrabold text-[#1b1233] mb-3.5 flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#1b1233]" />
-                  <span>Professional Credentials &amp; Verification</span>
-                </h3>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="flex items-center gap-2 text-xs font-medium text-[#1b1233]">
-                    <CheckCircle className="w-4 h-4 text-[#1b1233] shrink-0" />
-                    <span>Identity verified by government ID</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-medium text-[#1b1233]">
-                    <CheckCircle className="w-4 h-4 text-[#1b1233] shrink-0" />
-                    <span>Registered business documentation verified</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-medium text-[#1b1233]">
-                    <CheckCircle className="w-4 h-4 text-[#1b1233] shrink-0" />
-                    <span>Immigration credentials &amp; track record reviewed</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs font-medium text-[#1b1233]">
-                    <CheckCircle className="w-4 h-4 text-[#1b1233] shrink-0" />
-                    <span>Office address &amp; operational status verified</span>
-                  </div>
-                </div>
-
-                <p className="text-[11px] text-[#675f80] mt-3.5 italic">
-                  Verification indicates that Abroad Zen has verified the provider's submitted credentials. It is not an endorsement or legal guarantee of any specific visa outcome.
-                </p>
-              </div>
-
+                    {expertCountries.length > 6 && (
+                      <div className="pt-1 text-center">
+                        <button
+                          type="button"
+                          onClick={() => setShowAllCountries(prev => !prev)}
+                          className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] hover:underline cursor-pointer"
+                        >
+                          {showAllCountries ? 'Show fewer countries' : `View All Countries (${expertCountries.length}) →`}
+                        </button>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs text-[#675f80] font-medium bg-[#faf8fd] p-3.5 rounded-2xl border border-[#dccaf7]/50">
+                    Serving global destinations upon consultation. Contact directly for your target country.
+                  </p>
+                )}
+              </section>
             </div>
 
-            {/* SECTION 2: SERVICES OFFERED GRID (Only shown if expert has real services or is a UI mock expert) */}
-            {servicesOffered.length > 0 && (
-            <div id="section-services" className="scroll-mt-24 sm:scroll-mt-28 bg-white rounded-[28px] border-[1.5px] border-[rgba(67,15,122,0.12)] p-6 sm:p-8 lg:p-9 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Services Offered</h2>
-                  <p className="text-xs text-[#675f80] mt-0.5">Explore standard transparent packages and customized advisory solutions.</p>
+            {/* 3. OUR SERVICES & PUBLISHED OFFERS CARD */}
+            <section id="section-services" className="scroll-mt-24 bg-white rounded-[24px] border border-[#dccaf7]/80 p-6 sm:p-7 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] space-y-5">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-[#f7f2fe] border border-[#dccaf7] text-[#430f7a] flex items-center justify-center">
+                    <Briefcase className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[#1b1233] tracking-tight">Our Services &amp; Offers</h2>
+                    <p className="text-xs text-[#675f80] font-medium">Real active classifieds, work permit offers &amp; advisory packages published by {displayName}</p>
+                  </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setQuoteModalOpen(true)}
-                  className="text-xs font-bold text-[#430f7a] hover:text-[#370c63] underline hidden sm:inline"
+                  className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] hover:underline cursor-pointer shrink-0"
                 >
-                  Custom Request →
+                  Request Custom Service →
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {servicesOffered.map((srv, idx) => (
-                  <div 
-                    key={idx}
-                    className="border-[1.5px] border-[rgba(67,15,122,0.10)] rounded-[22px] p-5 hover:border-[#1b1233] hover:shadow-[0_12px_32px_-12px_rgba(67,15,122,0.14)] transition-all flex flex-col justify-between group bg-[#faf8fd]"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-[10px] font-extrabold text-[#1b1233] bg-[#f4eff9] border border-[rgba(55,12,99,0.12)] px-2.5 py-0.5 rounded-md">
-                          {srv.tag}
-                        </span>
-                        <span className="text-xs font-black text-[#1b1233]">
-                          Starting at {srv.price}
-                        </span>
-                      </div>
-                      <h4 className="text-sm font-bold text-[#1b1233] group-hover:text-[#370c63] transition-colors">
-                        {srv.title}
-                      </h4>
-                      <p className="text-xs text-[#675f80] mt-1 leading-relaxed">
-                        {srv.desc}
-                      </p>
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-[rgba(67,15,122,0.08)] flex items-center justify-between">
-                      <button 
-                        onClick={() => setPaymentModalOpen(true)}
-                        className="text-xs font-bold text-[#370c63] hover:text-[#4a1285] flex items-center gap-1 group/btn cursor-pointer"
-                      >
-                        <span>Book this package</span>
-                        <ArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-0.5 transition-transform" />
-                      </button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            )}
-
-            {/* SECTION: CLASSIFIEDS & SPECIAL DEALS (Only shown if expert has real ads or is a UI mock expert) */}
-            {displayedClassifieds.length > 0 && (
-            <div id="section-classifieds" className="scroll-mt-24 sm:scroll-mt-28 bg-white rounded-[28px] border-[1.5px] border-[rgba(55,12,99,0.12)] p-6 sm:p-8 lg:p-9 shadow-[0_16px_40px_-18px_rgba(55,12,99,0.12),0_2px_6px_rgba(0,0,0,0.02)] space-y-6 relative overflow-hidden">
-              {/* Subtle brand glow accent */}
-              <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-br from-black/10 via-[#370c63]/5 to-transparent rounded-full blur-3xl pointer-events-none" />
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-                <div>
-                  <div className="flex items-center gap-2 mb-1.5">
-                    <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#1b1233] bg-[#f4eff9] border border-[rgba(55,12,99,0.14)] px-3 py-0.5 rounded-full shadow-2xs">
-                      <Zap className="w-3 h-3 text-[#1b1233]" /> Verified Classified Deals
-                    </span>
-                    <span className="text-[10px] font-bold text-slate-400">• Direct Partner Batches</span>
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-[#1b1233] tracking-tight flex items-center gap-2">
-                    <span>Classifieds &amp; Special Offers</span>
-                  </h2>
-                  <p className="text-xs text-[#675f80] mt-0.5 leading-relaxed">
-                    Exclusive group tours, fast-track work routes, and verified relocation packages handled directly with {displayName}.
-                  </p>
-                </div>
-                
-                <a 
-                  href="/tours" 
-                  className="text-xs font-bold text-[#370c63] hover:text-[#1b1233] flex items-center gap-1 transition-colors self-start sm:self-auto shrink-0 bg-[#f4eff9] hover:bg-[#ece2f7] px-3.5 py-1.5 rounded-xl border border-[rgba(55,12,99,0.12)]"
-                >
-                  <span>Explore all classifieds</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </a>
-              </div>
-
-              {/* Classifieds Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10">
-                {displayedClassifieds.map((item) => (
-                  <div 
-                    key={item.id}
-                    className="group border-[1.5px] border-[rgba(55,12,99,0.10)] rounded-[24px] overflow-hidden bg-[#ffffff] hover:border-[#1b1233] hover:shadow-[0_16px_36px_-12px_rgba(55,12,99,0.16)] transition-all duration-300 flex flex-col justify-between"
-                  >
-                    {/* Media Header */}
-                    <div className="relative h-44 w-full overflow-hidden bg-slate-900">
-                      <img 
-                        src={item.image} 
-                        alt={item.title} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                        loading="lazy"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/images/cricket_ad.jpg';
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#1b1233]/90 via-[#1b1233]/30 to-transparent" />
-                      
-                      {/* Top Badges */}
-                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <span className={`text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider shadow-sm ${item.badgeColor || 'bg-black text-white'}`}>
-                          {item.badge}
-                        </span>
-                        {item.popular && (
-                          <span className="text-[10px] font-black px-2.5 py-1 rounded-lg uppercase tracking-wider bg-white/95 backdrop-blur-md text-[#370c63] shadow-sm flex items-center gap-1">
-                            <Star className="w-3 h-3 fill-amber-400 text-amber-500" /> Spotlight
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Price Bottom Pill */}
-                      <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
-                        <div>
-                          <div className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider">Starting from</div>
-                          <div className="text-xl font-black text-white tracking-tight">{item.price}</div>
-                        </div>
-                        <span className="text-[10px] font-bold text-slate-200 bg-white/20 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/25">
-                          100% Escrow
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Content Body */}
-                    <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+              {combinedOfferings.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {combinedOfferings.map((item) => (
+                    <div
+                      key={item.id}
+                      className="group rounded-2xl border border-[#dccaf7]/80 bg-[#faf8fd] hover:bg-white hover:border-[#581db5]/60 hover:shadow-[0_14px_32px_-14px_rgba(67,15,122,0.2)] transition-all overflow-hidden flex flex-col justify-between"
+                    >
                       <div>
-                        {item.isDirectByExpert && (
-                          <div className="mb-2">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-black text-[#1b1233] bg-[#f4eff9] border border-[rgba(55,12,99,0.14)] px-2 py-0.5 rounded-full">
-                              ✓ Posted by {displayName}
-                            </span>
-                          </div>
-                        )}
-                        <h3 className="text-base font-extrabold text-[#1b1233] group-hover:text-[#370c63] transition-colors leading-snug">
-                          {item.title}
-                        </h3>
-                        <p className="text-xs text-[#675f80] mt-1.5 leading-relaxed line-clamp-2">
-                          {item.sub}
-                        </p>
-
-                        {/* Feature Tags */}
-                        <div className="flex flex-wrap gap-1.5 mt-3 pt-3 border-t border-[rgba(55,12,99,0.06)]">
-                          <span className="text-[10px] font-bold text-[#370c63] bg-[#f4eff9] border border-[rgba(55,12,99,0.12)] px-2.5 py-0.5 rounded-md">
-                            {item.tag1}
+                        <div className="relative h-32 w-full bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#00a878] overflow-hidden">
+                          {item.image ? (
+                            <img
+                              src={item.image}
+                              alt={item.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                              loading="lazy"
+                              onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-white/80">
+                              <Globe className="w-8 h-8" />
+                            </div>
+                          )}
+                          <div className="absolute inset-0 bg-gradient-to-t from-[#1b1233]/70 via-transparent to-transparent pointer-events-none" />
+                          <span className="absolute top-2.5 left-2.5 bg-white/95 text-[#430f7a] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shadow-xs truncate max-w-[160px]">
+                            {item.tag}
                           </span>
-                          <span className="text-[10px] font-bold text-[#1b1233] bg-[#f4eff9] border border-[rgba(55,12,99,0.12)] px-2.5 py-0.5 rounded-md">
-                            {item.tag2}
-                          </span>
-                          <span className="text-[10px] font-bold text-slate-700 bg-slate-100 px-2.5 py-0.5 rounded-md">
-                            {item.tag3}
-                          </span>
+                        </div>
+                        <div className="p-4 space-y-1.5">
+                          <h4 className="text-sm font-extrabold text-[#1b1233] line-clamp-2 group-hover:text-[#581db5] transition-colors">
+                            {item.title}
+                          </h4>
+                          {item.desc && (
+                            <p className="text-xs text-[#675f80] line-clamp-2 font-medium leading-relaxed">
+                              {item.desc}
+                            </p>
+                          )}
                         </div>
                       </div>
 
-                      {/* Actions */}
-                      <div className="pt-3 border-t border-[rgba(55,12,99,0.08)] flex items-center justify-between gap-2">
-                        <a 
-                          href={item.href}
-                          className="flex-1 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:via-[#6c22c3] hover:to-[#892dd8] text-white font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-[0_4px_12px_rgba(88,29,181,0.25)] flex items-center justify-center gap-1.5 transition-all text-center"
-                        >
-                          <span>View Details</span>
-                          <ArrowRight className="w-3 h-3" />
-                        </a>
-                        {item.whatsapp ? (
+                      <div className="px-4 pb-4 pt-2 border-t border-[#f1eef9] flex items-center justify-between gap-2">
+                        <span className="text-xs font-black text-[#008f5a] truncate">{item.price}</span>
+                        {item.href ? (
                           <a
-                            href={`https://wa.me/${String(item.whatsapp).replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi ${displayName}! I am inquiring about your classified ad: ${item.title}`)}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="bg-white hover:bg-[#faf6fe] border-[1.5px] border-[rgba(88,29,181,0.2)] hover:border-[#581db5] text-[#581db5] font-bold text-xs py-2.5 px-3.5 rounded-xl transition-all flex items-center gap-1 shadow-2xs shrink-0"
-                            title="Chat on WhatsApp"
+                            href={item.href}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#430f7a] hover:underline shrink-0"
                           >
-                            <span>WhatsApp</span>
+                            <span>View Details</span>
+                            <ArrowRight className="w-3 h-3" />
                           </a>
                         ) : (
                           <button
                             type="button"
-                            onClick={() => setQuoteModalOpen(true)}
-                            className="bg-white hover:bg-[#faf6fe] border-[1.5px] border-[rgba(88,29,181,0.18)] hover:border-[#581db5] text-[#581db5] font-bold text-xs py-2.5 px-3.5 rounded-xl transition-all cursor-pointer shrink-0"
-                            title={`Inquire about ${item.title}`}
+                            onClick={() => setPaymentModalOpen(true)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#430f7a] hover:underline shrink-0 cursor-pointer"
                           >
-                            Inquire
+                            <span>Book Now</span>
+                            <ArrowRight className="w-3 h-3" />
                           </button>
                         )}
                       </div>
                     </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 text-center rounded-2xl border border-dashed border-[#dccaf7] bg-[#faf8fd] space-y-3">
+                  <Briefcase className="w-8 h-8 text-[#9a6bdc] mx-auto" />
+                  <div>
+                    <h3 className="text-sm font-extrabold text-[#1b1233]">Custom Visa &amp; Consultation Services</h3>
+                    <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto mt-1">
+                      This provider hasn&apos;t listed fixed packages yet. Send a message with your destination &amp; visa goals for a tailored quote.
+                    </p>
                   </div>
-                ))}
-              </div>
-            </div>
-            )}
+                  <button
+                    type="button"
+                    onClick={() => setQuoteModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white text-xs font-bold shadow-sm cursor-pointer"
+                  >
+                    <MessageSquare className="w-3.5 h-3.5" />
+                    <span>Request Quote from {displayName}</span>
+                  </button>
+                </div>
+              )}
+            </section>
 
-            {/* SECTION 3: REVIEWS & RATINGS SCORECARD */}
-            <div id="section-reviews" className="scroll-mt-24 sm:scroll-mt-28 bg-white rounded-[28px] border-[1.5px] border-[rgba(67,15,122,0.12)] p-6 sm:p-8 lg:p-9 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            {/* 4. REVIEWS & RATINGS BREAKDOWN */}
+            <section id="section-reviews" className="scroll-mt-24 bg-white rounded-[24px] border border-[#dccaf7]/80 p-6 sm:p-7 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Reviews &amp; Ratings</h2>
-                  <p className="text-xs text-[#675f80] mt-0.5">Authentic feedback from verified Abroad Zen clients.</p>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-[#1b1233] tracking-tight">Reviews &amp; Ratings</h2>
+                  <p className="text-xs text-[#675f80] font-medium mt-0.5">Verified client feedback from AbroadZen bookings.</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setReviewModalOpen(true)}
-                  className="bg-black hover:bg-[#1b1233] text-white text-xs font-extrabold px-5 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all flex items-center justify-center gap-2 self-start sm:self-auto cursor-pointer border border-white/20 whitespace-nowrap shrink-0 active:scale-95"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1b1233] hover:bg-[#430f7a] text-white text-xs font-bold transition-colors cursor-pointer self-start sm:self-auto"
                 >
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
-                  <span className="whitespace-nowrap">Write a Review</span>
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <span>Write a Review</span>
                 </button>
               </div>
 
-              {/* Rating Summary Card */}
-              <div className="bg-[#faf8fd] rounded-[22px] p-5 sm:p-6 border border-[rgba(67,15,122,0.08)] grid grid-cols-1 sm:grid-cols-12 gap-6 items-center">
-                <div className="sm:col-span-4 text-center sm:text-left sm:border-r sm:border-[rgba(67,15,122,0.08)] sm:pr-6">
-                  <div className="text-4xl sm:text-5xl font-black text-[#1b1233] tracking-tight">
+              <div className="bg-[#faf8fd] rounded-2xl p-5 border border-[#dccaf7]/60 grid grid-cols-1 sm:grid-cols-12 gap-5 items-center">
+                <div className="sm:col-span-4 text-center sm:text-left sm:border-r sm:border-[#dccaf7]/60 sm:pr-5">
+                  <div className="text-4xl font-black text-[#1b1233] tracking-tight">
                     {reviewCount > 0 ? ratingVal : 'New'}
                   </div>
                   <div className="flex items-center justify-center sm:justify-start text-amber-400 gap-1 my-1.5">
@@ -1122,19 +867,16 @@ export function ExpertProfileDetail({
                     ))}
                   </div>
                   <p className="text-xs font-semibold text-[#675f80]">
-                    {reviewCount > 0 ? `Based on ${reviewCount} verified review${reviewCount !== 1 ? 's' : ''}` : 'No client reviews yet'}
+                    {reviewCount > 0 ? `Based on ${reviewCount} verified ${reviewCount === 1 ? 'review' : 'reviews'}` : 'No client reviews yet'}
                   </p>
                 </div>
 
                 <div className="sm:col-span-8 space-y-2">
                   {ratingBreakdown.map(item => (
                     <div key={item.star} className="flex items-center gap-3 text-xs">
-                      <span className="w-12 text-[#675f80] font-medium shrink-0">{item.star}</span>
+                      <span className="w-12 text-[#675f80] font-semibold shrink-0">{item.star}</span>
                       <div className="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
-                        <div 
-                          className="h-full bg-amber-400 rounded-full transition-all duration-500" 
-                          style={{ width: `${item.pct}%` }} 
-                        />
+                        <div className="h-full bg-amber-400 rounded-full transition-all duration-500" style={{ width: `${item.pct}%` }} />
                       </div>
                       <span className="w-8 text-right font-bold text-[#1b1233]">{item.pct}%</span>
                     </div>
@@ -1142,14 +884,18 @@ export function ExpertProfileDetail({
                 </div>
               </div>
 
-              {/* Review Filter Pills (Only shown when reviews exist) */}
               {reviewCount > 0 && reviewFilterOptions.length > 1 && (
-                <div className="flex flex-wrap gap-2 pt-2">
+                <div className="flex flex-wrap gap-2">
                   {reviewFilterOptions.map(f => (
                     <button
                       key={f}
+                      type="button"
                       onClick={() => setSelectedReviewFilter(f)}
-                      className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${selectedReviewFilter === f ? 'bg-[#370c63] text-white shadow-2xs' : 'bg-[#f4eff9] text-[#430f7a] hover:bg-[#ece2f7]'}`}
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                        selectedReviewFilter === f
+                          ? 'bg-[#430f7a] text-white'
+                          : 'bg-[#f7f2fe] text-[#430f7a] hover:bg-[#eee3fc]'
+                      }`}
                     >
                       {f}
                     </button>
@@ -1157,366 +903,320 @@ export function ExpertProfileDetail({
                 </div>
               )}
 
-              {/* Review Cards List */}
               {reviewCount > 0 ? (
-                <div className="space-y-4 pt-2">
+                <div className="space-y-3">
                   {filteredReviews.map(rev => (
-                    <div key={rev.id} className="border border-[rgba(67,15,122,0.08)] rounded-[20px] p-5 bg-[#ffffff] shadow-2xs space-y-2.5">
-                      <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-bold text-xs text-[#1b1233]">{rev.author}</span>
-                            {rev.verified && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#1b1233] bg-[#f4eff9] px-2 py-0.5 rounded-full border border-[rgba(55,12,99,0.14)]">
-                                <CheckCircle className="w-2.5 h-2.5 text-[#1b1233]" /> Verified interaction
-                              </span>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-2 mt-0.5">
-                            <div className="flex text-amber-400">
-                              {[...Array(Math.min(5, Math.max(1, rev.rating || 5)))].map((_, i) => (
-                                <Star key={i} className="w-3 h-3 fill-amber-400" />
-                              ))}
-                            </div>
-                            <span className="text-[11px] text-slate-400 font-medium">• {rev.date}</span>
-                            {rev.type && <span className="text-[11px] text-[#430f7a] font-bold">• {rev.type}</span>}
-                          </div>
+                    <div key={rev.id} className="border border-[#dccaf7]/70 rounded-2xl p-4 bg-white space-y-2">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-xs text-[#1b1233]">{rev.author}</span>
+                          {rev.verified && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#008f5a] bg-[#e2f7ee] px-2 py-0.5 rounded-full">
+                              <CheckCircle className="w-2.5 h-2.5" /> Verified
+                            </span>
+                          )}
                         </div>
+                        <span className="text-[11px] text-[#675f80] font-medium">{rev.date}</span>
                       </div>
-                      <p className="text-xs text-[#675f80] leading-relaxed font-normal">
-                        &quot;{rev.comment}&quot;
-                      </p>
+                      <div className="flex items-center gap-1 text-amber-400">
+                        {[...Array(Math.min(5, Math.max(1, rev.rating || 5)))].map((_, i) => (
+                          <Star key={i} className="w-3 h-3 fill-amber-400" />
+                        ))}
+                      </div>
+                      <p className="text-xs text-[#4b4268] leading-relaxed">&ldquo;{rev.comment}&rdquo;</p>
                     </div>
                   ))}
                 </div>
               ) : (
-                /* Authentic Clean Empty State */
-                <div className="empty-state-fade border border-dashed border-[rgba(67,15,122,0.16)] rounded-[22px] p-8 sm:p-10 text-center space-y-3 bg-[#faf8fd]">
-                  <div className="w-12 h-12 bg-[#fffbeb] text-amber-500 rounded-2xl flex items-center justify-center mx-auto border border-amber-200/60">
-                    <MessageCircle className="w-6 h-6" />
-                  </div>
+                <div className="border border-dashed border-[#dccaf7] rounded-2xl p-8 text-center space-y-3 bg-[#faf8fd]">
+                  <MessageCircle className="w-7 h-7 text-amber-500 mx-auto" />
                   <div>
-                    <h3 className="text-sm font-bold text-[#1b1233]">No client reviews yet</h3>
-                    <p className="text-xs text-[#675f80] max-w-sm mx-auto mt-1 leading-relaxed">
-                      Have you booked or consulted with {displayName}? Be the first client to leave verified feedback.
+                    <h3 className="text-sm font-extrabold text-[#1b1233]">No client reviews yet</h3>
+                    <p className="text-xs text-[#675f80] max-w-sm mx-auto mt-1">
+                      Have you consulted with {displayName}? Share honest feedback to help future travellers.
                     </p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => setReviewModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:via-[#6c22c3] hover:to-[#892dd8] text-white text-xs font-bold px-5 py-2.5 rounded-xl shadow-[0_4px_14px_-3px_rgba(88,29,181,0.4)] transition-all cursor-pointer mt-2"
+                    className="inline-flex items-center gap-1.5 bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-sm cursor-pointer"
                   >
                     <Star className="w-3.5 h-3.5 fill-white" />
                     <span>Be the first to review</span>
                   </button>
                 </div>
               )}
+            </section>
 
-            </div>
-
-            {/* SECTION 4: GALLERY & CREDENTIALS */}
-            <div id="section-gallery" className="scroll-mt-24 sm:scroll-mt-28 bg-white rounded-[28px] border-[1.5px] border-[rgba(67,15,122,0.12)] p-6 sm:p-8 lg:p-9 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[rgba(67,15,122,0.08)] pb-4">
+            {/* 5. GALLERY & OFFICIAL CREDENTIALS */}
+            <section id="section-gallery" className="scroll-mt-24 bg-white rounded-[24px] border border-[#dccaf7]/80 p-6 sm:p-7 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] space-y-5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#f1eef9] pb-4">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#1b1233] bg-[#f4eff9] border border-[rgba(55,12,99,0.14)] px-3 py-0.5 rounded-full mb-1 shadow-2xs">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#1b1233]" /> VERIFIED PRACTICE &amp; ACCREDITATION
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-[#1b1233] tracking-tight">Gallery &amp; Official Credentials</h2>
-                  <p className="text-xs text-[#675f80] mt-0.5">Government-licensed standing and Abroad Zen Escrow verified.</p>
+                  <h2 className="text-lg sm:text-xl font-extrabold text-[#1b1233] tracking-tight">Gallery &amp; Official Credentials</h2>
+                  <p className="text-xs text-[#675f80] mt-0.5">Verified credentials &amp; Escrow backing on AbroadZen.</p>
                 </div>
-                <button
-                  onClick={() => setQuoteModalOpen(true)}
-                  className="text-xs font-bold text-[#430f7a] hover:text-black border border-[rgba(67,15,122,0.14)] bg-white hover:bg-[#faf8fd] px-4 py-2 rounded-xl transition-all shrink-0 cursor-pointer shadow-2xs self-start sm:self-auto"
-                >
-                  Request Full Portfolio
-                </button>
               </div>
 
-              {galleryImages && galleryImages.length > 0 ? (
+              {galleryImages.length > 0 ? (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
                   {galleryImages.map((img, idx) => (
-                    <div key={idx} className="group relative rounded-2xl overflow-hidden aspect-4/3 bg-slate-900 border border-[rgba(67,15,122,0.12)] shadow-xs">
-                      <img 
-                        src={img.url} 
-                        alt={img.title} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
-                        <span className="text-xs font-bold text-white drop-shadow-sm">{img.title}</span>
-                      </div>
+                    <div key={idx} className="group relative rounded-2xl overflow-hidden aspect-4/3 bg-slate-900 border border-[#dccaf7]/70">
+                      <img src={img.url} alt={img.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                   ))}
                 </div>
               ) : (
-                /* Ultra-Clean, High-Quality 3-Badge Credential Showcase (No paragraph clutter) */
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-4">
-                  <div className="rounded-2xl border-[1.5px] border-[rgba(67,15,122,0.10)] p-4 sm:p-5 bg-[#faf8fd] hover:border-[#1b1233] transition-colors flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center shrink-0 shadow-sm">
-                      <ShieldCheck className="w-5 h-5 text-white" />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                  <div className="rounded-2xl border border-[#dccaf7]/70 p-4 bg-[#faf8fd] flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#430f7a] text-white flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-5 h-5" />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">REGISTRATION</span>
-                        <span className="text-[9.5px] font-black uppercase text-[#1b1233] bg-white border border-[rgba(55,12,99,0.14)] px-2 py-0.5 rounded-full shrink-0">ACTIVE</span>
-                      </div>
-                      <h4 className="text-xs sm:text-[13px] font-black text-[#1b1233] mt-0.5 truncate">
-                        {expert.govReg ? `Reg: ${expert.govReg}` : 'Licensed Immigration Practitioner'}
-                      </h4>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-extrabold uppercase text-[#675f80] block">Registration</span>
+                      <span className="text-xs font-extrabold text-[#1b1233] truncate block">
+                        {expert.govReg ? `Reg: ${expert.govReg}` : 'Registered Provider'}
+                      </span>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border-[1.5px] border-[rgba(67,15,122,0.10)] p-4 sm:p-5 bg-[#faf8fd] hover:border-[#1b1233] transition-colors flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-[#1b1233] text-white flex items-center justify-center shrink-0 shadow-sm">
-                      <Award className="w-5 h-5 text-white" />
+                  <div className="rounded-2xl border border-[#dccaf7]/70 p-4 bg-[#faf8fd] flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#008f5a] text-white flex items-center justify-center shrink-0">
+                      <Award className="w-5 h-5" />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">PAYMENT SECURITY</span>
-                        <span className="text-[9.5px] font-black uppercase text-[#430f7a] bg-[#f4eff9] border border-[#e9ddf6] px-2 py-0.5 rounded-full shrink-0">ESCROW</span>
-                      </div>
-                      <h4 className="text-xs sm:text-[13px] font-black text-[#1b1233] mt-0.5 truncate">
-                        100% Milestone Protection
-                      </h4>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-extrabold uppercase text-[#675f80] block">Payment Security</span>
+                      <span className="text-xs font-extrabold text-[#1b1233] truncate block">Milestone Escrow</span>
                     </div>
                   </div>
 
-                  <div className="rounded-2xl border-[1.5px] border-[rgba(67,15,122,0.10)] p-4 sm:p-5 bg-[#faf8fd] hover:border-[#1b1233] transition-colors flex items-center gap-3.5">
-                    <div className="w-11 h-11 rounded-xl bg-[#370c63] text-white flex items-center justify-center shrink-0 shadow-sm">
-                      <Building2 className="w-5 h-5 text-white" />
+                  <div className="rounded-2xl border border-[#dccaf7]/70 p-4 bg-[#faf8fd] flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#581db5] text-white flex items-center justify-center shrink-0">
+                      <Building2 className="w-5 h-5" />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider">LOCATION</span>
-                        <span className="text-[9.5px] font-black uppercase text-[#1b1233] bg-white border border-[rgba(55,12,99,0.14)] px-2 py-0.5 rounded-full shrink-0">VERIFIED</span>
-                      </div>
-                      <h4 className="text-xs sm:text-[13px] font-black text-[#1b1233] mt-0.5 truncate">
-                        {displayLocation} · Hybrid Chambers
-                      </h4>
+                    <div className="min-w-0">
+                      <span className="text-[10px] font-extrabold uppercase text-[#675f80] block">Office Location</span>
+                      <span className="text-xs font-extrabold text-[#1b1233] truncate block">{displayLocation}</span>
                     </div>
                   </div>
                 </div>
               )}
-            </div>
+            </section>
 
-            {/* SECTION 5: FAQS ACCORDION (SINGLE-COLUMN LUXURY ACCORDION - NO SIBLING STRETCHING) */}
-            <div id="section-faqs" className="scroll-mt-24 sm:scroll-mt-28 bg-white rounded-[28px] border-[1.5px] border-[rgba(67,15,122,0.12)] p-6 sm:p-8 lg:p-9 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] space-y-6">
-              
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[rgba(67,15,122,0.08)] pb-5">
-                <div>
-                  <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#1b1233] bg-[#f4eff9] border border-[rgba(55,12,99,0.12)] px-3 py-0.5 rounded-full mb-1.5 shadow-2xs">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#1b1233]" /> VERIFIED CONSULTATION STANDARDS
-                  </div>
-                  <h2 className="text-xl sm:text-2xl font-black text-[#1b1233] tracking-tight">Frequently Asked Questions</h2>
-                  <p className="text-xs text-[#675f80] mt-0.5">Everything you need to know about working with {displayName} and Abroad Zen Escrow.</p>
-                </div>
-
-                <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                  <span className="text-[11px] font-bold text-[#430f7a] bg-[#f4eff9] border border-[rgba(67,15,122,0.12)] px-3 py-1.5 rounded-xl flex items-center gap-1.5 shadow-2xs">
-                    <Clock className="w-3.5 h-3.5 text-[#1b1233]" /> 2-Hour Response SLA
-                  </span>
-                </div>
-              </div>
-
-              {/* Stacked Single-Column Accordion */}
-              <div className="space-y-3.5 pt-1">
+            {/* 6. FAQS */}
+            <section id="section-faqs" className="scroll-mt-24 bg-white rounded-[24px] border border-[#dccaf7]/80 p-6 sm:p-7 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] space-y-4">
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#1b1233] tracking-tight">Frequently Asked Questions</h2>
+              <div className="space-y-2.5">
                 {faqs.map((faq, idx) => {
                   const isOpen = expandedFaq === idx;
                   return (
-                    <div 
-                      key={idx}
-                      className={`border-[1.5px] rounded-[22px] transition-all duration-300 overflow-hidden ${
-                        isOpen 
-                          ? 'border-[#1b1233] bg-gradient-to-r from-white via-[#faf9fc] to-[#f5f2fb] shadow-[0_8px_24px_-8px_rgba(27,18,51,0.15)]' 
-                          : 'border-[rgba(67,15,122,0.10)] bg-[#ffffff] hover:border-[rgba(67,15,122,0.25)] hover:bg-[#faf8fd]'
-                      }`}
-                    >
+                    <div key={idx} className="border border-[#dccaf7]/70 rounded-2xl overflow-hidden bg-[#faf8fd]/60">
                       <button
+                        type="button"
                         onClick={() => setExpandedFaq(isOpen ? null : idx)}
-                        className="w-full text-left p-5 flex items-start justify-between gap-4 cursor-pointer select-none group"
+                        className="w-full text-left p-4 flex items-center justify-between gap-3 cursor-pointer"
                       >
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 mb-1.5">
-                            <span className={`text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-md ${
-                              isOpen 
-                                ? 'bg-[#1b1233] text-white shadow-xs' 
-                                : 'bg-[#f4eff9] text-[#430f7a] border border-[rgba(67,15,122,0.10)] group-hover:bg-[#ebe0f8]'
-                            }`}>
-                              {faq.category}
-                            </span>
-                            <span className="text-[10px] font-bold text-slate-400">
-                              • {faq.badge}
-                            </span>
-                          </div>
-                          <h3 className={`text-sm sm:text-[15px] font-extrabold tracking-tight transition-colors ${
-                            isOpen ? 'text-[#1b1233]' : 'text-[#1b1233] group-hover:text-[#430f7a]'
-                          }`}>
-                            {faq.q}
-                          </h3>
-                        </div>
-
-                        <div className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 mt-1 ${
-                          isOpen 
-                            ? 'bg-[#1b1233] text-white rotate-180 shadow-[0_4px_12px_rgba(27,18,51,0.35)]' 
-                            : 'bg-[#f4eff9] text-[#430f7a] group-hover:bg-[#ebe0f8]'
-                        }`}>
-                          <ChevronDown className="w-4 h-4" />
-                        </div>
+                        <span className="text-xs sm:text-sm font-extrabold text-[#1b1233]">{faq.q}</span>
+                        <ChevronDown className={`w-4 h-4 text-[#430f7a] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                       </button>
-
                       {isOpen && (
-                        <div className="px-5 pb-5 pt-1 text-xs text-[#524b6e] leading-relaxed font-medium border-t border-[rgba(27,18,51,0.10)] bg-white/70">
-                          <p className="whitespace-pre-line mt-2 leading-relaxed">
-                            {faq.a}
-                          </p>
+                        <div className="px-4 pb-4 text-xs text-[#4b4268] leading-relaxed border-t border-[#f1eef9] pt-2.5 bg-white">
+                          {faq.a}
                         </div>
                       )}
                     </div>
                   );
                 })}
               </div>
+            </section>
+          </div>
 
-              {/* Direct Help / Consultation Callout Card (Black Accent Like Logo) */}
-              <div className="rounded-[24px] bg-gradient-to-br from-[#0c0517] via-[#1a0831] to-[#2b0c50] p-6 text-white relative overflow-hidden mt-6 shadow-[0_16px_40px_-10px_rgba(12,5,23,0.6)] border border-white/10">
-                <div className="absolute -top-12 -right-12 w-56 h-56 bg-purple-600/15 rounded-full blur-3xl pointer-events-none" />
-                <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-white bg-white/15 px-3 py-1 rounded-full border border-white/20 shadow-xs">
-                      <Sparkles className="w-3 h-3 text-white" /> 1-ON-1 CONFIDENTIAL ASSESSMENT
+          {/* RIGHT STICKY SIDEBAR (4 COLS — 4 Stacked Cards Matching Mockup) */}
+          <aside id="section-contact" className="lg:col-span-4 space-y-5 lg:sticky lg:top-20 scroll-mt-24">
+
+            {/* 1. QUICK CONTACT CARD */}
+            <div className="bg-white rounded-[24px] border border-[#dccaf7]/80 p-6 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.14)] space-y-4">
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-[#f7f2fe] border border-[#dccaf7] text-[#430f7a] flex items-center justify-center shrink-0">
+                  <Headphones className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-[#1b1233] leading-tight">Quick Contact</h3>
+                  <p className="text-xs text-[#675f80] font-medium mt-0.5">Get expert advice for your immigration needs</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setQuoteModalOpen(true)}
+                  className="w-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:brightness-110 text-white font-bold text-xs py-3 px-3 rounded-xl shadow-[0_6px_16px_-4px_rgba(88,29,181,0.45)] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  <span>Send Message</span>
+                </button>
+
+                {expert.phone ? (
+                  <a
+                    href={`tel:${expert.phone.replace(/\s+/g, '')}`}
+                    className="w-full bg-white hover:bg-[#f7f2fe] border border-[#dccaf7] text-[#1b1233] font-bold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-center"
+                  >
+                    <Phone className="w-3.5 h-3.5 text-[#430f7a] shrink-0" />
+                    <span>Call Now</span>
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setPaymentModalOpen(true)}
+                    className="w-full bg-white hover:bg-[#f7f2fe] border border-[#dccaf7] text-[#1b1233] font-bold text-xs py-3 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <Calendar className="w-3.5 h-3.5 text-[#430f7a] shrink-0" />
+                    <span>Book Session</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="pt-3 border-t border-[#f1eef9] space-y-2 text-xs">
+                <div className="flex items-center justify-between text-[#675f80]">
+                  <span className="font-medium">Location</span>
+                  <span className="font-bold text-[#1b1233] truncate max-w-[170px]">{displayLocation}</span>
+                </div>
+                <div className="flex items-center justify-between text-[#675f80]">
+                  <span className="font-medium">Consultation</span>
+                  <span className="font-bold text-[#1b1233]">Video &amp; In-Person</span>
+                </div>
+              </div>
+            </div>
+
+            {/* 2. VERIFIED SERVICE PROVIDER BADGE CARD */}
+            <div className="bg-white rounded-[24px] border border-[#dccaf7]/80 p-5 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] flex items-center gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#e2f7ee] border border-[#00b070]/25 text-[#008f5a] flex items-center justify-center shrink-0">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <div className="min-w-0">
+                <h4 className="text-sm font-extrabold text-[#1b1233]">
+                  {expert.isVerified ? 'Verified Service Provider' : 'Registered Provider'}
+                </h4>
+                <p className="text-xs text-[#675f80] font-medium mt-0.5">
+                  {expert.isVerified ? 'Background verified by AbroadZen' : 'Active directory listing on AbroadZen'}
+                </p>
+              </div>
+            </div>
+
+            {/* 3. PROVIDER STATS CARD (100% Real Data Only) */}
+            <div className="bg-white rounded-[24px] border border-[#dccaf7]/80 p-5 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] space-y-4">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-extrabold text-[#1b1233]">Provider Stats</h4>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('services')}
+                  className="text-xs font-bold text-[#581db5] hover:underline cursor-pointer"
+                >
+                  View Services →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-4 gap-2 text-center divide-x divide-[#f1eef9]">
+                <div>
+                  <div className="text-base font-black text-[#1b1233] tabular-nums">{realClientsCount}</div>
+                  <div className="text-[10px] font-bold text-[#675f80] mt-0.5">Bookings</div>
+                </div>
+                <div className="pl-1">
+                  <div className="text-base font-black text-[#1b1233] tabular-nums">{ratingVal}</div>
+                  <div className="text-[10px] font-bold text-[#675f80] mt-0.5">Rating</div>
+                </div>
+                <div className="pl-1">
+                  <div className="text-base font-black text-[#1b1233] tabular-nums">{expertCountries.length}</div>
+                  <div className="text-[10px] font-bold text-[#675f80] mt-0.5">Countries</div>
+                </div>
+                <div className="pl-1">
+                  <div className="text-base font-black text-[#1b1233] tabular-nums">{combinedOfferings.length}</div>
+                  <div className="text-[10px] font-bold text-[#675f80] mt-0.5">Offers</div>
+                </div>
+              </div>
+            </div>
+
+            {/* 4. CLIENT REVIEWS CAROUSEL CARD (Real Reviews or Authentic Empty State) */}
+            <div className="bg-white rounded-[24px] border border-[#dccaf7]/80 p-5 shadow-[0_14px_38px_-18px_rgba(67,15,122,0.12)] space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Quote className="w-4 h-4 text-[#2563eb]" />
+                  <h4 className="text-sm font-extrabold text-[#1b1233]">Client Reviews</h4>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection('reviews')}
+                  className="text-xs font-bold text-[#581db5] hover:underline cursor-pointer"
+                >
+                  View All Reviews →
+                </button>
+              </div>
+
+              {currentReviewSlide ? (
+                <div className="space-y-3">
+                  <div className="p-4 rounded-2xl bg-[#faf8fd] border border-[#dccaf7]/60 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold text-[#1b1233] truncate">{currentReviewSlide.author}</span>
+                      <span className="text-[10px] font-semibold text-[#675f80] shrink-0">{currentReviewSlide.date}</span>
                     </div>
-                    <h4 className="text-base sm:text-lg font-black tracking-tight text-white">
-                      Still have questions about your specific profile?
-                    </h4>
-                    <p className="text-xs text-purple-100/90 max-w-md leading-relaxed">
-                      Consult directly with {displayName}. Review eligible pathways, discuss consular requirements, and get an escrow-protected roadmap.
+                    <div className="flex items-center gap-0.5 text-amber-400">
+                      {[...Array(Math.min(5, Math.max(1, currentReviewSlide.rating || 5)))].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-amber-400" />
+                      ))}
+                    </div>
+                    <p className="text-xs text-[#4b4268] italic leading-relaxed line-clamp-4">
+                      &ldquo;{currentReviewSlide.comment}&rdquo;
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2.5 shrink-0 w-full sm:w-auto">
-                    <button
-                      onClick={() => setQuoteModalOpen(true)}
-                      className="w-full sm:w-auto bg-black hover:bg-[#1b1233] active:scale-95 text-white font-extrabold text-xs px-6 py-3.5 rounded-xl border border-white/25 shadow-[0_8px_24px_rgba(0,0,0,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5 text-white" />
-                      <span>Contact {displayName.split(' ')[0]}</span>
-                    </button>
-                  </div>
+                  {reviewsList.length > 1 && (
+                    <div className="flex items-center justify-between pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setReviewSlideIdx(prev => (prev - 1 + reviewsList.length) % reviewsList.length)}
+                        className="p-1.5 rounded-full border border-[#dccaf7] text-[#430f7a] hover:bg-[#f7f2fe] cursor-pointer"
+                        aria-label="Previous Review"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" />
+                      </button>
+                      <div className="flex items-center gap-1.5">
+                        {reviewsList.slice(0, 5).map((_, idx) => (
+                          <span
+                            key={idx}
+                            className={`h-1.5 rounded-full transition-all ${
+                              idx === (reviewSlideIdx % reviewsList.length) ? 'w-4 bg-[#581db5]' : 'w-1.5 bg-[#dccaf7]'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setReviewSlideIdx(prev => (prev + 1) % reviewsList.length)}
+                        className="p-1.5 rounded-full border border-[#dccaf7] text-[#430f7a] hover:bg-[#f7f2fe] cursor-pointer"
+                        aria-label="Next Review"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </div>
-
+              ) : (
+                <div className="p-5 rounded-2xl bg-[#faf8fd] border border-dashed border-[#dccaf7] text-center space-y-2.5">
+                  <p className="text-xs font-bold text-[#1b1233]">No client reviews yet</p>
+                  <p className="text-[11px] text-[#675f80]">Reviews appear here once clients complete bookings.</p>
+                  <button
+                    type="button"
+                    onClick={() => setReviewModalOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#581db5] hover:underline cursor-pointer"
+                  >
+                    <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                    <span>Write the first review</span>
+                  </button>
+                </div>
+              )}
             </div>
 
-          </div>
-
-          {/* RIGHT STICKY SIDEBAR */}
-          <div className="lg:col-span-4 space-y-6 lg:sticky lg:top-20">
-            
-            <div className="bg-white rounded-[28px] border-[1.5px] border-[rgba(67,15,122,0.12)] p-6 sm:p-7 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] space-y-6">
-              
-              <div>
-                <span className="text-[10px] font-extrabold uppercase tracking-widest text-[#430f7a] bg-[#f4eff9] px-3 py-1 rounded-full border border-[#e9dcf7]">
-                  Direct Channel
-                </span>
-                <h3 className="text-xl font-extrabold text-[#1b1233] tracking-tight mt-2.5">
-                  Get in touch
-                </h3>
-                <p className="text-xs text-[#675f80] mt-1">
-                  Connect with {displayName}&apos;s dedicated case managers.
-                </p>
-              </div>
-
-              {/* CTAs */}
-              <div className="space-y-3">
-                <button
-                  onClick={() => setQuoteModalOpen(true)}
-                  className="w-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:via-[#6c22c3] hover:to-[#892dd8] active:scale-95 text-white font-extrabold text-xs py-3.5 rounded-2xl shadow-[0_8px_20px_-6px_rgba(88,29,181,0.5)] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                  <span>Contact Provider</span>
-                </button>
-
-                <button
-                  onClick={() => setPaymentModalOpen(true)}
-                  className="w-full bg-white hover:bg-[#faf6fe] border-[1.5px] border-[rgba(88,29,181,0.22)] active:scale-95 text-[#581db5] hover:text-[#430f7a] font-extrabold text-xs py-3.5 rounded-2xl transition-all flex items-center justify-center gap-2 cursor-pointer hover:border-[#581db5]"
-                >
-                  <Phone className="w-4 h-4 text-[#581db5]" />
-                  <span>Request a callback</span>
-                </button>
-              </div>
-
-              {/* Key Facts List */}
-              <div className="space-y-3.5 pt-4 border-t border-[rgba(67,15,122,0.08)] text-xs">
-                <div className="flex items-start gap-2.5">
-                  <Clock className="w-4 h-4 text-[#430f7a] shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-[#1b1233] block">Response time</span>
-                    <span className="text-[#675f80]">Usually responds within 2 hours</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <Calendar className="w-4 h-4 text-[#430f7a] shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-[#1b1233] block">Business hours</span>
-                    <span className="text-[#675f80]">Mon - Sat, 9:00 AM - 7:00 PM IST</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#1b1233] shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-[#1b1233] block">Service location</span>
-                    <span className="text-[#675f80]">{displayLocation}</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-2.5">
-                  <Globe className="w-4 h-4 text-[#430f7a] shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-[#1b1233] block">Consultation options</span>
-                    <span className="text-[#675f80]">Online Video Call &amp; In-Person Office</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Why choose this provider? Box */}
-              <div className="bg-[#faf8fd] rounded-2xl p-5 border border-[rgba(67,15,122,0.08)] space-y-2.5">
-                <h4 className="text-xs font-extrabold text-[#1b1233]">Why choose this provider?</h4>
-                <ul className="space-y-2 text-[11px] text-[#675f80]">
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#1b1233] shrink-0" />
-                    <span>Government registry &amp; council verified</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#1b1233] shrink-0" />
-                    <span>Dedicated documentation audit team</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#1b1233] shrink-0" />
-                    <span>Secure client file management</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#1b1233] shrink-0" />
-                    <span>Transparent fee structure with escrow</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <Check className="w-3.5 h-3.5 text-[#1b1233] shrink-0" />
-                    <span>Proven 98% positive client feedback</span>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Trust disclaimer */}
-              <div className="border border-[rgba(67,15,122,0.10)] rounded-2xl p-3.5 text-[11px] text-[#675f80] leading-relaxed bg-[#faf8fd]">
-                <p>
-                  🛡️ <strong className="text-[#1b1233]">Abroad Zen Protection:</strong> Direct bookings via Abroad Zen are safeguarded with verified escrow processing. Funds are disbursed only upon satisfactory milestone completion.
-                </p>
-              </div>
-
-            </div>
-
-          </div>
-
+          </aside>
         </div>
-
       </div>
 
       {/* MODALS */}
@@ -1574,7 +1274,6 @@ export function ExpertProfileDetail({
         hourlyRate={typeof expert.hourlyRate === 'number' ? expert.hourlyRate : 49}
         visaCategory={displayRole}
       />
-
     </div>
   );
 }

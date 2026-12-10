@@ -32,6 +32,7 @@ export const GET: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify({
       status: 'success',
       user: {
+        id: user.id,
         uid: `${type}_${user.id}`,
         email: user.email,
         displayName: displayName || 'User',
