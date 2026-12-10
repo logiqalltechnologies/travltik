@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { 
     DollarSign, Users, CheckCircle, Clock, TrendingUp, BarChart3, GripVertical, 
     Settings, X, Save, Edit2, Globe, Sparkles, ArrowLeft, LogOut, LayoutDashboard, 
@@ -10,10 +10,19 @@ import { WorkPermitOrderForm } from "../dashboard/WorkPermitOrderForm";
 import { PostClassifiedAdForm } from "../dashboard/PostClassifiedAdForm";
 import { CountryCodeSelect } from "../common/CountryCodeSelect";
 
+// Shared AbroadZen landing-page surface & button styles for consistent polish
+const AZ_CARD = "bg-white/95 backdrop-blur-sm rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12),0_2px_6px_rgba(0,0,0,0.02)] transition-all duration-300";
+const AZ_CARD_HOVER = `${AZ_CARD} hover:-translate-y-1 hover:border-[#c4a6f0] hover:shadow-[0_24px_50px_-16px_rgba(67,15,122,0.2)]`;
+const AZ_BTN_PRIMARY = "bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white rounded-full font-bold shadow-[0_8px_24px_-6px_rgba(88,29,181,0.5)] hover:shadow-[0_14px_28px_-8px_rgba(88,29,181,0.65)] hover:-translate-y-0.5 transition-all active:scale-[0.98] cursor-pointer";
+const AZ_BTN_OUTLINE = "bg-white border border-[#dccaf7] hover:border-[#581db5] text-[#430f7a] hover:bg-[#f7f2fe] rounded-full font-bold transition-all hover:-translate-y-0.5 cursor-pointer";
+const AZ_SERIF_STYLE = { fontFamily: "'Fraunces', Georgia, serif" } as const;
+
 export function ConsultantDashboard() {
     const [consultantSearch, setConsultantSearch] = useState("");
+    const [isSearchFocused, setIsSearchFocused] = useState(false);
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+    const [profileViewsCount, setProfileViewsCount] = useState("0");
     const [activeTab, setActiveTab] = useState(() => {
         if (typeof window !== "undefined") {
             const params = new URLSearchParams(window.location.search);
@@ -38,18 +47,41 @@ export function ConsultantDashboard() {
     const [timePeriod, setTimePeriod] = useState("This Month");
     const [timePeriodOpen, setTimePeriodOpen] = useState(false);
 
-    // Profile Dropdown States (Matching Traveller Dashboard)
+    // Dropdown & Shortcut Refs
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
     const profileMenuRef = useRef<HTMLDivElement>(null);
+    const timePeriodRef = useRef<HTMLDivElement>(null);
+    const searchBoxRef = useRef<HTMLDivElement>(null);
+    const searchInputRef = useRef<HTMLInputElement>(null);
+    const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [providerEmail, setProviderEmail] = useState("");
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
-            if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+            const target = event.target as Node;
+            if (profileMenuRef.current && !profileMenuRef.current.contains(target)) {
                 setIsProfileMenuOpen(false);
+            }
+            if (timePeriodRef.current && !timePeriodRef.current.contains(target)) {
+                setTimePeriodOpen(false);
+            }
+            if (searchBoxRef.current && !searchBoxRef.current.contains(target)) {
+                setIsSearchFocused(false);
+            }
+        }
+        function handleKeyDown(event: KeyboardEvent) {
+            if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+                event.preventDefault();
+                searchInputRef.current?.focus();
+                setIsSearchFocused(true);
+            } else if (event.key === "Escape") {
+                setIsSearchFocused(false);
+                setIsProfileMenuOpen(false);
+                setTimePeriodOpen(false);
             }
         }
         document.addEventListener("mousedown", handleClickOutside);
+        document.addEventListener("keydown", handleKeyDown);
 
         try {
             const savedEmail = localStorage.getItem("expert_email") || localStorage.getItem("user_email");
@@ -61,6 +93,8 @@ export function ConsultantDashboard() {
                 setServiceCategory(savedCat);
                 setFormServiceCategory(savedCat);
             }
+            const views = localStorage.getItem("expert_profileViews");
+            if (views) setProfileViewsCount(views);
         } catch(e) {}
 
         fetch('/api/auth/me')
@@ -78,15 +112,42 @@ export function ConsultantDashboard() {
                     localStorage.setItem("service_category", authRes.user.serviceCategory);
                 }
                 if (authRes?.user?.email) setProviderEmail(authRes.user.email);
+                if (authRes?.user?.id) setProfile(prev => ({ ...prev, id: authRes.user.id }));
                 if (authRes?.user?.name) setProfile(prev => ({ ...prev, name: authRes.user.name }));
             })
             .catch(() => {});
 
-        return () => document.removeEventListener("mousedown", handleClickOutside);
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside);
+            document.removeEventListener("keydown", handleKeyDown);
+            if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        };
     }, []);
 
     // Dynamic Profile Settings States (Reads real user data or clean fallback)
-    const [profile, setProfile] = useState({
+    const [profile, setProfile] = useState<{
+        id?: string | number;
+        name: string;
+        role: string;
+        city: string;
+        area: string;
+        cityName: string;
+        state: string;
+        country: string;
+        zip: string;
+        officeAddress: string;
+        phone: string;
+        email: string;
+        govReg: string;
+        portfolio: string;
+        experience: number;
+        bio: string;
+        specializations: string;
+        tags: string[];
+        countries: string;
+        image: string;
+        serviceCategory: string;
+    }>({
         name: "Immigration Expert",
         role: "Registered Consultant",
         city: "Location Not Specified",
@@ -440,11 +501,12 @@ export function ConsultantDashboard() {
         }
     }, []);
 
-    const triggerToast = (msg: string) => {
+    const triggerToast = useCallback((msg: string) => {
         setToastMessage(msg);
         setShowSuccessToast(true);
-        setTimeout(() => setShowSuccessToast(false), 3000);
-    };
+        if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = setTimeout(() => setShowSuccessToast(false), 3000);
+    }, []);
 
     const handleSaveProfile = (e: React.FormEvent) => {
         e.preventDefault();
@@ -631,7 +693,7 @@ export function ConsultantDashboard() {
 
         setIsSubmittingTicket(true);
         const ticketId = `TK-${Math.floor(1000 + Math.random() * 9000)}`;
-        const userEmail = localStorage.getItem("expert_email") || "consultant@trawelliq.com";
+        const userEmail = providerEmail || localStorage.getItem("expert_email") || "hello@abroadzen.com";
         const userName = profile.name || "Registered Expert";
 
         const newTicket = {
@@ -670,8 +732,8 @@ export function ConsultantDashboard() {
         }
     };
 
-    // Navigation Menu Specification - Grouped Nexus Style
-    const navSections = [
+    // Navigation Menu Specification - AbroadZen Brand System
+    const navSections = useMemo(() => [
         {
             title: "GENERAL",
             items: [
@@ -682,12 +744,12 @@ export function ConsultantDashboard() {
                     icon: Briefcase, 
                     badge: hasWorkPermit ? "ACTIVE" : "OFFERS", 
                     badgeColor: hasWorkPermit 
-                        ? "bg-[#420f79]/10 text-[#420f79] border border-[#420f79]/20 font-bold" 
-                        : "bg-slate-100 text-slate-600 border border-slate-200" 
+                        ? "bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] font-bold" 
+                        : "bg-[#f7f2fe] text-[#675f80] border border-[#dccaf7]/80" 
                 },
                 { id: "leads", label: "Leads", icon: Users, count: leadsList.length > 0 ? leadsList.length : undefined },
                 { id: "enquiries", label: "Enquiries", icon: MessageSquare, count: enquiriesList.length > 0 ? enquiriesList.length : undefined },
-                { id: "messages", label: "Messages", icon: Bell, badge: "LIVE", badgeColor: "bg-emerald-50 text-emerald-700 border border-emerald-200/60" },
+                { id: "messages", label: "Messages", icon: Bell, badge: "LIVE", badgeColor: "bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/30" },
             ]
         },
         {
@@ -700,11 +762,11 @@ export function ConsultantDashboard() {
                     label: "WhatsApp AI Bot", 
                     icon: MessageSquare, 
                     badge: "PRO", 
-                    badgeColor: "bg-emerald-50 text-emerald-700 border border-emerald-200/60 font-bold",
+                    badgeColor: "bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/30 font-bold",
                     href: "/biz/whatsapp"
                 },
                 { id: "analytics", label: "Analytics", icon: BarChart3 },
-                { id: "promotions", label: "Promotions", icon: Sparkles, badge: "BOOST", badgeColor: "bg-indigo-50 text-indigo-700 border border-indigo-200/60" },
+                { id: "promotions", label: "Promotions", icon: Sparkles, badge: "BOOST", badgeColor: "bg-[#eee3fc] text-[#581db5] border border-[#dccaf7]" },
                 { id: "reviews", label: "Reviews", icon: Star },
             ]
         },
@@ -717,62 +779,141 @@ export function ConsultantDashboard() {
                 { id: "help", label: "Help & Support", icon: HelpCircle },
             ]
         }
-    ];
+    ], [hasWorkPermit, leadsList.length, enquiriesList.length]);
 
-    const allNavItems = navSections.flatMap(s => s.items);
+    const allNavItems = useMemo(() => navSections.flatMap(s => s.items), [navSections]);
+
+    // Dynamic Profile Strength derived from completed fields
+    const profileStrength = useMemo(() => {
+        let score = 35;
+        if (profile.name && profile.name !== "Immigration Expert" && profile.name !== "Registered Consultant") score += 15;
+        if (profile.phone) score += 10;
+        if (profile.officeAddress && profile.officeAddress !== "Location Not Specified") score += 10;
+        if (profile.specializations || (profile.tags && profile.tags.length > 0)) score += 10;
+        if (profile.countries) score += 10;
+        if (profile.govReg || profile.portfolio) score += 5;
+        if (profile.bio && profile.bio.length > 30) score += 5;
+        return Math.min(100, score);
+    }, [profile]);
+
+    // Quick Search Results (instant jump across tabs + matching leads/enquiries)
+    const quickSearchResults = useMemo(() => {
+        const q = consultantSearch.trim().toLowerCase();
+        const matchingTabs = allNavItems
+            .filter(item => !q || item.label.toLowerCase().includes(q) || item.id.toLowerCase().includes(q))
+            .slice(0, q ? 5 : 4)
+            .map(item => ({ type: "section" as const, id: item.id, label: item.label, sub: (item as any).href ? "Open tool" : "Jump to section", href: (item as any).href }));
+        if (!q) return matchingTabs;
+        const matchingLeads = leadsList
+            .filter(l => (l.name || "").toLowerCase().includes(q) || (l.country || "").toLowerCase().includes(q) || (l.visa || "").toLowerCase().includes(q))
+            .slice(0, 3)
+            .map(l => ({ type: "lead" as const, id: "leads", label: l.name, sub: `Lead · ${l.visa} (${l.country})` }));
+        const matchingEnquiries = enquiriesList
+            .filter(e => (e.name || "").toLowerCase().includes(q) || (e.visa || "").toLowerCase().includes(q))
+            .slice(0, 3)
+            .map(e => ({ type: "enquiry" as const, id: "enquiries", label: e.name, sub: `Enquiry · ${e.visa || "Consultation"}` }));
+        return [...matchingTabs, ...matchingLeads, ...matchingEnquiries];
+    }, [consultantSearch, allNavItems, leadsList, enquiriesList]);
 
     return (
-        <div className="min-h-screen bg-[#f4f6f9] font-sans flex flex-col text-slate-900 selection:bg-slate-900 selection:text-white">
+        <div className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_#f7f2fe_0%,_#ffffff_42%,_#f1fbf6_100%)] font-sans flex flex-col text-[#1b1233] selection:bg-[#581db5] selection:text-white">
             
             {/* Success Notification Toast */}
             {showSuccessToast && (
-                <div className="fixed top-5 right-5 z-[99999] bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-xs flex items-center gap-2 animate-bounce">
-                    <CheckCircle className="w-4 h-4 text-white" />
+                <div className="fixed top-5 right-5 z-[99999] bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white px-5 py-3 rounded-full shadow-[0_14px_30px_-10px_rgba(67,15,122,0.55)] border border-white/20 font-bold text-xs flex items-center gap-2.5 animate-fade-up">
+                    <span className="w-5 h-5 rounded-full bg-[#00b070] flex items-center justify-center shrink-0">
+                        <CheckCircle className="w-3.5 h-3.5 text-white" />
+                    </span>
                     <span>{toastMessage}</span>
                 </div>
             )}
 
-            {/* Top Fixed Header Navbar */}
-            <header className="bg-white border-b border-slate-200/80 sticky top-0 z-40 px-4 h-[65px] flex items-center justify-between shadow-2xs">
+            {/* Top Fixed Frosted Glass Navbar (Landing-Aligned) */}
+            <header className="bg-white/85 backdrop-blur-xl border-b border-[#dccaf7]/60 sticky top-0 z-40 px-4 sm:px-6 h-[68px] flex items-center justify-between shadow-[0_6px_24px_-16px_rgba(67,15,122,0.12)]">
                 <div className="flex items-center gap-2.5 sm:gap-3">
                     <button 
                         type="button"
                         onClick={() => setIsMobileSidebarOpen(!isMobileSidebarOpen)} 
                         aria-label="Open Navigation Menu"
-                        className="lg:hidden p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer shrink-0"
+                        className="lg:hidden p-2 rounded-full text-[#430f7a] hover:bg-[#f7f2fe] transition-colors cursor-pointer shrink-0"
                     >
-                        <Menu className="w-6 h-6 stroke-[2]" />
+                        <Menu className="w-5 h-5 stroke-[2.2]" />
                     </button>
-                    <a href="/" className="flex items-center">
-                        <img src="/logo.png?v=17" alt="Abroad Zen Logo" className="h-9 sm:h-10 max-h-[44px] w-auto object-contain transition-all hover:scale-105" />
+                    <a href="/" className="flex items-center gap-2">
+                        <img src="/logo.png?v=17" alt="Abroad Zen Logo" className="h-9 sm:h-10 max-h-[44px] w-auto object-contain transition-transform duration-200 hover:scale-[1.03]" />
                     </a>
                 </div>
 
-                {/* Center Topbar Search (Image 2 Nexus Style) */}
-                <div className="relative flex-1 max-w-sm hidden md:block mx-4">
+                {/* Center Quick Jump & Search Pill */}
+                <div className="relative flex-1 max-w-md hidden md:block mx-6" ref={searchBoxRef}>
                     <div className="relative flex items-center w-full">
-                        <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+                        <Search className="w-4 h-4 text-[#675f80] absolute left-4 pointer-events-none" />
                         <input 
+                            ref={searchInputRef}
                             type="text" 
-                            placeholder="Search" 
+                            placeholder="Jump to tabs, leads, enquiries..." 
                             value={consultantSearch}
-                            onChange={(e) => setConsultantSearch(e.target.value)}
-                            className="w-full pl-9 pr-14 py-2 bg-slate-50/70 hover:bg-slate-100/70 focus:bg-white border border-slate-200 focus:border-slate-400 rounded-xl text-xs font-medium text-slate-800 placeholder-slate-400 transition-all outline-none"
+                            onFocus={() => setIsSearchFocused(true)}
+                            onChange={(e) => {
+                                setConsultantSearch(e.target.value);
+                                setIsSearchFocused(true);
+                            }}
+                            className="w-full pl-10 pr-16 py-2.5 bg-[#f7f2fe]/75 hover:bg-[#f7f2fe] focus:bg-white border border-[#dccaf7]/80 focus:border-[#581db5] focus:ring-4 focus:ring-[#581db5]/10 rounded-full text-xs font-semibold text-[#1b1233] placeholder-[#675f80]/75 transition-all outline-none"
                         />
-                        <div className="absolute right-2.5 flex items-center pointer-events-none">
-                            <kbd className="text-[10px] font-mono text-slate-400 bg-white border border-slate-200/90 px-1.5 py-0.5 rounded shadow-2xs">⌘ + F</kbd>
+                        <div className="absolute right-3 flex items-center gap-1.5">
+                            {consultantSearch && (
+                                <button
+                                    type="button"
+                                    onClick={() => setConsultantSearch("")}
+                                    className="p-0.5 rounded-full hover:bg-[#eee3fc] text-[#675f80] cursor-pointer"
+                                    aria-label="Clear search"
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                </button>
+                            )}
+                            <kbd className="text-[10px] font-mono font-bold text-[#430f7a] bg-white border border-[#dccaf7] px-2 py-0.5 rounded-full shadow-2xs pointer-events-none">⌘K</kbd>
                         </div>
                     </div>
+
+                    {isSearchFocused && quickSearchResults.length > 0 && (
+                        <div className="absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-[22px] border border-[#dccaf7]/90 shadow-[0_24px_50px_-16px_rgba(67,15,122,0.22)] py-2 z-50 overflow-hidden">
+                            <div className="px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#675f80]">
+                                {consultantSearch.trim() ? "Matching Results" : "Quick Jump"}
+                            </div>
+                            {quickSearchResults.map((res, idx) => (
+                                <button
+                                    key={`${res.type}-${res.id}-${idx}`}
+                                    type="button"
+                                    onClick={() => {
+                                        setIsSearchFocused(false);
+                                        setConsultantSearch("");
+                                        if ((res as any).href) {
+                                            window.location.href = (res as any).href;
+                                            return;
+                                        }
+                                        setActiveTab(res.id);
+                                    }}
+                                    className="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#f7f2fe] transition-colors cursor-pointer"
+                                >
+                                    <div className="min-w-0">
+                                        <span className="text-xs font-bold text-[#1b1233] block truncate">{res.label}</span>
+                                        <span className="text-[11px] font-medium text-[#675f80] block truncate">{res.sub}</span>
+                                    </div>
+                                    <ChevronRight className="w-3.5 h-3.5 text-[#581db5] shrink-0" />
+                                </button>
+                            ))}
+                        </div>
+                    )}
                 </div>
 
                 {/* Right Topbar Navigation Actions */}
-                <div className="flex items-center gap-2 sm:gap-3">
+                <div className="flex items-center gap-2 sm:gap-2.5">
                     {/* View Public Directory Profile */}
                     <a 
                         href={`/consultant/${profile.id || 'expert'}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-slate-700 hover:text-slate-950 bg-slate-100 hover:bg-slate-200/80 rounded-xl transition-colors cursor-pointer"
+                        className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-[#430f7a] bg-[#f7f2fe] hover:bg-[#eee3fc] border border-[#dccaf7]/80 rounded-full transition-all hover:-translate-y-0.5 cursor-pointer"
                         title="View your public profile as seen by clients"
                     >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -783,106 +924,109 @@ export function ConsultantDashboard() {
                     <button 
                         type="button"
                         onClick={() => setActiveTab("messages")}
-                        className="relative p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                        className="relative p-2.5 rounded-full text-[#430f7a] bg-white hover:bg-[#f7f2fe] border border-[#dccaf7]/70 transition-colors cursor-pointer"
                         aria-label="Notifications"
                     >
                         <Bell className="w-4 h-4" />
-                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-white animate-pulse" />
+                        <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#00b070] ring-2 ring-white animate-pulse" />
                     </button>
 
                     {/* Quick Help Link */}
                     <button 
                         type="button"
                         onClick={() => setActiveTab("help")}
-                        className="hidden md:flex p-2 rounded-xl text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
+                        className="hidden md:flex p-2.5 rounded-full text-[#675f80] hover:text-[#430f7a] bg-white hover:bg-[#f7f2fe] border border-[#dccaf7]/70 transition-colors cursor-pointer"
                         aria-label="Help &amp; Support"
                     >
                         <HelpCircle className="w-4 h-4" />
                     </button>
 
-                    <div className="h-5 w-px bg-slate-200 hidden sm:block" />
+                    <div className="h-5 w-px bg-[#dccaf7]/70 hidden sm:block mx-0.5" />
 
                     {/* Profile Dropdown Trigger */}
                     <div className="relative" ref={profileMenuRef}>
                         <div 
                             onClick={() => setIsProfileMenuOpen(!isProfileMenuOpen)}
-                            className="flex items-center gap-2.5 p-1 sm:p-1.5 hover:bg-slate-100 rounded-2xl cursor-pointer transition-all border border-transparent hover:border-slate-200/80"
+                            className="flex items-center gap-2.5 p-1 sm:p-1.5 pr-2.5 hover:bg-[#f7f2fe]/80 rounded-full cursor-pointer transition-all border border-transparent hover:border-[#dccaf7]"
                             role="button"
                             tabIndex={0}
                             aria-haspopup="true"
                             aria-expanded={isProfileMenuOpen}
                         >
                             {profile.image && !profile.image.includes("unsplash.com") ? (
-                                <img src={profile.image} alt={profile.name} className="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0" />
+                                <img src={profile.image} alt={profile.name} className="w-9 h-9 rounded-full object-cover border-2 border-[#dccaf7] shrink-0" />
                             ) : (
-                                <div className="w-9 h-9 rounded-full bg-[#00A86B] text-white text-sm font-black flex items-center justify-center border border-teal-200 shrink-0 shadow-2xs">
+                                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#00b070] to-[#008f5a] text-white text-sm font-black flex items-center justify-center border-2 border-[#e2f7ee] shrink-0 shadow-xs">
                                     {(profile.name || "E").charAt(0).toUpperCase()}
                                 </div>
                             )}
                             <div className="hidden md:block text-left">
-                                <h4 className="text-xs font-extrabold text-slate-900 leading-tight truncate max-w-[140px]">{profile.name}</h4>
-                                <span className="inline-block bg-teal-50 text-[#00a896] text-[10px] font-bold px-1.5 py-0.2 rounded border border-teal-200/80 mt-0.5">Service Provider</span>
+                                <h4 className="text-xs font-extrabold text-[#1b1233] leading-tight truncate max-w-[140px]">{profile.name}</h4>
+                                <span className="inline-flex items-center gap-1 bg-[#e2f7ee] text-[#008f5a] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#00b070]/25 mt-0.5">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
+                                    Service Provider
+                                </span>
                             </div>
-                            <ChevronDown className={`w-3.5 h-3.5 text-slate-400 hidden sm:block transition-transform duration-200 ${isProfileMenuOpen ? 'rotate-180 text-slate-700' : ''}`} />
+                            <ChevronDown className={`w-3.5 h-3.5 text-[#675f80] hidden sm:block transition-transform duration-200 ${isProfileMenuOpen ? 'rotate-180 text-[#430f7a]' : ''}`} />
                         </div>
 
                         {/* Profile Dropdown Menu */}
                         {isProfileMenuOpen && (
-                            <div className="absolute right-0 mt-2.5 w-64 bg-white rounded-2xl border border-slate-200/90 shadow-xl py-2 z-50 animate-fade-up">
-                                <div className="px-4 py-3 border-b border-slate-100 flex items-center gap-3">
+                            <div className="absolute right-0 mt-2.5 w-68 bg-white/98 backdrop-blur-xl rounded-[24px] border border-[#dccaf7] shadow-[0_24px_50px_-16px_rgba(67,15,122,0.25)] py-2 z-50 animate-fade-up">
+                                <div className="px-4 py-3.5 border-b border-[#f7f2fe] flex items-center gap-3">
                                     {profile.image && !profile.image.includes("unsplash.com") ? (
-                                        <img src={profile.image} alt={profile.name} className="w-10 h-10 rounded-full object-cover border border-[#00a896]/30 shrink-0" />
+                                        <img src={profile.image} alt={profile.name} className="w-11 h-11 rounded-full object-cover border-2 border-[#dccaf7] shrink-0" />
                                     ) : (
-                                        <div className="w-10 h-10 rounded-full bg-[#00A86B] text-white text-sm font-black flex items-center justify-center border border-[#00a896]/30 shrink-0 shadow-2xs">
+                                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#00b070] to-[#008f5a] text-white text-base font-black flex items-center justify-center border-2 border-[#e2f7ee] shrink-0 shadow-xs">
                                             {(profile.name || "E").charAt(0).toUpperCase()}
                                         </div>
                                     )}
                                     <div className="min-w-0 flex-1">
-                                        <h4 className="text-xs font-black text-slate-900 truncate">{profile.name}</h4>
-                                        <p className="text-[11px] text-slate-400 truncate">{providerEmail || "provider@abroadzen.com"}</p>
-                                        <span className="inline-block bg-teal-50 text-[#00a896] text-[9px] font-bold px-1.5 py-0.2 rounded border border-teal-200 mt-1">Active Service Provider</span>
+                                        <h4 className="text-xs font-black text-[#1b1233] truncate">{profile.name}</h4>
+                                        <p className="text-[11px] text-[#675f80] truncate">{providerEmail || "hello@abroadzen.com"}</p>
+                                        <span className="inline-block bg-[#e2f7ee] text-[#008f5a] text-[9.5px] font-bold px-2 py-0.5 rounded-full border border-[#00b070]/25 mt-1">Active Service Provider</span>
                                     </div>
                                 </div>
-                                <div className="p-1 space-y-0.5 text-xs font-semibold text-slate-700">
+                                <div className="p-1.5 space-y-0.5 text-xs font-bold text-[#1b1233]">
                                     <button 
                                         type="button"
                                         onClick={() => { setActiveTab("profile"); setIsProfileMenuOpen(false); }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors text-left cursor-pointer"
                                     >
-                                        <User className="w-4 h-4 text-slate-400" />
+                                        <User className="w-4 h-4 text-[#6b34b3]" />
                                         <span>My Profile</span>
                                     </button>
                                     <button 
                                         type="button"
                                         onClick={() => { setActiveTab("services"); setIsProfileMenuOpen(false); }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors text-left cursor-pointer"
                                     >
-                                        <Briefcase className="w-4 h-4 text-slate-400" />
+                                        <Briefcase className="w-4 h-4 text-[#6b34b3]" />
                                         <span>My Services &amp; Packages</span>
                                     </button>
                                     <button 
                                         type="button"
                                         onClick={() => { setActiveTab("leads"); setIsProfileMenuOpen(false); }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors text-left cursor-pointer"
                                     >
-                                        <Users className="w-4 h-4 text-slate-400" />
+                                        <Users className="w-4 h-4 text-[#6b34b3]" />
                                         <span>Client Leads &amp; Cases</span>
                                     </button>
                                     <button 
                                         type="button"
                                         onClick={() => { setActiveTab("settings"); setIsProfileMenuOpen(false); }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-slate-50 transition-colors text-left cursor-pointer"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-[#f7f2fe] hover:text-[#430f7a] transition-colors text-left cursor-pointer"
                                     >
-                                        <Settings className="w-4 h-4 text-slate-400" />
+                                        <Settings className="w-4 h-4 text-[#6b34b3]" />
                                         <span>Settings &amp; Preferences</span>
                                     </button>
                                 </div>
-                                <div className="border-t border-slate-100 my-1"></div>
-                                <div className="p-1">
+                                <div className="border-t border-[#f7f2fe] my-1"></div>
+                                <div className="p-1.5">
                                     <button 
                                         type="button"
                                         onClick={() => { setIsProfileMenuOpen(false); handleLogout(); }}
-                                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors text-left font-bold cursor-pointer"
+                                        className="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 transition-colors text-left font-bold cursor-pointer"
                                     >
                                         <LogOut className="w-4 h-4 text-rose-500" />
                                         <span>Log Out / Sign Out</span>
@@ -894,20 +1038,20 @@ export function ConsultantDashboard() {
                 </div>
             </header>
 
-            <div className="flex flex-1 min-h-[calc(100vh-65px)] w-full">
-                {/* Desktop Sticky Sidebar (Nexus Style) */}
-                <aside className={`hidden lg:flex bg-white border-r border-slate-200/80 flex-col shrink-0 select-none self-stretch min-h-[calc(100vh-65px)] transition-all duration-300 z-30 ${isSidebarCollapsed ? "w-20" : "w-72"}`}>
-                    <div className="sticky top-[65px] h-[calc(100vh-65px)] flex flex-col justify-between w-full">
-                        <div className="flex-1 overflow-y-auto p-4 space-y-4 no-scrollbar min-h-0">
-                            <div className="flex items-center justify-between px-2 pb-1 border-b border-slate-100">
+            <div className="flex flex-1 min-h-[calc(100vh-68px)] w-full">
+                {/* Desktop Sticky Sidebar (AbroadZen Landing Style) */}
+                <aside className={`hidden lg:flex bg-white/90 backdrop-blur-md border-r border-[#dccaf7]/60 flex-col shrink-0 select-none self-stretch min-h-[calc(100vh-68px)] transition-all duration-300 z-30 ${isSidebarCollapsed ? "w-20" : "w-72"}`}>
+                    <div className="sticky top-[68px] h-[calc(100vh-68px)] flex flex-col justify-between w-full">
+                        <div className="flex-1 overflow-y-auto p-4 space-y-5 no-scrollbar min-h-0">
+                            <div className="flex items-center justify-between px-2 pb-2 border-b border-[#f7f2fe]">
                                 {!isSidebarCollapsed ? (
-                                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-400">Navigation</span>
+                                    <span className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#675f80]">Navigation</span>
                                 ) : <div className="w-3" />}
                                 <button 
                                     type="button"
                                     onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
                                     title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-                                    className="p-1.5 rounded-lg border border-slate-200/80 hover:bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors cursor-pointer"
+                                    className="p-1.5 rounded-full border border-[#dccaf7]/80 hover:bg-[#f7f2fe] text-[#675f80] hover:text-[#430f7a] transition-colors cursor-pointer"
                                 >
                                     <ChevronLeft className={`w-4 h-4 transition-transform ${isSidebarCollapsed ? "rotate-180" : ""}`} />
                                 </button>
@@ -918,11 +1062,11 @@ export function ConsultantDashboard() {
                                 {navSections.map((section, sIdx) => (
                                     <div key={sIdx} className="space-y-1">
                                         {!isSidebarCollapsed && (
-                                            <h5 className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 px-3.5 py-1">
+                                            <h5 className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#675f80]/75 px-3.5 py-1">
                                                 {section.title}
                                             </h5>
                                         )}
-                                        <div className="space-y-0.5">
+                                        <div className="space-y-1">
                                             {section.items.map(item => {
                                                 const isActive = activeTab === item.id;
                                                 const IconComp = item.icon;
@@ -940,26 +1084,26 @@ export function ConsultantDashboard() {
                                                             }
                                                         }}
                                                         title={item.label}
-                                                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-bold transition-all cursor-pointer ${
+                                                        className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13px] font-bold transition-all duration-200 cursor-pointer ${
                                                             isActive
-                                                                ? "bg-emerald-50 text-emerald-900 font-bold border border-emerald-200/80 shadow-2xs"
-                                                                : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80"
+                                                                ? "bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white shadow-[0_10px_22px_-8px_rgba(88,29,181,0.5)]"
+                                                                : "text-[#4b4268] hover:text-[#430f7a] hover:bg-[#f7f2fe]"
                                                         }`}
                                                     >
                                                         <div className="flex items-center gap-3 min-w-0">
-                                                            <IconComp className={`w-4.5 h-4.5 shrink-0 ${isActive ? "text-emerald-700 stroke-[2.2]" : "text-slate-500 stroke-[1.8]"}`} />
+                                                            <IconComp className={`w-4.5 h-4.5 shrink-0 ${isActive ? "text-[#00c985] stroke-[2.2]" : "text-[#675f80] stroke-[1.8]"}`} />
                                                             {!isSidebarCollapsed && <span className="truncate">{item.label}</span>}
                                                         </div>
                                                         {!isSidebarCollapsed && (
                                                             item.count !== undefined ? (
-                                                                <span className={`text-[10px] font-black px-2 py-0.5 rounded-md min-w-[20px] text-center ${
-                                                                    isActive ? "bg-emerald-100/90 text-emerald-800" : "bg-slate-100 text-slate-600"
+                                                                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full min-w-[22px] text-center ${
+                                                                    isActive ? "bg-white/20 text-white" : "bg-[#f7f2fe] text-[#430f7a]"
                                                                 }`}>
                                                                     {item.count}
                                                                 </span>
                                                             ) : item.badge ? (
-                                                                <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-md ${
-                                                                    isActive ? "bg-emerald-100/90 text-emerald-800" : (item.badgeColor || 'bg-slate-100 text-slate-700')
+                                                                <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                                                    isActive ? "bg-white/20 text-white border border-white/20" : (item.badgeColor || 'bg-[#f7f2fe] text-[#430f7a]')
                                                                 }`}>
                                                                     {item.badge}
                                                                 </span>
@@ -975,10 +1119,10 @@ export function ConsultantDashboard() {
                         </div>
 
                         {/* Pinned Bottom Actions */}
-                        <div className="p-4 border-t border-slate-100 bg-white shrink-0">
+                        <div className="p-4 border-t border-[#f7f2fe] bg-white/80 shrink-0">
                             <button
                                 onClick={handleLogout}
-                                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-all cursor-pointer group"
+                                className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 transition-all cursor-pointer group"
                             >
                                 <LogOut className="w-4.5 h-4.5 shrink-0 transition-transform group-hover:-translate-x-0.5" />
                                 {!isSidebarCollapsed && <span className="text-[13px]">Logout</span>}
@@ -989,12 +1133,12 @@ export function ConsultantDashboard() {
 
                 {/* Mobile Drawer Navigation */}
                 <div className={`fixed inset-0 z-[100] lg:hidden transition-all duration-300 ${isMobileSidebarOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
-                    <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={() => setIsMobileSidebarOpen(false)} />
+                    <div className="absolute inset-0 bg-[#1b1233]/50 backdrop-blur-xs" onClick={() => setIsMobileSidebarOpen(false)} />
                     <aside className={`absolute top-0 left-0 w-72 h-full bg-white shadow-2xl flex flex-col justify-between p-4 transform transition-transform duration-300 overflow-y-auto ${isMobileSidebarOpen ? "translate-x-0" : "-translate-x-full"}`}>
                         <div className="space-y-4">
-                            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <div className="flex items-center justify-between pb-3 border-b border-[#f7f2fe]">
                                 <img src="/logo.png?v=17" alt="Abroad Zen Logo" className="h-9 sm:h-10 max-h-[42px] w-auto object-contain" />
-                                <button onClick={() => setIsMobileSidebarOpen(false)} className="p-1 rounded-lg hover:bg-slate-100 text-slate-500">
+                                <button onClick={() => setIsMobileSidebarOpen(false)} className="p-1.5 rounded-full hover:bg-[#f7f2fe] text-[#675f80]">
                                     <X className="w-5 h-5" />
                                 </button>
                             </div>
@@ -1016,14 +1160,14 @@ export function ConsultantDashboard() {
                                                 }
                                                 setIsMobileSidebarOpen(false);
                                             }}
-                                            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all ${
+                                            className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all ${
                                                 isActive
-                                                    ? "bg-emerald-50 text-emerald-900 font-bold border border-emerald-200/80"
-                                                    : "text-slate-600 hover:bg-slate-100"
+                                                    ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-md"
+                                                    : "text-[#4b4268] hover:bg-[#f7f2fe] hover:text-[#430f7a]"
                                             }`}
                                         >
                                             <div className="flex items-center gap-3">
-                                                <IconComp className={`w-4 h-4 ${isActive ? "text-emerald-700 stroke-[2.2]" : ""}`} />
+                                                <IconComp className={`w-4 h-4 ${isActive ? "text-[#00c985] stroke-[2.2]" : ""}`} />
                                                 <span>{item.label}</span>
                                             </div>
                                         </button>
@@ -1031,7 +1175,7 @@ export function ConsultantDashboard() {
                                 })}
                                 <button
                                     onClick={handleLogout}
-                                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs text-rose-600 hover:bg-rose-50 transition-all mt-4"
+                                    className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-rose-600 hover:bg-rose-50 transition-all mt-4"
                                 >
                                     <LogOut className="w-4 h-4" />
                                     <span>Logout</span>
@@ -1044,126 +1188,178 @@ export function ConsultantDashboard() {
                 {/* Main Content Workspace */}
                 <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden"><div className="max-w-7xl mx-auto space-y-6 w-full">
 
-                    {/* Live Profile Listing Status Banners */}
-                    {activeTab !== "work-permit" && (
-                        isProfileIncomplete ? (
-                        <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs w-full animate-fade-up">
+                    {/* Sub-tab Incomplete Profile Nudge */}
+                    {activeTab !== "work-permit" && activeTab !== "overview" && isProfileIncomplete && (
+                        <div className={`${AZ_CARD} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 w-full animate-fade-up`}>
                             <div className="flex items-start gap-3.5">
-                                <div className="w-10 h-10 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-800 shrink-0 font-black text-lg border border-slate-200">
-                                    👤
+                                <div className="w-10 h-10 rounded-2xl bg-[#f7f2fe] flex items-center justify-center text-[#430f7a] shrink-0 font-black text-lg border border-[#dccaf7]">
+                                    <User className="w-5 h-5" />
                                 </div>
                                 <div>
-                                    <h4 className="text-sm font-extrabold text-slate-900 leading-tight">Complete your consultant profile to get listed</h4>
-                                    <p className="text-xs font-medium text-slate-500 mt-1 leading-relaxed">
-                                        Please fill in your location address, specialization tags, and bio to get publicly listed on Find Experts & start receiving client leads.
+                                    <h4 className="text-sm font-extrabold text-[#1b1233] leading-tight">Complete your consultant profile to get listed</h4>
+                                    <p className="text-xs font-medium text-[#675f80] mt-1 leading-relaxed">
+                                        Add your office address, specialization tags, and bio to appear publicly on Find Experts.
                                     </p>
                                 </div>
                             </div>
                             <button 
                                 onClick={() => setIsEditingProfile(true)}
-                                className="bg-[#420f79] hover:bg-[#340b61] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-[#420f79]/20 active:scale-95 shrink-0 cursor-pointer flex items-center gap-1.5 self-start sm:self-auto"
+                                className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs shrink-0 flex items-center gap-1.5 self-start sm:self-auto`}
                             >
-                                <span>Complete Profile to Get Listed</span>
+                                <span>Complete Profile</span>
                                 <ChevronRight className="w-4 h-4" />
                             </button>
                         </div>
-                    ) : (
-                        <div className="bg-gradient-to-r from-purple-50/90 via-[#420f79]/[0.05] to-purple-50/60 border border-[#420f79]/20 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs w-full animate-fade-up">
-                            <div className="flex items-start gap-3.5">
-                                <div className="w-10 h-10 rounded-2xl bg-[#420f79] text-white flex items-center justify-center shrink-0 font-black text-lg shadow-md shadow-[#420f79]/25">
-                                    ✓
-                                </div>
-                                <div>
-                                    <div className="flex items-center gap-2">
-                                        <h4 className="text-sm font-extrabold text-[#2a0850] leading-tight">Your Agency Profile is Active & Listed Live!</h4>
-                                        <span className="bg-[#420f79] text-white text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider animate-pulse shadow-2xs">🟣 LIVE LISTING</span>
-                                    </div>
-                                    <p className="text-xs font-semibold text-[#420f79]/80 mt-1 leading-relaxed">
-                                        Your profile is published and publicly discoverable by travellers across the Find Experts directory.
-                                    </p>
-                                </div>
-                            </div>
-                            <a 
-                                href="/find-experts"
-                                target="_blank"
-                                rel="noreferrer"
-                                className="bg-[#420f79] hover:bg-[#340b61] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md shadow-[#420f79]/20 shrink-0 flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
-                            >
-                                <span>View Live Listing</span>
-                                <ChevronRight className="w-4 h-4" />
-                            </a>
-                        </div>
-                    ))}
+                    )}
 
-                    {/* 1. TAB: OVERVIEW */}
+                    {/* 1. TAB: OVERVIEW (AbroadZen Landing Page Aesthetic) */}
                     {activeTab === "overview" && (
                         <>
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div>
-                                    <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">Dashboard Overview</h1>
-                                </div>
-                                <div className="relative">
-                                    <button 
-                                        onClick={() => setTimePeriodOpen(!timePeriodOpen)}
-                                        className="bg-white border border-slate-200/90 hover:border-slate-300 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 flex items-center gap-2 shadow-2xs cursor-pointer"
-                                    >
-                                        <span>{timePeriod}</span>
-                                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                                    </button>
-                                    {timePeriodOpen && (
-                                        <div className="absolute right-0 top-full mt-1 bg-white border border-slate-200 rounded-xl shadow-xl py-1 z-50 w-44 font-sans text-xs">
-                                            {["This Month", "Last 7 Days", "Last 30 Days", "This Year"].map(p => (
-                                                <button 
-                                                    key={p} 
-                                                    onClick={() => { setTimePeriod(p); setTimePeriodOpen(false); }}
-                                                    className="w-full text-left px-4 py-2 font-semibold hover:bg-slate-50 text-slate-700"
-                                                >
-                                                    {p}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    )}
-                                </div>
-                            </div>
+                            {/* Unified Landing-Style Hero Welcome Banner */}
+                            <section className="relative overflow-hidden rounded-[28px] bg-white border border-[#dccaf7]/80 shadow-[0_20px_50px_-20px_rgba(67,15,122,0.16)] p-6 sm:p-8">
+                                {/* Subtle Landing Ambient Orbs */}
+                                <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#eee3fc]/70 blur-3xl" />
+                                <div className="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-[#e2f7ee]/80 blur-3xl" />
 
-                            {/* Work Permit Quick Portal Banner Card */}
-                            <div className="bg-gradient-to-r from-[#420f79]/[0.05] via-purple-50/40 to-[#420f79]/[0.03] border border-[#420f79]/20 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div className="flex items-center gap-3.5">
-                                    <div className="w-11 h-11 rounded-xl bg-[#420f79] text-white flex items-center justify-center shadow-md shadow-[#420f79]/20 shrink-0">
+                                <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                                    <div className="space-y-3 max-w-2xl">
+                                        {/* Eyebrow Pill matching index.astro */}
+                                        <div className="flex flex-wrap items-center gap-2.5">
+                                            {isProfileIncomplete ? (
+                                                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-extrabold uppercase tracking-[0.1em] text-amber-800">
+                                                    <span className="w-2 h-2 rounded-full bg-amber-500" />
+                                                    Setup Incomplete · Complete Profile
+                                                </span>
+                                            ) : (
+                                                <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#eee3fc] text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#430f7a]">
+                                                    <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_4px_rgba(0,176,112,0.2)]" />
+                                                    Live Listing · Verified Partner
+                                                </span>
+                                            )}
+                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#f1fbf6] border border-[#00b070]/25 text-[11px] font-bold text-[#008f5a]">
+                                                <ShieldCheck className="w-3.5 h-3.5" /> Escrow Protected
+                                            </span>
+                                        </div>
+
+                                        <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#1b1233] tracking-[-0.03em] leading-[1.15]">
+                                            Grow your practice,{" "}
+                                            <span className="text-[#581db5] italic font-semibold" style={AZ_SERIF_STYLE}>
+                                                {profile.name}
+                                            </span>
+                                        </h1>
+
+                                        <p className="text-xs sm:text-sm font-medium text-[#675f80] leading-relaxed max-w-xl">
+                                            {isProfileIncomplete
+                                                ? "Finish your agency bio, office address, and visa specializations to unlock public discovery across Find Experts."
+                                                : "Your agency is live across AbroadZen. Track inbound visa enquiries, publish work permit offers, and manage escrow cases from one place."}
+                                        </p>
+
+                                        <div className="flex flex-wrap items-center gap-3 pt-1">
+                                            {isProfileIncomplete ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsEditingProfile(true)}
+                                                    className={`${AZ_BTN_PRIMARY} px-6 py-2.5 text-xs inline-flex items-center gap-2`}
+                                                >
+                                                    <span>Complete Profile to Go Live</span>
+                                                    <ChevronRight className="w-4 h-4" />
+                                                </button>
+                                            ) : (
+                                                <a
+                                                    href="/find-experts"
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className={`${AZ_BTN_PRIMARY} px-6 py-2.5 text-xs inline-flex items-center gap-2`}
+                                                >
+                                                    <span>View Live Listing</span>
+                                                    <ArrowUpRight className="w-4 h-4" />
+                                                </a>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => setIsEditingProfile(true)}
+                                                className={`${AZ_BTN_OUTLINE} px-5 py-2.5 text-xs inline-flex items-center gap-1.5`}
+                                            >
+                                                <Edit2 className="w-3.5 h-3.5" />
+                                                <span>Edit Profile</span>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    {/* Right Hero Controls: Time Filter + Mini Readiness Pill */}
+                                    <div className="flex flex-row lg:flex-col items-center lg:items-end justify-between gap-3 shrink-0">
+                                        <div className="relative" ref={timePeriodRef}>
+                                            <button 
+                                                type="button"
+                                                onClick={() => setTimePeriodOpen(!timePeriodOpen)}
+                                                className="bg-white/90 border border-[#dccaf7] hover:border-[#581db5] px-4 py-2 rounded-full text-xs font-bold text-[#1b1233] flex items-center gap-2 shadow-xs cursor-pointer transition-colors"
+                                            >
+                                                <Calendar className="w-3.5 h-3.5 text-[#581db5]" />
+                                                <span>{timePeriod}</span>
+                                                <ChevronDown className={`w-3.5 h-3.5 text-[#675f80] transition-transform ${timePeriodOpen ? "rotate-180" : ""}`} />
+                                            </button>
+                                            {timePeriodOpen && (
+                                                <div className="absolute right-0 top-full mt-2 bg-white border border-[#dccaf7] rounded-2xl shadow-xl py-1.5 z-50 w-44 font-sans text-xs overflow-hidden">
+                                                    {["This Month", "Last 7 Days", "Last 30 Days", "This Year"].map(p => (
+                                                        <button 
+                                                            key={p} 
+                                                            type="button"
+                                                            onClick={() => { setTimePeriod(p); setTimePeriodOpen(false); }}
+                                                            className={`w-full text-left px-4 py-2 font-bold transition-colors cursor-pointer ${timePeriod === p ? "bg-[#f7f2fe] text-[#430f7a]" : "hover:bg-[#f7f2fe]/60 text-[#1b1233]"}`}
+                                                        >
+                                                            {p}
+                                                        </button>
+                                                    ))}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        <div className="hidden sm:flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white/80 border border-[#dccaf7]/70 shadow-2xs text-xs">
+                                            <span className="text-[#675f80] font-semibold">Profile Score:</span>
+                                            <span className="font-black text-[#008f5a]">{profileStrength}%</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* Work Permit & Growth Engine Strip (Clean Flex Layout — Zero Button Clipping) */}
+                            <div className="rounded-[24px] bg-gradient-to-r from-[#f7f2fe] via-white to-[#f1fbf6] border border-[#dccaf7]/80 p-5 shadow-[0_14px_34px_-18px_rgba(67,15,122,0.14)] flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                                <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+                                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#430f7a] to-[#581db5] text-white flex items-center justify-center shadow-md shadow-[#430f7a]/20 shrink-0">
                                         <Briefcase className="w-5 h-5" />
                                     </div>
-                                    <div>
+                                    <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                                            <h3 className="text-sm sm:text-base font-bold text-slate-900">Work Permit Job Offers & Processing</h3>
-                                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${hasWorkPermit ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-[#420f79]/10 text-[#420f79] border-[#420f79]/20'}`}>
+                                            <h3 className="text-sm sm:text-base font-extrabold text-[#1b1233] tracking-tight">Work Permit Job Offers &amp; Processing</h3>
+                                            <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${hasWorkPermit ? 'bg-[#e2f7ee] text-[#008f5a] border-[#00b070]/30' : 'bg-[#eee3fc] text-[#430f7a] border-[#dccaf7]'}`}>
                                                 {hasWorkPermit ? 'Category Active' : 'Available Service'}
                                             </span>
                                         </div>
-                                        <p className="text-xs text-slate-500">
-                                            Post job opportunities abroad, define payment milestones & visa steps, and connect with global talent.
+                                        <p className="text-xs text-[#675f80] font-medium leading-relaxed">
+                                            Publish verified work permit job offers, set escrow milestones, or automate client replies with WhatsApp AI.
                                         </p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
                                     <a
                                         href="/biz/whatsapp"
-                                        className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all active:scale-[0.98] cursor-pointer"
+                                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#00b070] to-[#008f5a] hover:brightness-105 text-white text-xs font-bold shadow-[0_8px_20px_-6px_rgba(0,176,112,0.45)] transition-all hover:-translate-y-0.5 cursor-pointer"
                                     >
                                         <MessageSquare className="w-3.5 h-3.5" />
                                         <span>WhatsApp AI Bot</span>
-                                        <span className="bg-emerald-800 text-white text-[9px] px-1.5 py-0.5 rounded-full font-black">PRO</span>
+                                        <span className="bg-white/20 text-white text-[9px] px-1.5 py-0.5 rounded-full font-black">PRO</span>
                                     </a>
                                     <button
                                         type="button"
                                         onClick={() => setActiveTab("work-permit")}
-                                        className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all shadow-2xs"
+                                        className={`${AZ_BTN_OUTLINE} px-4 py-2.5 text-xs`}
                                     >
                                         Manage Offers
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setActiveTab("work-permit")}
-                                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#420f79] hover:bg-[#340b61] text-white text-xs font-bold shadow-md shadow-[#420f79]/20 transition-all active:scale-[0.98] cursor-pointer"
+                                        className={`${AZ_BTN_PRIMARY} inline-flex items-center gap-1.5 px-4 py-2.5 text-xs`}
                                     >
                                         <Plus className="w-3.5 h-3.5" />
                                         <span>Create Offer</span>
@@ -1171,170 +1367,202 @@ export function ConsultantDashboard() {
                                 </div>
                             </div>
 
-                            {/* Section 1: Dynamic Stat Metric Cards */}
+                            {/* Section 1: Dynamic Landing-Style KPI Cards */}
                             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-                                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:shadow-md transition-all flex flex-col items-center text-center cursor-pointer" onClick={() => setActiveTab("leads")}>
-                                    <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-[#00a896] mb-3">
+                                <div className={`${AZ_CARD_HOVER} p-5 flex flex-col items-center text-center cursor-pointer group`} onClick={() => setActiveTab("leads")}>
+                                    <div className="w-11 h-11 rounded-2xl bg-[#f7f2fe] border border-[#dccaf7] flex items-center justify-center text-[#581db5] mb-3 group-hover:scale-105 transition-transform">
                                         <User className="w-5 h-5" />
                                     </div>
-                                    <span className="text-2xl font-black text-slate-900 leading-tight">{leadsList.length}</span>
-                                    <span className="text-xs font-bold text-slate-500 mt-1">Total Leads</span>
+                                    <span className="text-2xl sm:text-3xl font-black text-[#1b1233] leading-tight tabular-nums">{leadsList.length}</span>
+                                    <span className="text-xs font-bold text-[#675f80] mt-1">Total Leads</span>
                                 </div>
 
-                                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:shadow-md transition-all flex flex-col items-center text-center cursor-pointer" onClick={() => setActiveTab("enquiries")}>
-                                    <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-[#00a896] mb-3">
+                                <div className={`${AZ_CARD_HOVER} p-5 flex flex-col items-center text-center cursor-pointer group`} onClick={() => setActiveTab("enquiries")}>
+                                    <div className="w-11 h-11 rounded-2xl bg-[#e2f7ee] border border-[#00b070]/25 flex items-center justify-center text-[#008f5a] mb-3 group-hover:scale-105 transition-transform">
                                         <MessageSquare className="w-5 h-5" />
                                     </div>
-                                    <span className="text-2xl font-black text-slate-900 leading-tight">{enquiriesList.length}</span>
-                                    <span className="text-xs font-bold text-slate-500 mt-1">New Enquiries</span>
+                                    <span className="text-2xl sm:text-3xl font-black text-[#1b1233] leading-tight tabular-nums">{enquiriesList.length}</span>
+                                    <span className="text-xs font-bold text-[#675f80] mt-1">New Enquiries</span>
                                 </div>
 
-                                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:shadow-md transition-all flex flex-col items-center text-center cursor-pointer" onClick={() => setActiveTab("analytics")}>
-                                    <div className="w-10 h-10 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-[#00a896] mb-3">
+                                <div className={`${AZ_CARD_HOVER} p-5 flex flex-col items-center text-center cursor-pointer group`} onClick={() => setActiveTab("analytics")}>
+                                    <div className="w-11 h-11 rounded-2xl bg-[#f7f2fe] border border-[#dccaf7] flex items-center justify-center text-[#430f7a] mb-3 group-hover:scale-105 transition-transform">
                                         <Eye className="w-5 h-5" />
                                     </div>
-                                    <span className="text-2xl font-black text-slate-900 leading-tight">{typeof window !== "undefined" ? (localStorage.getItem("expert_profileViews") || "0") : "0"}</span>
-                                    <span className="text-xs font-bold text-slate-500 mt-1">Profile Views<br/><span className="text-[10px] font-medium text-slate-400">This Month</span></span>
+                                    <span className="text-2xl sm:text-3xl font-black text-[#1b1233] leading-tight tabular-nums">{profileViewsCount}</span>
+                                    <span className="text-xs font-bold text-[#675f80] mt-1">Profile Views<br/><span className="text-[10px] font-medium text-[#675f80]/75">{timePeriod}</span></span>
                                 </div>
 
-                                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:shadow-md transition-all flex flex-col items-center text-center cursor-pointer" onClick={() => setActiveTab("reviews")}>
-                                    <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-500 mb-3">
+                                <div className={`${AZ_CARD_HOVER} p-5 flex flex-col items-center text-center cursor-pointer group`} onClick={() => setActiveTab("reviews")}>
+                                    <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200/80 flex items-center justify-center text-amber-500 mb-3 group-hover:scale-105 transition-transform">
                                         <Star className="w-5 h-5 fill-amber-400" />
                                     </div>
-                                    <span className="text-2xl font-black text-slate-900 leading-tight">{reviewsList.length > 0 ? "4.5" : "0.0"}</span>
-                                    <span className="text-xs font-bold text-slate-500 mt-1">Avg. Rating</span>
+                                    <span className="text-2xl sm:text-3xl font-black text-[#1b1233] leading-tight tabular-nums">{reviewsList.length > 0 ? "4.5" : "0.0"}</span>
+                                    <span className="text-xs font-bold text-[#675f80] mt-1">Avg. Rating</span>
                                 </div>
 
-                                <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs hover:shadow-md transition-all flex flex-col items-center text-center col-span-2 sm:col-span-1 cursor-pointer" onClick={() => setActiveTab("disputes")}>
-                                    <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-500 mb-3">
+                                <div className={`${AZ_CARD_HOVER} p-5 flex flex-col items-center text-center col-span-2 sm:col-span-1 cursor-pointer group`} onClick={() => setActiveTab("disputes")}>
+                                    <div className="w-11 h-11 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-center justify-center text-rose-500 mb-3 group-hover:scale-105 transition-transform">
                                         <AlertTriangle className="w-5 h-5" />
                                     </div>
-                                    <span className="text-2xl font-black text-slate-900 leading-tight">{disputesList.length}</span>
-                                    <span className="text-xs font-bold text-slate-500 mt-1">Ongoing Disputes</span>
+                                    <span className="text-2xl sm:text-3xl font-black text-[#1b1233] leading-tight tabular-nums">{disputesList.length}</span>
+                                    <span className="text-xs font-bold text-[#675f80] mt-1">Ongoing Disputes</span>
                                 </div>
                             </div>
 
-                            {/* Section 2: Middle Row 1 */}
+                            {/* Section 2: Analytics + Recent Enquiries + Dynamic Profile Strength */}
                             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                                <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
-                                    <div className="flex items-center justify-between">
-                                        <h3 className="text-sm font-extrabold text-slate-900">Leads & Enquiries Activity</h3>
-                                        <div className="flex items-center gap-3 text-[10.5px] font-bold">
-                                            <span className="flex items-center gap-1.5 text-cyan-600"><span className="w-2 h-2 rounded-full bg-cyan-500" /> Enquiries</span>
-                                            <span className="flex items-center gap-1.5 text-indigo-600"><span className="w-2 h-2 rounded-full bg-indigo-500" /> Qualified Leads</span>
+                                <div className={`lg:col-span-5 ${AZ_CARD} p-6 space-y-4`}>
+                                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                                        <h3 className="text-sm font-extrabold text-[#1b1233] tracking-tight">Leads &amp; Enquiries Activity</h3>
+                                        <div className="flex items-center gap-3 text-[11px] font-bold">
+                                            <span className="flex items-center gap-1.5 text-[#008f5a]"><span className="w-2 h-2 rounded-full bg-[#00b070]" /> Enquiries</span>
+                                            <span className="flex items-center gap-1.5 text-[#581db5]"><span className="w-2 h-2 rounded-full bg-[#581db5]" /> Qualified Leads</span>
                                         </div>
                                     </div>
 
-                                    <div className="h-44 w-full relative pt-2 flex flex-col items-center justify-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50">
-                                        <BarChart3 className="w-8 h-8 text-slate-300 mb-1" />
-                                        <p className="text-xs font-bold text-slate-600">Activity Analytics Live</p>
-                                        <p className="text-[11px] text-slate-400 font-medium mt-0.5">Line chart updates automatically as leads & enquiries grow.</p>
+                                    <div className="h-44 w-full relative overflow-hidden flex flex-col items-center justify-center border border-[#dccaf7]/70 rounded-2xl bg-gradient-to-b from-[#f7f2fe]/55 to-[#f1fbf6]/45 p-4 text-center">
+                                        <svg className="absolute bottom-0 inset-x-0 w-full h-24 opacity-45 pointer-events-none" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+                                            <path d="M0 78 C 60 66, 110 74, 170 50 C 230 28, 290 48, 400 22 L 400 90 L 0 90 Z" fill="#eee3fc" />
+                                            <path d="M0 78 C 60 66, 110 74, 170 50 C 230 28, 290 48, 400 22" fill="none" stroke="#581db5" strokeWidth="2.5" strokeDasharray="4 4" />
+                                            <path d="M0 84 C 80 80, 150 64, 220 68 C 300 72, 340 44, 400 38" fill="none" stroke="#00b070" strokeWidth="2.5" />
+                                        </svg>
+                                        <div className="relative z-10 flex flex-col items-center">
+                                            <div className="w-9 h-9 rounded-full bg-white border border-[#dccaf7] flex items-center justify-center text-[#581db5] shadow-2xs mb-2">
+                                                <BarChart3 className="w-4 h-4" />
+                                            </div>
+                                            <p className="text-xs font-extrabold text-[#1b1233]">Activity Tracking Ready</p>
+                                            <p className="text-[11px] text-[#675f80] font-medium mt-0.5 max-w-[240px]">Real-time trend plots appear automatically once enquiries &amp; leads come in.</p>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+                                <div className={`lg:col-span-4 ${AZ_CARD} p-6 space-y-4 flex flex-col justify-between`}>
                                     <div className="flex items-center justify-between">
-                                        <h3 className="text-sm font-extrabold text-slate-900">Recent Enquiries</h3>
-                                        <button onClick={() => setActiveTab("enquiries")} className="text-xs font-bold text-[#00a896] hover:underline">View All</button>
+                                        <h3 className="text-sm font-extrabold text-[#1b1233] tracking-tight">Recent Enquiries</h3>
+                                        <button onClick={() => setActiveTab("enquiries")} className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] hover:underline cursor-pointer">View All</button>
                                     </div>
 
                                     {enquiriesList.length > 0 ? (
-                                        <div className="space-y-3">
-                                            {enquiriesList.map((enq, idx) => (
-                                                <div key={idx} className="flex items-center justify-between p-2.5 rounded-xl hover:bg-slate-50 transition-colors border border-slate-100">
-                                                    <div>
-                                                        <h4 className="text-xs font-extrabold text-slate-900">{enq.name}</h4>
-                                                        <span className="text-[10px] font-medium text-slate-400">{enq.visa}</span>
+                                        <div className="space-y-2.5">
+                                            {enquiriesList.slice(0, 4).map((enq, idx) => (
+                                                <div key={idx} className="flex items-center justify-between p-3 rounded-2xl bg-[#f7f2fe]/50 hover:bg-[#f7f2fe] transition-colors border border-[#dccaf7]/60">
+                                                    <div className="min-w-0">
+                                                        <h4 className="text-xs font-extrabold text-[#1b1233] truncate">{enq.name}</h4>
+                                                        <span className="text-[11px] font-medium text-[#675f80] block truncate">{enq.visa}</span>
                                                     </div>
-                                                    <span className="bg-amber-500 text-white text-[9.5px] font-extrabold px-2.5 py-0.5 rounded-md">New</span>
+                                                    <span className="bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/25 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0">New</span>
                                                 </div>
                                             ))}
                                         </div>
                                     ) : (
-                                        <div className="p-6 text-center border border-dashed border-slate-200 rounded-xl bg-slate-50/50 space-y-1">
-                                            <p className="text-xs font-bold text-slate-600">No Recent Enquiries Yet</p>
-                                            <p className="text-[11px] text-slate-400 font-medium">Inquiries submitted on your listing will appear here.</p>
+                                        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center border border-[#dccaf7]/60 rounded-2xl bg-[#f7f2fe]/35 space-y-2.5">
+                                            <div className="w-9 h-9 rounded-full bg-white border border-[#dccaf7] flex items-center justify-center text-[#00b070]">
+                                                <MessageSquare className="w-4 h-4" />
+                                            </div>
+                                            <div>
+                                                <p className="text-xs font-extrabold text-[#1b1233]">No Recent Enquiries Yet</p>
+                                                <p className="text-[11px] text-[#675f80] font-medium mt-0.5">Promote a classified offer to get faster inbound queries.</p>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setActiveTab("classifieds")}
+                                                className="text-[11px] font-bold text-[#430f7a] bg-white px-3.5 py-1.5 rounded-full border border-[#dccaf7] hover:border-[#581db5] transition-colors cursor-pointer"
+                                            >
+                                                + Post Classified Offer
+                                            </button>
                                         </div>
                                     )}
                                 </div>
 
-                                <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between items-center text-center">
-                                    <div className="w-full text-left">
-                                        <h3 className="text-sm font-extrabold text-slate-900">Profile Strength</h3>
+                                <div className={`lg:col-span-3 ${AZ_CARD} p-6 flex flex-col justify-between items-center text-center`}>
+                                    <div className="w-full flex items-center justify-between">
+                                        <h3 className="text-sm font-extrabold text-[#1b1233] tracking-tight">Profile Strength</h3>
+                                        <span className="text-[10px] font-bold text-[#581db5] bg-[#f7f2fe] px-2 py-0.5 rounded-full">Live</span>
                                     </div>
 
                                     <div className="relative w-28 h-28 my-2 flex items-center justify-center">
                                         <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
+                                            <defs>
+                                                <linearGradient id="azStrengthGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                                                    <stop offset="0%" stopColor="#00b070" />
+                                                    <stop offset="100%" stopColor="#581db5" />
+                                                </linearGradient>
+                                            </defs>
                                             <path
-                                                className="text-slate-100"
+                                                className="text-[#eee3fc]"
                                                 strokeWidth="3.5"
                                                 stroke="currentColor"
                                                 fill="none"
                                                 d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                                             />
                                             <path
-                                                className="text-[#00a896]"
-                                                strokeDasharray="85, 100"
+                                                stroke="url(#azStrengthGrad)"
+                                                strokeDasharray={`${profileStrength}, 100`}
                                                 strokeWidth="3.5"
                                                 strokeLinecap="round"
-                                                stroke="currentColor"
                                                 fill="none"
                                                 d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"
                                             />
                                         </svg>
-                                        <span className="absolute text-xl font-black text-slate-900">85%</span>
+                                        <span className="absolute text-xl font-black text-[#1b1233] tabular-nums">{profileStrength}%</span>
                                     </div>
 
                                     <div className="space-y-1">
-                                        <span className="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 inline-block">Excellent</span>
-                                        <p className="text-[11px] font-medium text-slate-500 max-w-[180px] mx-auto">Profile details verified.</p>
+                                        <span className={`text-xs font-extrabold px-3 py-0.5 rounded-full border inline-block ${profileStrength >= 80 ? "text-[#008f5a] bg-[#e2f7ee] border-[#00b070]/30" : "text-[#430f7a] bg-[#f7f2fe] border-[#dccaf7]"}`}>
+                                            {profileStrength >= 85 ? "Excellent" : profileStrength >= 65 ? "Good" : "Add Details"}
+                                        </span>
+                                        <p className="text-[11px] font-medium text-[#675f80] max-w-[180px] mx-auto">
+                                            {profileStrength >= 85 ? "Agency details verified & live." : "Complete bio & license for top rank."}
+                                        </p>
                                     </div>
 
-                                    <button onClick={() => setIsEditingProfile(true)} className="text-xs font-bold text-[#00a896] hover:underline flex items-center gap-1 mt-2">
+                                    <button onClick={() => setIsEditingProfile(true)} className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] hover:underline flex items-center gap-1 mt-2 cursor-pointer">
                                         <span>Edit Profile</span>
                                         <span>&rarr;</span>
                                     </button>
                                 </div>
                             </div>
 
-
-
-                            {/* Section 4: Business Details Footer Card */}
-                            <div className="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-6 shadow-2xs space-y-4">
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                                    <h3 className="text-sm font-extrabold text-slate-900">Business Details</h3>
-                                    <button onClick={() => setIsEditingProfile(true)} className="text-xs font-bold text-[#00a896] hover:underline flex items-center gap-1">
+                            {/* Section 4: Business Details Summary Card */}
+                            <div className={`${AZ_CARD} p-6 space-y-4`}>
+                                <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-3.5">
+                                    <div className="flex items-center gap-2">
+                                        <Building2 className="w-4 h-4 text-[#581db5]" />
+                                        <h3 className="text-sm font-extrabold text-[#1b1233] tracking-tight">Business Details</h3>
+                                    </div>
+                                    <button onClick={() => setIsEditingProfile(true)} className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] hover:underline flex items-center gap-1 cursor-pointer">
                                         <Edit2 className="w-3.5 h-3.5" /> Edit Details
                                     </button>
                                 </div>
 
-                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 text-xs">
+                                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5 text-xs">
                                     <div>
-                                        <div className="flex items-center gap-1.5">
-                                            <span className="font-extrabold text-slate-900">{profile.name}</span>
-                                            <span className="bg-emerald-50 text-emerald-700 text-[10px] font-extrabold px-1.5 py-0.2 rounded border border-emerald-200">✔ Verified</span>
+                                        <div className="flex items-center gap-1.5 flex-wrap">
+                                            <span className="font-extrabold text-[#1b1233]">{profile.name}</span>
+                                            <span className="bg-[#e2f7ee] text-[#008f5a] text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-[#00b070]/25">✔ Verified</span>
                                         </div>
-                                        <span className="text-slate-500 font-medium mt-0.5 block">{profile.city}</span>
+                                        <span className="text-[#675f80] font-medium mt-1 block">{profile.city}</span>
                                     </div>
 
                                     <div>
-                                        <span className="text-slate-400 font-bold block text-[10.5px]">Agency Type</span>
-                                        <span className="font-extrabold text-slate-900 block mt-0.5">{profile.role}</span>
+                                        <span className="text-[#675f80] font-bold block text-[10.5px] uppercase tracking-wider">Agency Type</span>
+                                        <span className="font-extrabold text-[#1b1233] block mt-1">{profile.role}</span>
                                     </div>
 
                                     <div>
-                                        <span className="text-slate-400 font-bold block text-[10.5px]">Countries Covered</span>
-                                        <span className="font-extrabold text-slate-900 block mt-0.5">{profile.countries}</span>
+                                        <span className="text-[#675f80] font-bold block text-[10.5px] uppercase tracking-wider">Countries Covered</span>
+                                        <span className="font-extrabold text-[#1b1233] block mt-1">{profile.countries || "Worldwide"}</span>
                                     </div>
 
                                     <div>
-                                        <span className="text-slate-400 font-bold block text-[10.5px]">Specializations</span>
-                                        <span className="font-extrabold text-slate-900 block mt-0.5 truncate">{profile.specializations}</span>
+                                        <span className="text-[#675f80] font-bold block text-[10.5px] uppercase tracking-wider">Specializations</span>
+                                        <span className="font-extrabold text-[#1b1233] block mt-1 truncate">{profile.specializations || "Visa & Immigration"}</span>
                                     </div>
                                 </div>
 
-                                <div className="border-t border-slate-100 pt-3 text-center text-xs font-semibold text-slate-500">
-                                    Need help? Visit our <button onClick={() => setActiveTab("help")} className="text-[#00a896] font-bold hover:underline">Help Center</button> or <button onClick={() => setActiveTab("help")} className="text-[#00a896] font-bold hover:underline">Contact Support</button>
+                                <div className="border-t border-[#f7f2fe] pt-3.5 text-center text-xs font-semibold text-[#675f80]">
+                                    Need help? Visit our <button onClick={() => setActiveTab("help")} className="text-[#581db5] font-bold hover:underline cursor-pointer">Help Center</button> or <button onClick={() => setActiveTab("help")} className="text-[#008f5a] font-bold hover:underline cursor-pointer">Contact Support</button>
                                 </div>
                             </div>
                         </>
@@ -1350,42 +1578,42 @@ export function ConsultantDashboard() {
                     {activeTab === "profile" && (
                         <div className="space-y-6">
                             {/* Header Bar */}
-                            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div className={`${AZ_CARD} p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Profile & Business Details</h2>
-                                    <p className="text-xs font-medium text-slate-500 mt-0.5">Review and manage your registered agency profile, contact information, office address, and service categories</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Profile &amp; Business Details</h2>
+                                    <p className="text-xs font-medium text-[#675f80] mt-0.5">Review and manage your registered agency profile, contact information, office address, and service categories</p>
                                 </div>
                                 <button 
                                     onClick={() => setIsEditingProfile(true)} 
-                                    className="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm flex items-center gap-2 shrink-0 cursor-pointer transition-all active:scale-95"
+                                    className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs flex items-center gap-2 shrink-0`}
                                 >
                                     <Edit2 className="w-3.5 h-3.5" /> 
-                                    <span>Edit Profile & Business</span>
+                                    <span>Edit Profile &amp; Business</span>
                                 </button>
                             </div>
 
                             {/* Main Agency Profile Card */}
-                            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-5">
+                            <div className={`${AZ_CARD} p-6 space-y-5`}>
                                 <div className="flex flex-col sm:flex-row gap-5 items-start">
                                     {profile.image && !profile.image.includes("unsplash.com") ? (
-                                        <img src={profile.image} alt={profile.name} className="w-20 h-20 rounded-2xl object-cover border-2 border-slate-200 shadow-sm shrink-0" />
+                                        <img src={profile.image} alt={profile.name} className="w-20 h-20 rounded-2xl object-cover border-2 border-[#dccaf7] shadow-sm shrink-0" />
                                     ) : (
-                                        <div className="w-20 h-20 rounded-2xl bg-[#00A86B] text-white text-3xl font-black flex items-center justify-center border-2 border-teal-200 shadow-sm shrink-0">
+                                        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#00b070] to-[#008f5a] text-white text-3xl font-black flex items-center justify-center border-2 border-[#e2f7ee] shadow-sm shrink-0">
                                             {(profile.name || "E").charAt(0).toUpperCase()}
                                         </div>
                                     )}
                                     <div className="space-y-2 flex-1">
                                         <div className="flex flex-wrap items-center gap-2.5">
-                                            <h3 className="text-lg sm:text-xl font-black text-slate-900">{profile.name}</h3>
-                                            <span className="bg-emerald-50 text-emerald-700 text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-emerald-200">✔ Verified Agency</span>
+                                            <h3 className="text-lg sm:text-xl font-black text-[#1b1233]">{profile.name}</h3>
+                                            <span className="bg-[#e2f7ee] text-[#008f5a] text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-[#00b070]/25">✔ Verified Agency</span>
                                             {profile.serviceCategory && (
-                                                <span className="bg-blue-50 text-blue-700 text-xs font-bold px-2.5 py-0.5 rounded-full border border-blue-200 capitalize">
+                                                <span className="bg-[#eee3fc] text-[#430f7a] text-xs font-bold px-2.5 py-0.5 rounded-full border border-[#dccaf7] capitalize">
                                                     {profile.serviceCategory.replace(/_/g, " ")}
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="text-xs font-bold text-[#00a896]">{profile.role} • {profile.cityName || profile.city}</p>
-                                        <p className="text-xs text-slate-600 leading-relaxed font-medium pt-1">
+                                        <p className="text-xs font-bold text-[#581db5]">{profile.role} • {profile.cityName || profile.city}</p>
+                                        <p className="text-xs text-[#675f80] leading-relaxed font-medium pt-1">
                                             {profile.bio || "Licensed immigration & visa consultant helping clients with study, work, and migration visas."}
                                         </p>
                                     </div>
@@ -1518,14 +1746,14 @@ export function ConsultantDashboard() {
                             </div>
 
                             {/* Bottom Helper / Update Callout */}
-                            <div className="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <div className="relative overflow-hidden bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] rounded-[24px] p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 shadow-[0_16px_40px_-14px_rgba(67,15,122,0.5)]">
                                 <div>
                                     <h4 className="text-sm font-extrabold">Need to update your agency details or add licenses?</h4>
-                                    <p className="text-xs text-slate-300 mt-1">All changes made to your business profile sync instantly across client inquiries and directories.</p>
+                                    <p className="text-xs text-white/80 mt-1">All changes made to your business profile sync instantly across client inquiries and directories.</p>
                                 </div>
                                 <button 
                                     onClick={() => setIsEditingProfile(true)}
-                                    className="bg-white hover:bg-slate-100 text-slate-900 px-5 py-2.5 rounded-xl text-xs font-extrabold shrink-0 shadow-sm transition-all cursor-pointer"
+                                    className="bg-white hover:bg-[#f7f2fe] text-[#430f7a] px-6 py-2.5 rounded-full text-xs font-extrabold shrink-0 shadow-sm transition-all cursor-pointer"
                                 >
                                     Update Details Now
                                 </button>
@@ -1535,13 +1763,13 @@ export function ConsultantDashboard() {
 
                     {/* 3. TAB: LEADS */}
                     {activeTab === "leads" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Client Leads Manager ({leadsList.length} Active Leads)</h2>
-                                    <p className="text-xs font-medium text-slate-500">Track and convert prospective visa applicants & consultation leads</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Client Leads Manager ({leadsList.length} Active Leads)</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Track and convert prospective visa applicants &amp; consultation leads</p>
                                 </div>
-                                <button onClick={() => setIsAddingLead(true)} className="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                                <button onClick={() => setIsAddingLead(true)} className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs inline-flex items-center gap-1.5 self-start sm:self-auto`}>
                                     <Plus className="w-4 h-4" /> Add New Lead
                                 </button>
                             </div>
@@ -1550,32 +1778,32 @@ export function ConsultantDashboard() {
                                 <div className="overflow-x-auto">
                                     <table className="w-full text-left text-xs">
                                         <thead>
-                                            <tr className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-extrabold">
-                                                <th className="p-3">Client Name</th>
+                                            <tr className="bg-[#f7f2fe]/80 border-b border-[#dccaf7]/70 text-[#430f7a] uppercase font-extrabold">
+                                                <th className="p-3 rounded-tl-xl">Client Name</th>
                                                 <th className="p-3">Visa Type</th>
                                                 <th className="p-3">Destination</th>
                                                 <th className="p-3">Contact</th>
                                                 <th className="p-3">Status</th>
-                                                <th className="p-3 text-right">Action</th>
+                                                <th className="p-3 text-right rounded-tr-xl">Action</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-slate-100">
+                                        <tbody className="divide-y divide-[#f7f2fe]">
                                             {leadsList.map((lead) => (
-                                                <tr key={lead.id} className="hover:bg-slate-50 font-semibold">
-                                                    <td className="p-3 font-extrabold text-slate-900">{lead.name}</td>
-                                                    <td className="p-3 text-slate-700">{lead.visa}</td>
-                                                    <td className="p-3 text-slate-900 font-bold">{lead.country}</td>
-                                                    <td className="p-3 text-slate-600">{lead.phone}</td>
+                                                <tr key={lead.id} className="hover:bg-[#f7f2fe]/40 font-semibold transition-colors">
+                                                    <td className="p-3 font-extrabold text-[#1b1233]">{lead.name}</td>
+                                                    <td className="p-3 text-[#4b4268]">{lead.visa}</td>
+                                                    <td className="p-3 text-[#1b1233] font-bold">{lead.country}</td>
+                                                    <td className="p-3 text-[#675f80]">{lead.phone}</td>
                                                     <td className="p-3">
-                                                        <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-extrabold ${lead.status === "New" ? "bg-amber-500 text-white" : lead.status === "Contacted" ? "bg-blue-100 text-blue-700" : lead.status === "Qualified" ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>
+                                                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${lead.status === "New" ? "bg-amber-500 text-white" : lead.status === "Contacted" ? "bg-[#eee3fc] text-[#430f7a]" : lead.status === "Qualified" ? "bg-[#e2f7ee] text-[#008f5a]" : "bg-slate-100 text-slate-600"}`}>
                                                             {lead.status}
                                                         </span>
                                                     </td>
                                                     <td className="p-3 text-right space-x-2">
-                                                        <button onClick={() => { setActiveChatClient(lead.name); setActiveTab("messages"); }} className="bg-slate-900 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-[#008f80]">
+                                                        <button onClick={() => { setActiveChatClient(lead.name); setActiveTab("messages"); }} className="bg-[#430f7a] hover:bg-[#581db5] text-white px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors cursor-pointer">
                                                             Chat
                                                         </button>
-                                                        <button onClick={() => handleDeleteLead(lead.id)} className="text-rose-600 hover:underline text-xs">
+                                                        <button onClick={() => handleDeleteLead(lead.id)} className="text-rose-600 hover:underline text-xs cursor-pointer">
                                                             Delete
                                                         </button>
                                                     </td>
@@ -1585,11 +1813,11 @@ export function ConsultantDashboard() {
                                     </table>
                                 </div>
                             ) : (
-                                <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-3">
-                                    <Users className="w-10 h-10 text-slate-300 mx-auto" />
-                                    <h3 className="text-base font-extrabold text-slate-800">No Client Leads Found</h3>
-                                    <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Add your client leads to start tracking consultation requests and visa application stages.</p>
-                                    <button onClick={() => setIsAddingLead(true)} className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md">
+                                <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
+                                    <Users className="w-10 h-10 text-[#9a6bdc] mx-auto" />
+                                    <h3 className="text-base font-extrabold text-[#1b1233]">No Client Leads Found</h3>
+                                    <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">Add your client leads to start tracking consultation requests and visa application stages.</p>
+                                    <button onClick={() => setIsAddingLead(true)} className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs`}>
                                         + Add New Lead
                                     </button>
                                 </div>
@@ -1599,31 +1827,31 @@ export function ConsultantDashboard() {
 
                     {/* 4. TAB: ENQUIRIES */}
                     {activeTab === "enquiries" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Client Enquiries ({enquiriesList.length})</h2>
-                                    <p className="text-xs font-medium text-slate-500">Incoming inquiries submitted from your Abroad Zen listing</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Client Enquiries ({enquiriesList.length})</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Incoming inquiries submitted from your Abroad Zen listing</p>
                                 </div>
                             </div>
 
                             {enquiriesList.length > 0 ? (
                                 <div className="grid grid-cols-1 gap-4">
                                     {enquiriesList.map((enq, i) => (
-                                        <div key={i} className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                                        <div key={i} className="p-4 bg-[#f7f2fe]/45 border border-[#dccaf7]/70 rounded-2xl space-y-2">
                                             <div className="flex items-center justify-between">
-                                                <span className="font-extrabold text-sm text-slate-900">{enq.name}</span>
-                                                <span className="text-xs font-medium text-slate-400">{enq.time}</span>
+                                                <span className="font-extrabold text-sm text-[#1b1233]">{enq.name}</span>
+                                                <span className="text-xs font-medium text-[#675f80]">{enq.time || enq.date}</span>
                                             </div>
-                                            <p className="text-xs font-medium text-slate-700">{enq.text}</p>
+                                            <p className="text-xs font-medium text-[#4b4268]">{enq.text || enq.message}</p>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-3">
-                                    <MessageSquare className="w-10 h-10 text-slate-300 mx-auto" />
-                                    <h3 className="text-base font-extrabold text-slate-800">No Client Enquiries Yet</h3>
-                                    <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">When prospective clients send inquiries from your Abroad Zen listing, they will appear here in real-time.</p>
+                                <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
+                                    <MessageSquare className="w-10 h-10 text-[#9a6bdc] mx-auto" />
+                                    <h3 className="text-base font-extrabold text-[#1b1233]">No Client Enquiries Yet</h3>
+                                    <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">When prospective clients send inquiries from your Abroad Zen listing, they will appear here in real-time.</p>
                                 </div>
                             )}
                         </div>
@@ -1631,27 +1859,27 @@ export function ConsultantDashboard() {
 
                     {/* 5. TAB: MY SERVICES */}
                     {activeTab === "services" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Service Packages & Escrow Rates</h2>
-                                    <p className="text-xs font-medium text-slate-500">Configure consultation prices and milestone services</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Service Packages &amp; Escrow Rates</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Configure consultation prices and milestone services</p>
                                 </div>
-                                <button onClick={() => triggerToast("Added new service package!")} className="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold">
+                                <button onClick={() => triggerToast("Added new service package!")} className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs self-start sm:self-auto`}>
                                     + Add New Package
                                 </button>
                             </div>
 
                             <div className="space-y-3">
                                 {servicesList.map(s => (
-                                    <div key={s.id} className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
+                                    <div key={s.id} className="flex items-center justify-between p-4 bg-[#f7f2fe]/45 rounded-2xl border border-[#dccaf7]/70">
                                         <div className="flex items-center gap-3">
-                                            <div className={`w-3 h-3 rounded-full ${s.active ? "bg-emerald-500" : "bg-slate-300"}`} />
-                                            <span className="text-xs font-bold text-slate-800">{s.name}</span>
+                                            <div className={`w-3 h-3 rounded-full ${s.active ? "bg-[#00b070]" : "bg-slate-300"}`} />
+                                            <span className="text-xs font-bold text-[#1b1233]">{s.name}</span>
                                         </div>
                                         <div className="flex items-center gap-4">
-                                            <span className="font-black text-sm text-slate-900">{s.price}</span>
-                                            <button onClick={() => triggerToast(`Editing ${s.name}...`)} className="text-xs text-[#00a896] font-bold hover:underline">Edit</button>
+                                            <span className="font-black text-sm text-[#1b1233]">{s.price}</span>
+                                            <button onClick={() => triggerToast(`Editing ${s.name}...`)} className="text-xs text-[#581db5] font-bold hover:underline cursor-pointer">Edit</button>
                                         </div>
                                     </div>
                                 ))}
@@ -1671,15 +1899,15 @@ export function ConsultantDashboard() {
                                 }}
                             />
                         ) : (
-                            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                                <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                            <div className={`${AZ_CARD} p-6 space-y-6`}>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-4">
                                     <div>
-                                        <h2 className="text-xl font-extrabold text-slate-900">My Active Classifieds & Offers ({classifiedsList.length})</h2>
-                                        <p className="text-xs font-medium text-slate-500">Manage public listings shown on Abroad Zen homepage</p>
+                                        <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">My Active Classifieds &amp; Offers ({classifiedsList.length})</h2>
+                                        <p className="text-xs font-medium text-[#675f80]">Manage public listings shown on Abroad Zen homepage</p>
                                     </div>
                                     <button 
                                         onClick={() => setClassifiedsViewMode("form")} 
-                                        className="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all cursor-pointer"
+                                        className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs flex items-center gap-1.5 self-start sm:self-auto`}
                                     >
                                         <Plus className="w-4 h-4" /> Post New Classified Ad
                                     </button>
@@ -1688,18 +1916,18 @@ export function ConsultantDashboard() {
                                 {classifiedsList.length > 0 ? (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                                         {classifiedsList.map(ad => (
-                                            <div key={ad.id} className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-2xs p-4 space-y-3">
+                                            <div key={ad.id} className={`${AZ_CARD_HOVER} p-4 space-y-3`}>
                                                 <div className="flex items-center justify-between">
-                                                    <span className="bg-slate-900 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">{ad.category}</span>
+                                                    <span className="bg-[#430f7a] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">{ad.category}</span>
                                                     {ad.type === "premium" && (
-                                                        <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold px-2 py-0.5 rounded-md">
+                                                        <span className="bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
                                                             👑 Premium
                                                         </span>
                                                     )}
                                                 </div>
-                                                <h4 className="text-sm font-extrabold text-slate-900 line-clamp-2">{ad.title}</h4>
-                                                <p className="text-xs font-bold text-[#00a896]">Price: {ad.price}</p>
-                                                <div className="flex justify-between items-center text-xs text-slate-500 font-bold border-t pt-2">
+                                                <h4 className="text-sm font-extrabold text-[#1b1233] line-clamp-2">{ad.title}</h4>
+                                                <p className="text-xs font-bold text-[#008f5a]">Price: {ad.price}</p>
+                                                <div className="flex justify-between items-center text-xs text-[#675f80] font-bold border-t border-[#f7f2fe] pt-2">
                                                     <span>👁 {ad.views || 0} Views</span>
                                                     <button onClick={() => handleDeleteAd(ad.id)} className="text-rose-600 hover:underline cursor-pointer">Delete</button>
                                                 </div>
@@ -1707,13 +1935,13 @@ export function ConsultantDashboard() {
                                         ))}
                                     </div>
                                 ) : (
-                                    <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-3">
-                                        <LayoutGrid className="w-10 h-10 text-slate-300 mx-auto" />
-                                        <h3 className="text-base font-extrabold text-slate-800">No Active Classified Ads</h3>
-                                        <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">Create and publish study visa, job permit, or consultancy sale listings to attract clients on Abroad Zen.</p>
+                                    <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
+                                        <LayoutGrid className="w-10 h-10 text-[#9a6bdc] mx-auto" />
+                                        <h3 className="text-base font-extrabold text-[#1b1233]">No Active Classified Ads</h3>
+                                        <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">Create and publish study visa, job permit, or consultancy sale listings to attract clients on Abroad Zen.</p>
                                         <button 
                                             onClick={() => setClassifiedsViewMode("form")} 
-                                            className="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md transition-all cursor-pointer"
+                                            className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs`}
                                         >
                                             + Post New Classified Ad
                                         </button>
@@ -1725,34 +1953,34 @@ export function ConsultantDashboard() {
 
                     {/* 7. TAB: REVIEWS & RATINGS */}
                     {activeTab === "reviews" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Reviews & Ratings</h2>
-                                    <p className="text-xs font-medium text-slate-500">Client feedback from completed consultations</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Reviews &amp; Ratings</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Client feedback from completed consultations</p>
                                 </div>
                             </div>
 
                             {reviewsList.length > 0 ? (
                                 <div className="space-y-4">
                                     {reviewsList.map((r, i) => (
-                                        <div key={i} className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                                        <div key={i} className="p-4 bg-[#f7f2fe]/45 rounded-2xl border border-[#dccaf7]/70 space-y-1.5">
                                             <div className="flex items-center justify-between">
-                                                <span className="font-extrabold text-sm text-slate-900">{r.name}</span>
-                                                <span className="text-xs text-slate-400 font-semibold">{r.date}</span>
+                                                <span className="font-extrabold text-sm text-[#1b1233]">{r.name}</span>
+                                                <span className="text-xs text-[#675f80] font-semibold">{r.date}</span>
                                             </div>
                                             <div className="flex items-center gap-1 text-amber-400">
                                                 {"★".repeat(r.rating)}
                                             </div>
-                                            <p className="text-xs text-slate-700 font-medium">{r.text}</p>
+                                            <p className="text-xs text-[#4b4268] font-medium">{r.text}</p>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-3">
-                                    <Star className="w-10 h-10 text-slate-300 mx-auto" />
-                                    <h3 className="text-base font-extrabold text-slate-800">No Client Reviews Yet</h3>
-                                    <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">When clients complete consultation sessions and leave ratings, their reviews will appear here.</p>
+                                <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
+                                    <Star className="w-10 h-10 text-amber-400 mx-auto" />
+                                    <h3 className="text-base font-extrabold text-[#1b1233]">No Client Reviews Yet</h3>
+                                    <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">When clients complete consultation sessions and leave ratings, their reviews will appear here.</p>
                                 </div>
                             )}
                         </div>
@@ -1760,38 +1988,38 @@ export function ConsultantDashboard() {
 
                     {/* 8. TAB: PROMOTIONS */}
                     {activeTab === "promotions" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Promotions & Home Page Boost</h2>
-                                    <p className="text-xs font-medium text-slate-500">Boost your agency listing to the top position on Abroad Zen homepage</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Promotions &amp; Home Page Boost</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Boost your agency listing to the top position on Abroad Zen homepage</p>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="p-5 bg-teal-50 border border-teal-200 rounded-2xl space-y-3 text-center">
-                                    <Megaphone className="w-8 h-8 text-[#00a896] mx-auto" />
-                                    <h3 className="font-extrabold text-sm text-slate-900">Featured Home Page Spot</h3>
-                                    <p className="text-xs text-slate-600">Get 10x higher visibility on top search results</p>
-                                    <button onClick={() => triggerToast("Activated Featured Spot!")} className="w-full bg-slate-900 text-white py-2 rounded-xl text-xs font-bold">
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                                <div className="p-6 bg-[#f1fbf6] border border-[#00b070]/25 rounded-[24px] space-y-3 text-center">
+                                    <Megaphone className="w-8 h-8 text-[#008f5a] mx-auto" />
+                                    <h3 className="font-extrabold text-sm text-[#1b1233]">Featured Home Page Spot</h3>
+                                    <p className="text-xs text-[#675f80]">Get 10x higher visibility on top search results</p>
+                                    <button onClick={() => triggerToast("Activated Featured Spot!")} className={`${AZ_BTN_PRIMARY} w-full py-2.5 text-xs`}>
                                         Activate (₹1,999/mo)
                                     </button>
                                 </div>
 
-                                <div className="p-5 bg-amber-50 border border-amber-200 rounded-2xl space-y-3 text-center">
+                                <div className="p-6 bg-amber-50/70 border border-amber-200/80 rounded-[24px] space-y-3 text-center">
                                     <Sparkles className="w-8 h-8 text-amber-600 mx-auto" />
-                                    <h3 className="font-extrabold text-sm text-slate-900">Top Verified Badge</h3>
-                                    <p className="text-xs text-slate-600">Show priority gold verified trust badge to clients</p>
-                                    <button onClick={() => triggerToast("Activated Top Badge!")} className="w-full bg-amber-500 text-white py-2 rounded-xl text-xs font-bold">
+                                    <h3 className="font-extrabold text-sm text-[#1b1233]">Top Verified Badge</h3>
+                                    <p className="text-xs text-[#675f80]">Show priority gold verified trust badge to clients</p>
+                                    <button onClick={() => triggerToast("Activated Top Badge!")} className="w-full bg-amber-500 hover:bg-amber-600 text-white py-2.5 rounded-full text-xs font-bold transition-colors cursor-pointer">
                                         Activate (₹999/mo)
                                     </button>
                                 </div>
 
-                                <div className="p-5 bg-indigo-50 border border-indigo-200 rounded-2xl space-y-3 text-center">
-                                    <TrendingUp className="w-8 h-8 text-indigo-600 mx-auto" />
-                                    <h3 className="font-extrabold text-sm text-slate-900">Banner Spotlight</h3>
-                                    <p className="text-xs text-slate-600">Display full hero banner ad across destination pages</p>
-                                    <button onClick={() => triggerToast("Activated Banner Spotlight!")} className="w-full bg-indigo-600 text-white py-2 rounded-xl text-xs font-bold">
+                                <div className="p-6 bg-[#f7f2fe] border border-[#dccaf7] rounded-[24px] space-y-3 text-center">
+                                    <TrendingUp className="w-8 h-8 text-[#581db5] mx-auto" />
+                                    <h3 className="font-extrabold text-sm text-[#1b1233]">Banner Spotlight</h3>
+                                    <p className="text-xs text-[#675f80]">Display full hero banner ad across destination pages</p>
+                                    <button onClick={() => triggerToast("Activated Banner Spotlight!")} className={`${AZ_BTN_PRIMARY} w-full py-2.5 text-xs`}>
                                         Activate (₹3,499/mo)
                                     </button>
                                 </div>
@@ -1801,26 +2029,30 @@ export function ConsultantDashboard() {
 
                     {/* 9. TAB: ANALYTICS */}
                     {activeTab === "analytics" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Performance Analytics</h2>
-                                    <p className="text-xs font-medium text-slate-500">Track monthly views, inquiry growth, and conversion rates</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Performance Analytics</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Track monthly views, inquiry growth, and conversion rates</p>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
-                                <div className="p-4 bg-slate-50 rounded-xl border">
-                                    <span className="text-xs text-slate-500 font-bold block">Total Profile Views</span>
-                                    <span className="text-2xl font-black text-slate-900 block mt-1">1</span>
+                                <div className="p-5 bg-[#f7f2fe]/60 rounded-2xl border border-[#dccaf7]/70">
+                                    <span className="text-xs text-[#675f80] font-bold block">Total Profile Views</span>
+                                    <span className="text-2xl font-black text-[#1b1233] block mt-1 tabular-nums">{profileViewsCount}</span>
                                 </div>
-                                <div className="p-4 bg-slate-50 rounded-xl border">
-                                    <span className="text-xs text-slate-500 font-bold block">Lead Conversion Rate</span>
-                                    <span className="text-2xl font-black text-[#00a896] block mt-1">0.0%</span>
+                                <div className="p-5 bg-[#f1fbf6] rounded-2xl border border-[#00b070]/25">
+                                    <span className="text-xs text-[#675f80] font-bold block">Lead Conversion Rate</span>
+                                    <span className="text-2xl font-black text-[#008f5a] block mt-1 tabular-nums">
+                                        {leadsList.length > 0 && Number(profileViewsCount) > 0
+                                            ? `${((leadsList.length / Number(profileViewsCount)) * 100).toFixed(1)}%`
+                                            : "0.0%"}
+                                    </span>
                                 </div>
-                                <div className="p-4 bg-slate-50 rounded-xl border">
-                                    <span className="text-xs text-slate-500 font-bold block">Escrow Earnings</span>
-                                    <span className="text-2xl font-black text-slate-900 block mt-1">₹0</span>
+                                <div className="p-5 bg-[#f7f2fe]/60 rounded-2xl border border-[#dccaf7]/70">
+                                    <span className="text-xs text-[#675f80] font-bold block">Escrow Earnings</span>
+                                    <span className="text-2xl font-black text-[#1b1233] block mt-1 tabular-nums">₹0</span>
                                 </div>
                             </div>
                         </div>
@@ -1828,31 +2060,31 @@ export function ConsultantDashboard() {
 
                     {/* 10. TAB: DISPUTES */}
                     {activeTab === "disputes" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Disputes & Escrow Resolution</h2>
-                                    <p className="text-xs font-medium text-slate-500">Resolve client disputes and milestone escrow holds</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Disputes &amp; Escrow Resolution</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Resolve client disputes and milestone escrow holds</p>
                                 </div>
                             </div>
 
                             {disputesList.length > 0 ? (
                                 <div className="space-y-3">
                                     {disputesList.map((d, i) => (
-                                        <div key={i} className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                                        <div key={i} className="p-4 bg-[#f7f2fe]/45 border border-[#dccaf7]/70 rounded-2xl space-y-2">
                                             <div className="flex items-center justify-between">
-                                                <span className="text-xs font-black text-slate-900">{d.id}</span>
-                                                <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-md">{d.status}</span>
+                                                <span className="text-xs font-black text-[#1b1233]">{d.id}</span>
+                                                <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">{d.status}</span>
                                             </div>
-                                            <p className="text-xs font-semibold text-slate-700">Client: {d.client} | Issue: {d.issue}</p>
+                                            <p className="text-xs font-semibold text-[#4b4268]">Client: {d.client} | Issue: {d.issue}</p>
                                         </div>
                                     ))}
                                 </div>
                             ) : (
-                                <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-3">
-                                    <ShieldCheck className="w-10 h-10 text-slate-300 mx-auto" />
-                                    <h3 className="text-base font-extrabold text-slate-800">No Ongoing Disputes</h3>
-                                    <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">All client transactions and escrow milestone payments are in good standing.</p>
+                                <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f1fbf6]/60 space-y-3">
+                                    <ShieldCheck className="w-10 h-10 text-[#00b070] mx-auto" />
+                                    <h3 className="text-base font-extrabold text-[#1b1233]">No Ongoing Disputes</h3>
+                                    <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">All client transactions and escrow milestone payments are in good standing.</p>
                                 </div>
                             )}
                         </div>
@@ -1860,40 +2092,40 @@ export function ConsultantDashboard() {
 
                     {/* 11. TAB: MESSAGES */}
                     {activeTab === "messages" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Messages & Client Chat</h2>
-                                    <p className="text-xs font-medium text-slate-500">Real-time messaging with client leads</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Messages &amp; Client Chat</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Real-time messaging with client leads</p>
                                 </div>
                             </div>
 
                             {Object.keys(chatMessages).length > 0 ? (
                                 <div className="grid grid-cols-1 md:grid-cols-12 gap-4 h-[420px]">
-                                    <div className="md:col-span-4 border-r border-slate-200 pr-3 space-y-2 overflow-y-auto">
+                                    <div className="md:col-span-4 border-r border-[#f7f2fe] pr-3 space-y-2 overflow-y-auto">
                                         {Object.keys(chatMessages).map(clientName => (
                                             <button
                                                 key={clientName}
                                                 onClick={() => setActiveChatClient(clientName)}
-                                                className={`w-full text-left p-3 rounded-xl border text-xs font-bold transition-all ${activeChatClient === clientName ? "bg-slate-900 text-white border-[#00a896]" : "bg-slate-50 text-slate-700 hover:bg-slate-100"}`}
+                                                className={`w-full text-left p-3 rounded-2xl border text-xs font-bold transition-all cursor-pointer ${activeChatClient === clientName ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white border-[#581db5]" : "bg-[#f7f2fe]/50 border-[#dccaf7]/70 text-[#1b1233] hover:bg-[#f7f2fe]"}`}
                                             >
                                                 <div className="flex items-center justify-between">
                                                     <span>{clientName}</span>
-                                                    <span className={`text-[10px] ${activeChatClient === clientName ? "text-white/80" : "text-slate-400"}`}>Active</span>
+                                                    <span className={`text-[10px] ${activeChatClient === clientName ? "text-white/80" : "text-[#675f80]"}`}>Active</span>
                                                 </div>
                                             </button>
                                         ))}
                                     </div>
 
-                                    <div className="md:col-span-8 flex flex-col justify-between bg-slate-50 rounded-xl p-4 border border-slate-200">
-                                        <div className="border-b border-slate-200 pb-2 font-black text-xs text-slate-900">
+                                    <div className="md:col-span-8 flex flex-col justify-between bg-[#f7f2fe]/35 rounded-2xl p-4 border border-[#dccaf7]/70">
+                                        <div className="border-b border-[#dccaf7]/60 pb-2 font-black text-xs text-[#1b1233]">
                                             Chatting with {activeChatClient}
                                         </div>
 
                                         <div className="flex-1 overflow-y-auto py-3 space-y-2.5">
                                             {(chatMessages[activeChatClient] || []).map((msg, i) => (
                                                 <div key={i} className={`flex ${msg.sender === "me" ? "justify-end" : "justify-start"}`}>
-                                                    <div className={`max-w-[80%] p-2.5 rounded-xl text-xs font-medium ${msg.sender === "me" ? "bg-slate-900 text-white" : "bg-white border border-slate-200 text-slate-800"}`}>
+                                                    <div className={`max-w-[80%] p-3 rounded-2xl text-xs font-medium ${msg.sender === "me" ? "bg-[#430f7a] text-white" : "bg-white border border-[#dccaf7] text-[#1b1233]"}`}>
                                                         <p>{msg.text}</p>
                                                         <span className="text-[9px] opacity-70 block text-right mt-1">{msg.time}</span>
                                                     </div>
@@ -1907,19 +2139,19 @@ export function ConsultantDashboard() {
                                                 value={messageInput} 
                                                 onChange={(e) => setMessageInput(e.target.value)} 
                                                 placeholder="Type your response message..." 
-                                                className="flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs outline-none focus:border-[#00a896]"
+                                                className="flex-1 px-4 py-2 bg-white border border-[#dccaf7] rounded-full text-xs outline-none focus:border-[#581db5]"
                                             />
-                                            <button type="submit" className="bg-slate-900 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                                            <button type="submit" className={`${AZ_BTN_PRIMARY} px-5 py-2 text-xs flex items-center gap-1`}>
                                                 <Send className="w-3.5 h-3.5" /> Send
                                             </button>
                                         </form>
                                     </div>
                                 </div>
                             ) : (
-                                <div className="p-12 text-center border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 space-y-3">
-                                    <Bell className="w-10 h-10 text-slate-300 mx-auto" />
-                                    <h3 className="text-base font-extrabold text-slate-800">No Active Conversations Yet</h3>
-                                    <p className="text-xs text-slate-500 font-medium max-w-md mx-auto">When clients contact you or submit inquiries, chat threads will open automatically here.</p>
+                                <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
+                                    <Bell className="w-10 h-10 text-[#9a6bdc] mx-auto" />
+                                    <h3 className="text-base font-extrabold text-[#1b1233]">No Active Conversations Yet</h3>
+                                    <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">When clients contact you or submit inquiries, chat threads will open automatically here.</p>
                                 </div>
                             )}
                         </div>
@@ -1927,26 +2159,26 @@ export function ConsultantDashboard() {
 
                     {/* 12. TAB: SETTINGS */}
                     {activeTab === "settings" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Account & Security Settings</h2>
-                                    <p className="text-xs font-medium text-slate-500">Update password, notification preferences, and bank details</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Account &amp; Security Settings</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Update password, notification preferences, and bank details</p>
                                 </div>
                             </div>
 
                             <div className="space-y-4 max-w-lg">
                                 <div>
-                                    <label className="text-xs font-bold text-slate-700 mb-1 block">Account Email Address</label>
-                                    <input type="email" disabled value={localStorage.getItem("expert_email") || "consultant@trawelliq.com"} className="w-full px-3.5 py-2.5 bg-slate-100 border rounded-xl text-xs font-bold text-slate-500" />
+                                    <label className="text-xs font-bold text-[#1b1233] mb-1.5 block">Account Email Address</label>
+                                    <input type="email" disabled value={providerEmail || profile.email || "hello@abroadzen.com"} className="w-full px-4 py-2.5 bg-[#f7f2fe]/70 border border-[#dccaf7] rounded-2xl text-xs font-bold text-[#675f80]" />
                                 </div>
 
                                 <div>
-                                    <label className="text-xs font-bold text-slate-700 mb-1 block">Change Password</label>
-                                    <input type="password" placeholder="Enter new password" className="w-full px-3.5 py-2.5 border rounded-xl text-xs font-medium text-slate-900" />
+                                    <label className="text-xs font-bold text-[#1b1233] mb-1.5 block">Change Password</label>
+                                    <input type="password" placeholder="Enter new password" className="w-full px-4 py-2.5 border border-[#dccaf7] focus:border-[#581db5] rounded-2xl text-xs font-medium text-[#1b1233] outline-none" />
                                 </div>
 
-                                <button onClick={() => triggerToast("Settings saved!")} className="bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold">
+                                <button onClick={() => triggerToast("Settings saved!")} className={`${AZ_BTN_PRIMARY} px-6 py-2.5 text-xs`}>
                                     Save Settings
                                 </button>
                             </div>
@@ -1955,36 +2187,36 @@ export function ConsultantDashboard() {
 
                     {/* 14. TAB: HELP & SUPPORT */}
                     {activeTab === "help" && (
-                        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-6">
-                            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div className={`${AZ_CARD} p-6 space-y-6`}>
+                            <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-4">
                                 <div>
-                                    <h2 className="text-xl font-extrabold text-slate-900">Help & Support Desk</h2>
-                                    <p className="text-xs font-medium text-slate-500">Get assistance from Abroad Zen support team & track your queries</p>
+                                    <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Help &amp; Support Desk</h2>
+                                    <p className="text-xs font-medium text-[#675f80]">Get assistance from Abroad Zen support team &amp; track your queries</p>
                                 </div>
                             </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-3">
-                                    <h3 className="text-sm font-extrabold text-slate-900">Frequently Asked Questions</h3>
-                                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                                        <h4 className="text-xs font-bold text-slate-900">How do Escrow payouts work?</h4>
-                                        <p className="text-xs text-slate-600">Client payments are held safely until milestone consultation is marked complete.</p>
+                                    <h3 className="text-sm font-extrabold text-[#1b1233]">Frequently Asked Questions</h3>
+                                    <div className="p-4 bg-[#f7f2fe]/55 border border-[#dccaf7]/70 rounded-2xl space-y-1">
+                                        <h4 className="text-xs font-bold text-[#1b1233]">How do Escrow payouts work?</h4>
+                                        <p className="text-xs text-[#675f80]">Client payments are held safely until milestone consultation is marked complete.</p>
                                     </div>
-                                    <div className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
-                                        <h4 className="text-xs font-bold text-slate-900">How to get Verified Badge?</h4>
-                                        <p className="text-xs text-slate-600">Upload your valid immigration license or government registration document in settings.</p>
+                                    <div className="p-4 bg-[#f7f2fe]/55 border border-[#dccaf7]/70 rounded-2xl space-y-1">
+                                        <h4 className="text-xs font-bold text-[#1b1233]">How to get Verified Badge?</h4>
+                                        <p className="text-xs text-[#675f80]">Upload your valid immigration license or government registration document in settings.</p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-3">
-                                    <h3 className="text-sm font-extrabold text-slate-900">Contact Support Team</h3>
+                                    <h3 className="text-sm font-extrabold text-[#1b1233]">Contact Support Team</h3>
                                     <form onSubmit={handleSubmitTicket} className="space-y-2.5">
                                         <input 
                                             type="text" 
                                             value={ticketSubject}
                                             onChange={(e) => setTicketSubject(e.target.value)}
                                             placeholder="Subject" 
-                                            className="w-full p-2.5 border border-slate-300 rounded-xl text-xs font-medium outline-none focus:border-[#00a896]" 
+                                            className="w-full p-3 border border-[#dccaf7] rounded-2xl text-xs font-medium outline-none focus:border-[#581db5]" 
                                             required 
                                         />
                                         <textarea 
@@ -1992,13 +2224,13 @@ export function ConsultantDashboard() {
                                             value={ticketQuery}
                                             onChange={(e) => setTicketQuery(e.target.value)}
                                             placeholder="Describe your query..." 
-                                            className="w-full p-2.5 border border-slate-300 rounded-xl text-xs font-medium outline-none focus:border-[#00a896]" 
+                                            className="w-full p-3 border border-[#dccaf7] rounded-2xl text-xs font-medium outline-none focus:border-[#581db5]" 
                                             required 
                                         />
                                         <button 
                                             type="submit" 
                                             disabled={isSubmittingTicket}
-                                            className="bg-slate-900 hover:bg-slate-800 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm cursor-pointer disabled:bg-slate-300"
+                                            className={`${AZ_BTN_PRIMARY} px-6 py-2.5 text-xs disabled:opacity-50`}
                                         >
                                             {isSubmittingTicket ? "Submitting Ticket..." : "Submit Ticket"}
                                         </button>
@@ -2401,9 +2633,9 @@ export function ConsultantDashboard() {
                                 />
                             </div>
 
-                            <div className="flex gap-3 pt-2 border-t border-slate-100">
-                                <button type="button" onClick={() => setIsEditingProfile(false)} className="flex-1 py-3 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition-colors" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Cancel</button>
-                                <button type="submit" className="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-md transition-all" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Save Changes</button>
+                            <div className="flex gap-3 pt-2 border-t border-[#f7f2fe]">
+                                <button type="button" onClick={() => setIsEditingProfile(false)} className={`${AZ_BTN_OUTLINE} flex-1 py-3 text-xs`} style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Cancel</button>
+                                <button type="submit" className={`${AZ_BTN_PRIMARY} flex-1 py-3 text-xs`} style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Save Changes</button>
                             </div>
                         </form>
                     </div>
@@ -2440,8 +2672,8 @@ export function ConsultantDashboard() {
                                 <input type="text" value={adPrice} onChange={(e) => setAdPrice(e.target.value)} placeholder="e.g. FREE or ₹ 650 CAD / Month" className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-xs font-bold text-slate-900 outline-none focus:border-black" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }} />
                             </div>
                             <div className="flex gap-3 pt-2">
-                                <button type="button" onClick={() => setIsPostingAd(false)} className="flex-1 py-2.5 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition-colors" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Cancel</button>
-                                <button type="submit" className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-md transition-all" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Publish Listing</button>
+                                <button type="button" onClick={() => setIsPostingAd(false)} className={`${AZ_BTN_OUTLINE} flex-1 py-2.5 text-xs`} style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Cancel</button>
+                                <button type="submit" className={`${AZ_BTN_PRIMARY} flex-1 py-2.5 text-xs`} style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Publish Listing</button>
                             </div>
                         </form>
                     </div>
@@ -2521,8 +2753,8 @@ export function ConsultantDashboard() {
                                 </select>
                             </div>
                             <div className="flex gap-3 pt-2">
-                                <button type="button" onClick={() => setIsAddingLead(false)} className="flex-1 py-2.5 border border-slate-300 text-slate-700 font-bold rounded-xl text-xs hover:bg-slate-50 transition-colors" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Cancel</button>
-                                <button type="submit" className="flex-1 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl text-xs shadow-md transition-all" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Add Lead</button>
+                                <button type="button" onClick={() => setIsAddingLead(false)} className={`${AZ_BTN_OUTLINE} flex-1 py-2.5 text-xs`} style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Cancel</button>
+                                <button type="submit" className={`${AZ_BTN_PRIMARY} flex-1 py-2.5 text-xs`} style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>Add Lead</button>
                             </div>
                         </form>
                     </div>
