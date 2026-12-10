@@ -250,7 +250,7 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
 
             {/* Edit Profile Modal */}
             {showProfileModal && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={() => setShowProfileModal(false)} />
                     <div className="relative z-10 w-full max-w-xl bg-white rounded-3xl shadow-2xl border border-slate-200/90 p-6 sm:p-8 space-y-5 animate-fade-up max-h-[90vh] overflow-y-auto no-scrollbar">
                         <div className="flex justify-between items-center pb-3 border-b border-slate-100">

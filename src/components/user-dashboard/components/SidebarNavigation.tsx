@@ -93,7 +93,7 @@ export function SidebarNavigation({
     <>
       {/* Desktop Collapsible Left Sidebar (AbroadZen Landing Style) */}
       {isDesktop && (
-        <aside className={`hidden lg:flex bg-white/90 backdrop-blur-md border-r border-[#dccaf7]/60 flex-col justify-between transition-all duration-300 z-30 shrink-0 select-none ${isSidebarCollapsed ? "w-20" : "w-68"}`}>
+        <aside className={`hidden lg:flex bg-white/95 backdrop-blur-md border-r border-[#dccaf7]/60 flex-col justify-between transition-all duration-300 z-30 shrink-0 select-none ${isSidebarCollapsed ? "w-20" : "w-72"}`}>
         <div className="p-4 space-y-5 overflow-y-auto max-h-[calc(100vh-120px)] no-scrollbar">
           <div className="flex items-center justify-between px-2 pb-2 border-b border-[#f7f2fe]">
             {!isSidebarCollapsed ? (

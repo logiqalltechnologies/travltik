@@ -860,7 +860,7 @@ export function ConsultantDashboard() {
             )}
 
             {/* Top Fixed Frosted Glass Navbar (Landing-Aligned) */}
-            <header className="bg-white/85 backdrop-blur-xl border-b border-[#dccaf7]/60 sticky top-0 z-40 px-4 sm:px-6 h-[68px] flex items-center justify-between shadow-[0_6px_24px_-16px_rgba(67,15,122,0.12)]">
+            <header className="bg-white/95 backdrop-blur-xl border-b border-[#dccaf7]/60 sticky top-0 z-[60] px-4 sm:px-6 h-[68px] flex items-center justify-between shadow-[0_6px_24px_-16px_rgba(67,15,122,0.12)]">
                 <div className="flex items-center gap-2.5 sm:gap-3">
                     <button 
                         type="button"
@@ -907,7 +907,7 @@ export function ConsultantDashboard() {
                     </div>
 
                     {isSearchFocused && quickSearchResults.length > 0 && (
-                        <div className="absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-[22px] border border-[#dccaf7]/90 shadow-[0_24px_50px_-16px_rgba(67,15,122,0.22)] py-2 z-50 overflow-hidden">
+                        <div className="absolute left-0 right-0 mt-2 bg-white rounded-[22px] border border-[#dccaf7] shadow-[0_24px_50px_-16px_rgba(67,15,122,0.22)] py-2 z-[70] overflow-hidden">
                             <div className="px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#675f80]">
                                 {consultantSearch.trim() ? "Matching Results" : "Quick Jump"}
                             </div>
@@ -1003,7 +1003,7 @@ export function ConsultantDashboard() {
 
                         {/* Profile Dropdown Menu */}
                         {isProfileMenuOpen && (
-                            <div className="absolute right-0 mt-2.5 w-68 bg-white/98 backdrop-blur-xl rounded-[24px] border border-[#dccaf7] shadow-[0_24px_50px_-16px_rgba(67,15,122,0.25)] py-2 z-50 animate-fade-up">
+                            <div className="absolute right-0 mt-2.5 w-72 bg-white rounded-[24px] border border-[#dccaf7] shadow-[0_24px_50px_-16px_rgba(67,15,122,0.25)] py-2 z-[70]">
                                 <div className="px-4 py-3.5 border-b border-[#f7f2fe] flex items-center gap-3">
                                     {profile.image && !profile.image.includes("unsplash.com") ? (
                                         <img src={profile.image} alt={profile.name} className="w-11 h-11 rounded-full object-cover border-2 border-[#dccaf7] shrink-0" />
@@ -2316,7 +2316,7 @@ export function ConsultantDashboard() {
 
             {/* Profile Edit Modal */}
             {isEditingProfile && (
-                <div data-lenis-prevent="true" className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain">
+                <div data-lenis-prevent="true" className="fixed inset-0 z-[110] flex items-center justify-center p-3 sm:p-4 overflow-y-auto overscroll-contain">
                     <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={() => setIsEditingProfile(false)} />
                     <div data-lenis-prevent="true" onWheel={(e) => e.stopPropagation()} className="relative bg-white rounded-3xl shadow-2xl max-w-2xl w-full p-5 sm:p-7 space-y-4 z-10 max-h-[88vh] overflow-y-auto overscroll-contain my-auto" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -2681,7 +2681,7 @@ export function ConsultantDashboard() {
 
             {/* Post an Ad / Offer Modal */}
             {isPostingAd && (
-                <div data-lenis-prevent="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto overscroll-contain">
+                <div data-lenis-prevent="true" className="fixed inset-0 z-[110] flex items-center justify-center p-4 overflow-y-auto overscroll-contain">
                     <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={() => setIsPostingAd(false)} />
                     <div data-lenis-prevent="true" onWheel={(e) => e.stopPropagation()} className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 z-10 my-auto overscroll-contain" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -2719,7 +2719,7 @@ export function ConsultantDashboard() {
 
             {/* Add New Lead Modal */}
             {isAddingLead && (
-                <div data-lenis-prevent="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto overscroll-contain">
+                <div data-lenis-prevent="true" className="fixed inset-0 z-[110] flex items-center justify-center p-4 overflow-y-auto overscroll-contain">
                     <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-xs" onClick={() => setIsAddingLead(false)} />
                     <div data-lenis-prevent="true" onWheel={(e) => e.stopPropagation()} className="relative bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4 z-10 my-auto overscroll-contain" style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                         <div className="flex items-center justify-between border-b border-slate-100 pb-3">

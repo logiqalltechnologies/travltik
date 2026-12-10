@@ -90,7 +90,7 @@ export function DashboardHeader({
   }, [dashboardSearch, allNavItems, visasProcessingState]);
 
   return (
-    <header className="bg-white/85 backdrop-blur-xl border-b border-[#dccaf7]/60 shadow-[0_6px_24px_-16px_rgba(67,15,122,0.12)] h-[68px] sticky top-0 z-40 flex items-center justify-between px-4 sm:px-6">
+    <header className="bg-white/95 backdrop-blur-xl border-b border-[#dccaf7]/60 shadow-[0_6px_24px_-16px_rgba(67,15,122,0.12)] h-[68px] sticky top-0 z-[60] flex items-center justify-between px-4 sm:px-6">
       <div className="flex items-center gap-2.5 sm:gap-3">
         <button 
           type="button"
@@ -137,7 +137,7 @@ export function DashboardHeader({
         </div>
 
         {isSearchFocused && quickResults.length > 0 && (
-          <div className="absolute left-0 right-0 mt-2 bg-white/95 backdrop-blur-xl rounded-[22px] border border-[#dccaf7]/90 shadow-[0_24px_50px_-16px_rgba(67,15,122,0.22)] py-2 z-50 overflow-hidden">
+          <div className="absolute left-0 right-0 mt-2 bg-white rounded-[22px] border border-[#dccaf7] shadow-[0_24px_50px_-16px_rgba(67,15,122,0.22)] py-2 z-[70] overflow-hidden">
             <div className="px-4 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-[#675f80]">
               {dashboardSearch.trim() ? "Matching Results" : "Quick Jump"}
             </div>
@@ -208,7 +208,7 @@ export function DashboardHeader({
 
           {/* Profile Dropdown Menu */}
           {isProfileOpen && (
-            <div className="absolute right-0 mt-2.5 w-64 bg-white/98 backdrop-blur-xl rounded-[24px] border border-[#dccaf7] shadow-[0_24px_50px_-16px_rgba(67,15,122,0.25)] py-2 z-50 animate-fade-up">
+            <div className="absolute right-0 mt-2.5 w-64 bg-white rounded-[24px] border border-[#dccaf7] shadow-[0_24px_50px_-16px_rgba(67,15,122,0.25)] py-2 z-[70]">
               <div className="px-4 py-3.5 border-b border-[#f7f2fe] flex items-center gap-3">
                 {profilePhoto && !profilePhoto.includes("unsplash.com") ? (
                   <img src={profilePhoto} alt={fullName} className="w-10 h-10 rounded-full object-cover border-2 border-[#dccaf7] shrink-0" />

@@ -75,7 +75,7 @@ export function CookieConsent() {
   return (
     <aside
       aria-label="Cookie & Privacy Consent"
-      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 left-4 sm:left-auto z-[999999] max-w-[430px] w-auto bg-white/98 backdrop-blur-xl text-slate-900 p-5 rounded-2xl border border-slate-200/90 shadow-[0_24px_55px_-12px_rgba(27,18,51,0.22),0_0_1px_1px_rgba(27,18,51,0.06)] transition-all animate-in fade-in slide-in-from-bottom-5 duration-300 font-sans"
+      className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 left-4 sm:left-auto z-[999999] max-w-[430px] w-auto bg-white text-slate-900 p-5 rounded-2xl border border-slate-200/90 shadow-[0_24px_55px_-12px_rgba(27,18,51,0.22),0_0_1px_1px_rgba(27,18,51,0.06)] transition-all animate-in fade-in slide-in-from-bottom-5 duration-300 font-sans"
     >
       {/* Top Row: Icon + Title + DPDP/GDPR Badge + Close Button */}
       <div className="flex items-start gap-3.5">

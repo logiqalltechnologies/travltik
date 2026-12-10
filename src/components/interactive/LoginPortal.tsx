@@ -243,7 +243,7 @@ function LoginPortalContent() {
                     
                     {/* Google Connecting Overlay */}
                     {googleLoading && (
-                        <div className="absolute inset-0 z-50 bg-white/98 backdrop-blur-md rounded-[32px] sm:rounded-[36px] flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200 space-y-4">
+                        <div className="absolute inset-0 z-50 bg-white/95 backdrop-blur-md rounded-[32px] sm:rounded-[36px] flex flex-col items-center justify-center p-6 text-center animate-in fade-in duration-200 space-y-4">
                             <div className="relative flex items-center justify-center">
                                 <div className="w-16 h-16 rounded-full border-4 border-slate-100 border-t-blue-600 animate-spin" />
                                 <div className="absolute inset-0 flex items-center justify-center">
