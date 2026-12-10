@@ -1075,14 +1075,6 @@ export function ConsultantDashboard() {
             items: [
                 { id: "services", label: "My Services", icon: Briefcase },
                 { id: "classifieds", label: "Post Classified Ad", icon: LayoutGrid, count: classifiedsList.length > 0 ? classifiedsList.length : undefined },
-                { 
-                    id: "whatsapp", 
-                    label: "WhatsApp AI Bot", 
-                    icon: MessageSquare, 
-                    badge: "PRO", 
-                    badgeColor: "bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/30 font-bold",
-                    href: "/biz/whatsapp"
-                },
                 { id: "analytics", label: "Analytics", icon: BarChart3 },
                 { id: "promotions", label: "Promotions", icon: Sparkles, badge: "BOOST", badgeColor: "bg-[#eee3fc] text-[#581db5] border border-[#dccaf7]" },
                 { id: "reviews", label: "Reviews", icon: Star },
@@ -1786,19 +1778,11 @@ export function ConsultantDashboard() {
                                             </span>
                                         </div>
                                         <p className="text-xs text-[#675f80] font-medium leading-relaxed">
-                                            Publish verified work permit job offers, set escrow milestones, or automate client replies with WhatsApp AI.
+                                            Publish verified work permit job offers, set escrow milestones, and manage active recruitment campaigns.
                                         </p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-                                    <a
-                                        href="/biz/whatsapp"
-                                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#00b070] to-[#008f5a] hover:brightness-105 text-white text-xs font-bold shadow-[0_8px_20px_-6px_rgba(0,176,112,0.45)] transition-all hover:-translate-y-0.5 cursor-pointer"
-                                    >
-                                        <MessageSquare className="w-3.5 h-3.5" />
-                                        <span>WhatsApp AI Bot</span>
-                                        <span className="bg-white/20 text-white text-[9px] px-1.5 py-0.5 rounded-full font-black">PRO</span>
-                                    </a>
                                     <button
                                         type="button"
                                         onClick={() => {
