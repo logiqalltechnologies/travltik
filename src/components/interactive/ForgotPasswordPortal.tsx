@@ -143,12 +143,12 @@ export function ForgotPasswordPortal() {
     };
 
     return (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 font-sans overflow-y-auto no-scrollbar font-sans">
+        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-sm flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 font-sans antialiased overflow-y-auto no-scrollbar">
             
             {/* Top Back Button & Logo Header */}
             <div className="w-full max-w-md flex items-center justify-between mb-3 px-1 shrink-0 gap-2">
-                <a href="/login" className="flex items-center gap-1.5 text-xs font-bold text-white/90 hover:text-white transition-colors bg-white/15 px-3.5 py-1.5 rounded-full border border-white/25 backdrop-blur-md shadow-sm shrink-0">
-                    <ArrowLeft className="w-3.5 h-3.5" /> <span>Back to Login</span>
+                <a href="/login" className="flex items-center gap-1.5 text-xs font-bold text-slate-900 bg-white hover:bg-slate-50 transition-colors px-3.5 py-1.5 rounded-full border border-slate-200 shadow-sm shrink-0">
+                    <ArrowLeft className="w-3.5 h-3.5 text-[#430f7a]" /> <span>Back to Login</span>
                 </a>
                 <a href="/" className="shrink-0">
                     <img src="/logo.png?v=17" alt="Abroad Zen Logo" className="h-6 sm:h-7 w-auto object-contain" />
@@ -171,7 +171,7 @@ export function ForgotPasswordPortal() {
                                     <CheckCircle className="w-10 h-10 text-emerald-600 animate-pulse" />
                                 </div>
                                 <h2 className="text-2xl font-bold text-black">Password Reset Complete! 🎉</h2>
-                                <p className="text-slate-500 text-sm font-semibold leading-relaxed">
+                                <p className="text-slate-700 text-sm font-semibold leading-relaxed">
                                     Your password has been successfully reset. You can now log in using your new credentials.
                                 </p>
                                 <div className="pt-4">
@@ -189,7 +189,7 @@ export function ForgotPasswordPortal() {
                                     <h1 className="text-2xl font-extrabold text-black tracking-tight mb-2">
                                         Reset Password
                                     </h1>
-                                    <p className="text-slate-500 text-sm font-semibold leading-normal">
+                                    <p className="text-slate-700 text-sm font-semibold leading-normal">
                                         Enter your registered email and we'll send you a verification code to set a new password.
                                     </p>
                                 </div>
@@ -247,7 +247,7 @@ export function ForgotPasswordPortal() {
                                     <h1 className="text-2xl font-extrabold text-black tracking-tight mb-2">
                                         Verification Required
                                     </h1>
-                                    <p className="text-slate-500 text-sm font-semibold leading-normal">
+                                    <p className="text-slate-700 text-sm font-semibold leading-normal">
                                         Verification code has been sent to <strong className="text-black">{email}</strong>.
                                     </p>
                                 </div>
@@ -301,7 +301,7 @@ export function ForgotPasswordPortal() {
                                     <h1 className="text-2xl font-extrabold text-black tracking-tight mb-2">
                                         Choose New Password
                                     </h1>
-                                    <p className="text-slate-500 text-sm font-semibold leading-normal">
+                                    <p className="text-slate-700 text-sm font-semibold leading-normal">
                                         Your code is verified! Please configure a secure password.
                                     </p>
                                 </div>
@@ -314,7 +314,7 @@ export function ForgotPasswordPortal() {
 
                                 {/* Code display (read-only verified) */}
                                 <div className="space-y-2 relative">
-                                    <label className="text-xs font-bold text-slate-400 tracking-wide uppercase">Verified Code</label>
+                                    <label className="text-xs font-bold text-slate-800 tracking-wide uppercase">Verified Code</label>
                                     <div className="relative">
                                         <input
                                             type="text"
@@ -336,7 +336,7 @@ export function ForgotPasswordPortal() {
                                     password === confirmPassword ? 'border-emerald-500 bg-emerald-50/10 py-2 rounded-r-md' : 'border-rose-500 bg-rose-50/10 py-2 rounded-r-md'
                                 }`}>
                                     <div className="flex justify-between items-center">
-                                        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">New Credentials</span>
+                                        <span className="text-xs font-bold uppercase tracking-wider text-slate-800">New Credentials</span>
                                         {password && confirmPassword && (
                                             <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                                                 password === confirmPassword ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'

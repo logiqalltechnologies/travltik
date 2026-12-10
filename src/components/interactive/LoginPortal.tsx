@@ -215,7 +215,7 @@ function LoginPortalContent() {
     };
 
     return (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-md overflow-y-auto font-sans">
+        <div className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-md overflow-y-auto font-sans antialiased">
             <div className="min-h-full flex flex-col items-center justify-center p-3 sm:p-6 py-4 sm:py-8">
             
                 {/* Top Back & Logo Header */}
@@ -329,7 +329,7 @@ function LoginPortalContent() {
                                             }
                                         }}
                                         placeholder="john@example.com"
-                                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                        className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
                                     />
                                 </div>
                             </div>
@@ -346,14 +346,14 @@ function LoginPortalContent() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForgotEmail(true)}
-                                    className="text-xs font-semibold leading-4 text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                    className="text-xs font-bold leading-4 text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                 >
                                     Forgot Email?
                                 </button>
-                                <span className="text-xs text-slate-300">•</span>
+                                <span className="text-xs font-bold text-slate-500">•</span>
                                 <a
                                     href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-                                    className="text-xs font-semibold leading-4 text-slate-500 hover:text-emerald-700 hover:underline"
+                                    className="text-xs font-bold leading-4 text-[#430f7a] hover:text-[#6b34b3] hover:underline"
                                 >
                                     Forgot password?
                                 </a>
@@ -370,7 +370,7 @@ function LoginPortalContent() {
                                     <button
                                         type="button"
                                         onClick={() => setLoginStep(0)}
-                                        className="text-xs font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
+                                        className="text-xs font-bold text-slate-800 hover:text-black cursor-pointer"
                                     >
                                         Change email
                                     </button>
@@ -390,7 +390,7 @@ function LoginPortalContent() {
                                             passwordInputRef.current?.classList.remove("input-error");
                                         }}
                                         placeholder="Enter your password"
-                                        className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                                        className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-500 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
                                     />
                                     <button
                                         type="button"
@@ -404,13 +404,13 @@ function LoginPortalContent() {
                                     <button
                                         type="button"
                                         onClick={() => setShowForgotEmail(true)}
-                                        className="text-xs font-semibold leading-4 text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                        className="text-xs font-bold leading-4 text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                     >
                                         Forgot Email?
                                     </button>
                                     <a
                                         href={`/forgot-password?email=${encodeURIComponent(email)}`}
-                                        className="text-xs font-semibold leading-4 text-slate-500 hover:text-black hover:underline cursor-pointer"
+                                        className="text-xs font-bold leading-4 text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                     >
                                         Forgot password?
                                     </a>
@@ -441,7 +441,7 @@ function LoginPortalContent() {
                     {/* Divider */}
                     <div className="flex items-center gap-3 my-1.5">
                         <div className="flex-1 h-px bg-slate-200" />
-                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                        <span className="text-[11px] font-bold text-slate-700 uppercase tracking-wider">
                             — OR —
                         </span>
                         <div className="flex-1 h-px bg-slate-200" />
@@ -476,7 +476,7 @@ function LoginPortalContent() {
 
                     {/* Bottom Registration Links */}
                     <div className="pt-1 text-center space-y-2">
-                        <p className="text-xs font-medium text-slate-500">
+                        <p className="text-xs font-semibold text-slate-700">
                             Don't have an account yet?
                         </p>
                         <div className="grid grid-cols-2 gap-2">
