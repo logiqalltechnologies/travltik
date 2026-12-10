@@ -471,14 +471,37 @@ export function ConsultantDashboard() {
                     .catch(err => console.warn("[ConsultantDashboard] API bookings fetch error:", err));
             }
 
-            // Load real Classified Ads from localStorage
+            // Load Classified Ads from DB (/api/ads/list) + localStorage
             try {
-                const savedAds = localStorage.getItem("expert_activeAds");
-                if (savedAds) {
-                    const parsedAds = JSON.parse(savedAds);
-                    if (Array.isArray(parsedAds)) setClassifiedsList(parsedAds);
-                }
+                const localRaw = localStorage.getItem("active_classified_ads") || localStorage.getItem("expert_activeAds");
+                const localAds = localRaw ? JSON.parse(localRaw) : [];
+                if (Array.isArray(localAds) && localAds.length > 0) setClassifiedsList(localAds);
             } catch(e) {}
+
+            if (expertEmail) {
+                fetch(`/api/ads/list?expertEmail=${encodeURIComponent(expertEmail)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        if (data.status === "success" && Array.isArray(data.ads) && data.ads.length > 0) {
+                            const dbAds = data.ads.map((a: any) => ({
+                                id: a.id,
+                                title: a.title,
+                                category: a.category,
+                                price: a.price || "FREE",
+                                type: a.ad_type || "free",
+                                country: a.country || "",
+                                status: a.status || "active",
+                                views: 0
+                            }));
+                            setClassifiedsList(prev => {
+                                const seen = new Set(dbAds.map((d: any) => String(d.id)));
+                                const localOnly = prev.filter((p: any) => !seen.has(String(p.id)));
+                                return [...dbAds, ...localOnly];
+                            });
+                        }
+                    })
+                    .catch(() => {});
+            }
 
             // Load real Disputes from localStorage
             try {
@@ -1940,7 +1963,9 @@ export function ConsultantDashboard() {
                                                 <h4 className="text-sm font-extrabold text-[#1b1233] line-clamp-2">{ad.title}</h4>
                                                 <p className="text-xs font-bold text-[#008f5a]">Price: {ad.price}</p>
                                                 <div className="flex justify-between items-center text-xs text-[#675f80] font-bold border-t border-[#f7f2fe] pt-2">
-                                                    <span>👁 {ad.views || 0} Views</span>
+                                                    <a href={`/classifieds/${ad.id}`} target="_blank" rel="noreferrer" className="text-[#581db5] hover:underline flex items-center gap-1">
+                                                        <ExternalLink className="w-3.5 h-3.5" /> View Live
+                                                    </a>
                                                     <button onClick={() => handleDeleteAd(ad.id)} className="text-rose-600 hover:underline cursor-pointer">Delete</button>
                                                 </div>
                                             </div>

@@ -285,8 +285,11 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
         };
 
         try {
+            const fullPhone = contactPhone ? (contactPhone.startsWith('+') ? contactPhone : `${contactPhoneCode} ${contactPhone}`.trim()) : "";
+            const adPriceText = classifiedType === "premium" ? "₹499 (Premium Verified)" : "FREE";
+
             // Save to backend database
-            await fetch("/api/ads/create", {
+            const res = await fetch("/api/ads/create", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -296,24 +299,41 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
                     cover_photo: images[0] || "",
                     description: description,
                     expert_email: expertEmail,
+                    country: destinationCountry,
+                    price: adPriceText,
+                    ad_type: classifiedType,
+                    contact_phone: fullPhone,
+                    hashtags: hashtags
                 })
             });
 
-            // Save to localStorage for instant reactivity across portals
-            const existingAds = JSON.parse(localStorage.getItem("active_classified_ads") || "[]");
-            localStorage.setItem("active_classified_ads", JSON.stringify([newAd, ...existingAds]));
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || data.status === "error") {
+                throw new Error(data.message || "Failed to save ad into database.");
+            }
 
-            showToast(classifiedType === "premium" ? "Premium Ad successfully activated & published!" : "Classified Ad published successfully!");
-            if (onAdCreated) onAdCreated(newAd);
+            const savedAd = {
+                ...newAd,
+                id: data.ad?.id ? String(data.ad.id) : newAd.id,
+            };
+
+            // Save to localStorage for instant reactivity across portals & dashboard
+            const existingAds = JSON.parse(localStorage.getItem("active_classified_ads") || "[]");
+            localStorage.setItem("active_classified_ads", JSON.stringify([savedAd, ...existingAds]));
+            const existingExpertAds = JSON.parse(localStorage.getItem("expert_activeAds") || "[]");
+            localStorage.setItem("expert_activeAds", JSON.stringify([savedAd, ...existingExpertAds]));
+
+            showToast(classifiedType === "premium" ? "Premium Ad successfully activated & published!" : "Classified Ad published & live on site!");
+            if (onAdCreated) onAdCreated(savedAd);
 
             if (classifiedType !== "premium") {
                 setTimeout(() => {
                     if (onBack) onBack();
                 }, 1200);
             }
-        } catch (err) {
+        } catch (err: any) {
             console.error("Failed to publish ad:", err);
-            showToast("Failed to publish ad. Please try again.");
+            showToast(err?.message || "Failed to publish ad. Please try again.");
         } finally {
             setIsSubmitting(false);
         }

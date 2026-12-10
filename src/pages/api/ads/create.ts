@@ -6,7 +6,19 @@ export const prerender = false;
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
-    const { title, company, category, cover_photo, description, expert_email } = body;
+    const {
+      title,
+      company,
+      category,
+      cover_photo,
+      description,
+      expert_email,
+      country,
+      price,
+      ad_type,
+      contact_phone,
+      hashtags
+    } = body;
 
     if (!title || !company || !category || !description) {
       return new Response(JSON.stringify({ status: 'error', message: 'Missing required advertisement details.' }), {
@@ -19,15 +31,27 @@ export const POST: APIRoute = async ({ request }) => {
     const pool = getPool();
 
     const result = await pool.query(
-      `INSERT INTO ads (title, company, category, cover_photo, description, expert_email, status)
-       VALUES ($1, $2, $3, $4, $5, $6, 'under_verification')
+      `INSERT INTO ads (title, company, category, cover_photo, description, expert_email, country, price, ad_type, contact_phone, hashtags, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'active')
        RETURNING *;`,
-      [title, company, category, cover_photo || '', description, expert_email || '']
+      [
+        title,
+        company,
+        category,
+        cover_photo || '',
+        description,
+        expert_email || '',
+        country || '',
+        price || 'FREE',
+        ad_type || 'free',
+        contact_phone || '',
+        JSON.stringify(Array.isArray(hashtags) ? hashtags : [])
+      ]
     );
 
     return new Response(JSON.stringify({
       status: 'success',
-      message: 'Our team will verify your details.',
+      message: 'Classified ad published and live on AbroadZen!',
       ad: result.rows[0]
     }), {
       status: 200,

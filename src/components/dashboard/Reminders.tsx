@@ -36,16 +36,16 @@ export const Reminders: React.FC<RemindersProps> = ({
       {/* 2-Column Grid: Reminders & Recommendations */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
         {/* Left: Important Reminders */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-5 sm:p-7 shadow-xs hover:shadow-sm transition-all space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+        <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-5 sm:p-7 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] hover:shadow-[0_24px_50px_-16px_rgba(67,15,122,0.18)] transition-all space-y-4">
+          <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-3">
+            <h3 className="text-sm sm:text-base font-extrabold text-[#1b1233] tracking-tight">
               Important Reminders
             </h3>
             {onViewAllReminders && (
               <button
                 type="button"
                 onClick={onViewAllReminders}
-                className="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+                className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] transition-colors cursor-pointer"
               >
                 View All
               </button>
@@ -110,16 +110,16 @@ export const Reminders: React.FC<RemindersProps> = ({
         </div>
 
         {/* Right: Recommended for You */}
-        <div className="bg-white rounded-3xl border border-slate-100 p-5 sm:p-7 shadow-xs hover:shadow-sm transition-all space-y-4">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
+        <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-5 sm:p-7 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] hover:shadow-[0_24px_50px_-16px_rgba(67,15,122,0.18)] transition-all space-y-4">
+          <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-3">
+            <h3 className="text-sm sm:text-base font-extrabold text-[#1b1233] tracking-tight">
               Recommended for You
             </h3>
             {onViewAllRecommendations && (
               <button
                 type="button"
                 onClick={onViewAllRecommendations}
-                className="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+                className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] transition-colors cursor-pointer"
               >
                 View All
               </button>
@@ -173,18 +173,18 @@ export const Reminders: React.FC<RemindersProps> = ({
       </div>
 
       {/* Trust Badges Footer Bar */}
-      <div className="bg-white rounded-3xl border border-slate-100 p-5 sm:p-6 shadow-2xs">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 divide-y md:divide-y-0 md:divide-x divide-slate-100">
+      <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-5 sm:p-6 shadow-[0_14px_34px_-18px_rgba(67,15,122,0.12)]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 divide-y md:divide-y-0 md:divide-x divide-[#f7f2fe]">
           {/* Trust 1 */}
           <div className="flex items-center gap-3.5 sm:px-4 pt-2 md:pt-0">
-            <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#00a896] flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-[#e2f7ee] text-[#008f5a] flex items-center justify-center shrink-0 shadow-2xs">
               <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
-              <h5 className="text-xs sm:text-sm font-bold text-slate-900">
+              <h5 className="text-xs sm:text-sm font-extrabold text-[#1b1233]">
                 Secure &amp; Trusted
               </h5>
-              <p className="text-[11px] text-slate-400 font-medium">
+              <p className="text-[11px] text-[#675f80] font-medium">
                 Your data is safe with us
               </p>
             </div>
@@ -192,14 +192,14 @@ export const Reminders: React.FC<RemindersProps> = ({
 
           {/* Trust 2 */}
           <div className="flex items-center gap-3.5 sm:px-4 pt-3 md:pt-0">
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-[#f7f2fe] text-[#581db5] flex items-center justify-center shrink-0 shadow-2xs">
               <Award className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
-              <h5 className="text-xs sm:text-sm font-bold text-slate-900">
+              <h5 className="text-xs sm:text-sm font-extrabold text-[#1b1233]">
                 Expert Guidance
               </h5>
-              <p className="text-[11px] text-slate-400 font-medium">
+              <p className="text-[11px] text-[#675f80] font-medium">
                 Connect with verified experts
               </p>
             </div>
@@ -207,32 +207,32 @@ export const Reminders: React.FC<RemindersProps> = ({
 
           {/* Trust 3 */}
           <div className="flex items-center gap-3.5 sm:px-4 pt-3 md:pt-0">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-[#f7f2fe] text-[#430f7a] flex items-center justify-center shrink-0 shadow-2xs">
               <Headphones className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
-              <h5 className="text-xs sm:text-sm font-bold text-slate-900">
+              <h5 className="text-xs sm:text-sm font-extrabold text-[#1b1233]">
                 24/7 Support
               </h5>
-              <p className="text-[11px] text-slate-400 font-medium">
+              <p className="text-[11px] text-[#675f80] font-medium">
                 We're here to help
               </p>
             </div>
           </div>
         </div>
 
-        {/* GDPR / DPDP Right to be Forgotten (Step 40) */}
-        <div className="mt-8 pt-6 border-t border-slate-200">
+        {/* GDPR / DPDP Right to be Forgotten */}
+        <div className="mt-8 pt-6 border-t border-[#f7f2fe]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-rose-50/50 border border-rose-200/80">
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-rose-700">Danger Zone • DPDP &amp; GDPR Compliance</h4>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-[#675f80] mt-0.5">
                 Permanently delete your user account, revoke biometric consent, and purge all vault documents.
               </p>
             </div>
             <a
               href="/settings/delete-account"
-              className="inline-flex items-center justify-center px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition-colors shadow-xs shrink-0"
+              className="inline-flex items-center justify-center px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-full text-xs font-bold transition-colors shadow-xs shrink-0"
             >
               Delete My Account
             </a>

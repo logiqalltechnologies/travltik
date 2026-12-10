@@ -459,10 +459,20 @@ export async function runMigrations() {
       cover_photo TEXT,
       description TEXT NOT NULL,
       expert_email VARCHAR(255),
-      status VARCHAR(50) DEFAULT 'under_verification',
+      country VARCHAR(100),
+      price VARCHAR(100),
+      ad_type VARCHAR(50) DEFAULT 'free',
+      contact_phone VARCHAR(100),
+      hashtags JSONB,
+      status VARCHAR(50) DEFAULT 'active',
       created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
     );
   `);
+  await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS country VARCHAR(100);`);
+  await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS price VARCHAR(100);`);
+  await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS ad_type VARCHAR(50) DEFAULT 'free';`);
+  await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(100);`);
+  await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS hashtags JSONB;`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_ads_category ON ads (category);`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_ads_expert_email ON ads (expert_email);`);
 

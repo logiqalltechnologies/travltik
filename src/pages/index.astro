@@ -77,6 +77,53 @@ try {
 } catch (err) {
   console.warn('[index.astro] DB experts fetch fallback:', err);
 }
+
+let liveAds: any[] = [];
+try {
+  const pool = getPool();
+  const { rows: adRows } = await pool.query(
+    `SELECT id, title, company, category, country, price, cover_photo, description
+     FROM ads
+     WHERE status IS NULL OR status != 'deleted'
+     ORDER BY id DESC
+     LIMIT 20`
+  );
+  liveAds = adRows.map((row: any) => {
+    const titleLower = `${row.title || ''} ${row.description || ''}`.toLowerCase();
+    const catLower = (row.category || '').toLowerCase();
+    const mappedCat = catLower.includes('forex')
+      ? 'Forex'
+      : (catLower.includes('work') || catLower.includes('job') || catLower.includes('employment'))
+      ? 'Jobs'
+      : (catLower.includes('tour') || catLower.includes('tourist') || catLower.includes('travel') || titleLower.includes('tour') || titleLower.includes('cricket'))
+      ? 'Tours'
+      : 'Visas';
+    const fallbackImg = titleLower.includes('cricket')
+      ? '/images/greece-cricket-card.png'
+      : mappedCat === 'Jobs'
+      ? '/images/offers/skilled_jobs.jpg'
+      : mappedCat === 'Forex'
+      ? '/images/offers/buy_forex_rewards.jpg'
+      : mappedCat === 'Tours'
+      ? '/images/offers/escorted_tour.jpg'
+      : '/images/hero_luxury_relocation.jpg';
+    const hasCustomImg = row.cover_photo && String(row.cover_photo).trim();
+    return {
+      title: row.title,
+      sub: `By ${row.company}${row.country ? ` · ${row.country}` : ''}`,
+      extra: row.price && row.price !== 'FREE' ? row.price : '',
+      btnText: 'View More',
+      btnType: 'pill',
+      theme: 'dark',
+      bgImg: hasCustomImg ? row.cover_photo : fallbackImg,
+      overlay: 'linear-gradient(180deg,rgba(10,22,50,0.92) 0%,rgba(10,22,50,0.52) 50%,rgba(10,22,50,0) 80%)',
+      cat: mappedCat,
+      href: `/classifieds/${row.id}`,
+    };
+  });
+} catch (err) {
+  console.warn('[index.astro] DB ads fetch fallback:', err);
+}
 ---
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
@@ -4031,7 +4078,7 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
 
 <!-- CLASSIFIEDS FEED -->
 <section class="cls" id="classifieds" data-animate-on-scroll><div class="wrap"><div class="clh"><div class="sh rv"><span class="eyebrow">Classifieds</span><h2>Find latest and <span class="grad">best offers</span></h2><p>Find latest and best offers from trusted users</p></div></div>
-<div class="cf" id="cf"></div><div class="clg" id="clg"></div>
+<div class="cf" id="cf"></div><div class="clg" id="clg"></div><script id="live-ads-data" type="application/json" set:html={JSON.stringify(liveAds)}></script>
 </div></section>
 
 <!-- AIRBNB IMMEDIATE CONTENT SHOWCASE (Switches instantly when category tabs: Experts, Jobs, Universities, Tours, Offers are clicked) -->
@@ -4875,7 +4922,13 @@ $('#cg').innerHTML=CN.map(c=>{
   <div style="position:relative;width:92px;height:92px;margin-bottom:14px">${rAv(c)}<span class="on" style="position:absolute;right:2px;bottom:4px;width:16px;height:16px;border-radius:50%;background:var(--g);border:3px solid #fff"></span></div><h4>${c.name}</h4><div class="rl">${c.role}</div><span class="bdg lic">${ic('shield')}${c.badge}</span>${c.rating?`<div class="rt" style="margin-top:14px">${stars(5)}${c.rating}${c.reviews?` <small>(${c.reviews} reviews)</small>`:''}</div>`:''}<a class="btn g s" href="${profileUrl}" onclick="event.stopPropagation()">Book consultation</a></article>`;
 }).join('');
 /* classifieds & offers */
-const CL=[
+const LIVE_ADS = (() => {
+  try {
+    const el = document.getElementById('live-ads-data');
+    return el ? JSON.parse(el.textContent || '[]') : [];
+  } catch { return []; }
+})();
+const STATIC_CL=[
   {title:'Greece Cricket Tour',sub:'By Rising At Sports',extra:'',btnText:'View More',btnType:'pill',theme:'dark',bgImg:'/images/greece-cricket-card.png',overlay:'linear-gradient(180deg,rgba(10,22,50,0.92) 0%,rgba(10,22,50,0.52) 50%,rgba(10,22,50,0) 80%)',cat:'Tours',href:'/tours?category=sports&country=greece'},
   {title:'Escorted Tour By Partners',sub:'Europamundo | Cosmos | Globus | Trafalgar & More..',extra:'',btnText:'View More',btnType:'pill',theme:'light',bgImg:'/images/offers/escorted_tour.jpg',overlay:'linear-gradient(180deg,rgba(255,255,255,0.92) 0%,rgba(255,255,255,0.5) 45%,rgba(255,255,255,0) 75%)',cat:'Tours',href:'/tours'},
   {title:'Skilled Work Permits & Jobs',sub:'Germany Opportunity Card • UK Skilled Worker • Gulf Jobs',extra:'',btnText:'Explore Jobs',btnType:'pill',theme:'light',bgImg:'/images/offers/skilled_jobs.jpg',overlay:'linear-gradient(180deg,rgba(255,255,255,0.95) 0%,rgba(255,255,255,0.6) 45%,rgba(255,255,255,0) 75%)',cat:'Jobs',href:'/jobs'},
@@ -4884,6 +4937,7 @@ const CL=[
   {title:'Order Forex Online',sub:'Delivered Home with Zero Convenience Fee',extra:'',btnText:'Buy Now',btnType:'pill',theme:'dark',bgImg:'/images/offers/order_forex_online.jpg',overlay:'linear-gradient(180deg,rgba(20,24,33,0.88) 0%,rgba(20,24,33,0.45) 45%,rgba(20,24,33,0) 75%)',cat:'Forex',href:'/forex'},
   {title:'Dubai',sub:'Feel the Wonder, Live the Luxury.',extra:'Starting at ₹ 34 500.00',btnText:'View More',btnType:'pill',theme:'dark',bgImg:'/images/offers/dubai_special.jpg',overlay:'linear-gradient(180deg,rgba(10,22,50,0.9) 0%,rgba(10,22,50,0.5) 50%,rgba(10,22,50,0) 80%)',cat:'Tours',href:'/tours?destination=Dubai'}
 ];
+const CL = [...LIVE_ADS, ...STATIC_CL];
 let cat='All';
 const cats=['All','Tours','Jobs','Visas','Forex'];
 const drawC=()=>{

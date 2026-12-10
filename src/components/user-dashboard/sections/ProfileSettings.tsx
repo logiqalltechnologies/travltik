@@ -48,20 +48,20 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
     return (
         <div className="space-y-6 animate-fade-up">
             {/* Card 1: Profile & Personal Details Form */}
-            <form onSubmit={handleSaveProfileModal} className="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-5">
+            <form onSubmit={handleSaveProfileModal} className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-6 sm:p-8 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-5">
                     <div>
-                        <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
-                            <Settings className="w-5 h-5 text-[#00a896]" /> Personal &amp; Visa Profile Settings
+                        <h2 className="text-xl font-extrabold text-[#1b1233] flex items-center gap-2 tracking-tight">
+                            <Settings className="w-5 h-5 text-[#581db5]" /> Personal &amp; Visa Profile Settings
                         </h2>
-                        <p className="text-xs font-medium text-slate-500 mt-1">
+                        <p className="text-xs font-medium text-[#675f80] mt-1">
                             Manage your personal information, citizenship details, and travel preferences
                         </p>
                     </div>
                     <div className="flex items-center gap-2.5">
                         <button 
                             type="submit" 
-                            className="bg-[#00a896] hover:bg-[#009282] active:bg-[#007f71] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
+                            className="bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-[0_8px_22px_-6px_rgba(88,29,181,0.5)] flex items-center gap-1.5 cursor-pointer transition-all active:scale-95"
                         >
                             <Save className="w-3.5 h-3.5" /> Save Details
                         </button>

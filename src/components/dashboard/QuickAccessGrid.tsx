@@ -102,14 +102,14 @@ export const QuickAccessGrid: React.FC<QuickAccessGridProps> = ({
     <section className="space-y-3.5">
       {/* Section Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-slate-900 tracking-tight">
+        <h3 className="text-base font-extrabold text-[#1b1233] tracking-tight">
           Quick Access
         </h3>
         {onViewAll && (
           <button
             type="button"
             onClick={onViewAll}
-            className="md:hidden text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+            className="md:hidden text-xs font-bold text-[#581db5] hover:text-[#430f7a] transition-colors cursor-pointer"
           >
             View All
           </button>
@@ -130,7 +130,7 @@ export const QuickAccessGrid: React.FC<QuickAccessGridProps> = ({
                   onItemClick(item);
                 }
               }}
-              className="group bg-white rounded-2xl border border-slate-200/60 p-4 sm:p-5 text-center flex flex-col items-center justify-center space-y-2.5 shadow-[0_4px_20px_rgb(0,0,0,0.03)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] hover:border-emerald-500/40 hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+              className="group bg-white/95 backdrop-blur-sm rounded-[22px] border border-[#dccaf7]/70 p-4 sm:p-5 text-center flex flex-col items-center justify-center space-y-2.5 shadow-[0_14px_34px_-18px_rgba(67,15,122,0.12)] hover:shadow-[0_22px_44px_-16px_rgba(67,15,122,0.22)] hover:border-[#c4a6f0] hover:-translate-y-1 transition-all duration-300 cursor-pointer"
             >
               {/* Icon Container */}
               <div
@@ -141,10 +141,10 @@ export const QuickAccessGrid: React.FC<QuickAccessGridProps> = ({
 
               {/* Text Info */}
               <div className="space-y-0.5 w-full">
-                <h4 className="text-xs sm:text-sm font-bold text-slate-800 group-hover:text-[#00a896] transition-colors truncate">
+                <h4 className="text-xs sm:text-sm font-extrabold text-[#1b1233] group-hover:text-[#581db5] transition-colors truncate">
                   {item.title}
                 </h4>
-                <p className="text-[10px] sm:text-[11px] font-medium text-slate-400 truncate">
+                <p className="text-[10px] sm:text-[11px] font-medium text-[#675f80] truncate">
                   {item.subtitle}
                 </p>
               </div>

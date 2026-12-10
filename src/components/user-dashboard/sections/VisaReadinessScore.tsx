@@ -182,9 +182,9 @@ export function VisaReadinessScore({
       <div className="space-y-6 animate-fade-up">
           {/* Active Application Switcher Bar */}
           {visasProcessingState && visasProcessingState.length > 0 && (
-            <div className="bg-white rounded-2xl border border-slate-200/90 p-3 sm:p-3.5 shadow-2xs flex flex-wrap items-center justify-between gap-3 text-left">
+            <div className="bg-white/95 rounded-[22px] border border-[#dccaf7]/70 p-3.5 shadow-[0_12px_30px_-16px_rgba(67,15,122,0.12)] flex flex-wrap items-center justify-between gap-3 text-left">
               <div className="flex items-center gap-2 overflow-x-auto min-w-0">
-                <span className="text-[11px] font-extrabold uppercase text-slate-400 shrink-0">
+                <span className="text-[11px] font-extrabold uppercase text-[#675f80] shrink-0">
                   Application:
                 </span>
                 {visasProcessingState.map((app: any) => {
@@ -195,10 +195,10 @@ export function VisaReadinessScore({
                       key={app.id}
                       type="button"
                       onClick={() => setSelectedApplicationId?.(app.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
+                      className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all flex items-center gap-1.5 shrink-0 cursor-pointer ${
                         isSelected
-                          ? "bg-[#00a896] text-white shadow-xs border border-[#00a896]"
-                          : "bg-slate-50 text-slate-700 hover:bg-slate-100 hover:text-slate-950 border border-slate-200"
+                          ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-xs"
+                          : "bg-[#f7f2fe] text-[#430f7a] hover:bg-[#eee3fc] border border-[#dccaf7]/80"
                       }`}
                     >
                       <span>{app.destinationFlag || "✈️"}</span>
@@ -211,7 +211,7 @@ export function VisaReadinessScore({
               <button
                 type="button"
                 onClick={() => setSelectedApplicationId?.(null)}
-                className="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors shrink-0 cursor-pointer underline underline-offset-4"
+                className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] transition-colors shrink-0 cursor-pointer underline underline-offset-4"
               >
                 View All Applications
               </button>
@@ -220,36 +220,36 @@ export function VisaReadinessScore({
                                 {/* Header Section */}
                                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                                     <div>
-                                        <div className="flex items-center gap-2">
-                                            <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                                        <div className="flex items-center gap-2 flex-wrap">
+                                            <h2 className="text-xl sm:text-2xl font-extrabold text-[#1b1233] tracking-tight">
                                                 Visa Readiness Score &amp; Audit
                                             </h2>
-                                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black border border-emerald-200">
-                                                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                            <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-[#e2f7ee] text-[#008f5a] text-[11px] font-black border border-[#00b070]/30">
+                                                <ShieldCheck className="w-3.5 h-3.5 text-[#008f5a]" />
                                                 Consular AI Calibrated
                                             </span>
                                         </div>
-                                        <p className="text-xs font-medium text-slate-500 mt-0.5">
+                                        <p className="text-xs font-medium text-[#675f80] mt-0.5">
                                             Official AI readiness evaluation for {normalizedDest} ({readinessMetrics.category}). Calibrated against official embassy benchmarks.
                                         </p>
                                     </div>
 
-                                    {/* Simple Route Summary matching Image 2 */}
-                                    <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-2 shadow-2xs flex items-center gap-3 text-xs self-start md:self-auto">
-                                        <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                                    {/* Simple Route Summary */}
+                                    <div className="bg-white rounded-full border border-[#dccaf7] px-4 py-2 shadow-2xs flex items-center gap-3 text-xs self-start md:self-auto">
+                                        <span className="font-bold text-[#1b1233] flex items-center gap-1.5">
                                             <span>{passFlag}</span>
                                             <span>{normalizedPass}</span>
                                         </span>
-                                        <span className="text-slate-300 font-medium">→</span>
-                                        <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                                        <span className="text-[#9a6bdc] font-bold">→</span>
+                                        <span className="font-bold text-[#1b1233] flex items-center gap-1.5">
                                             <span>{destFlag}</span>
                                             <span>{normalizedDest}</span>
                                         </span>
                                     </div>
                                 </div>
 
-                                {/* Active Category (Showing only the category selected by the user) */}
-                                <div className="inline-flex items-center gap-2 py-2 px-3.5 rounded-xl text-xs bg-slate-900 text-white font-bold shadow-xs">
+                                {/* Active Category */}
+                                <div className="inline-flex items-center gap-2 py-2 px-4 rounded-full text-xs bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white font-bold shadow-xs">
                                     {readinessPurpose === 'study' ? (
                                         <>
                                             <GraduationCap className="w-4 h-4 text-white" />

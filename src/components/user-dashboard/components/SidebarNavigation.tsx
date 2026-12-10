@@ -91,13 +91,13 @@ export function SidebarNavigation({
 
   return (
     <>
-      {/* Desktop Collapsible Left Sidebar */}
+      {/* Desktop Collapsible Left Sidebar (AbroadZen Landing Style) */}
       {isDesktop && (
-        <aside className={`hidden lg:flex bg-white border-r border-slate-200/80 flex-col justify-between transition-all duration-300 z-30 shrink-0 select-none ${isSidebarCollapsed ? "w-20" : "w-64"}`}>
-        <div className="p-3.5 space-y-5 overflow-y-auto max-h-[calc(100vh-120px)] no-scrollbar">
-          <div className="flex items-center justify-between px-2 pb-1 border-b border-slate-100">
+        <aside className={`hidden lg:flex bg-white/90 backdrop-blur-md border-r border-[#dccaf7]/60 flex-col justify-between transition-all duration-300 z-30 shrink-0 select-none ${isSidebarCollapsed ? "w-20" : "w-68"}`}>
+        <div className="p-4 space-y-5 overflow-y-auto max-h-[calc(100vh-120px)] no-scrollbar">
+          <div className="flex items-center justify-between px-2 pb-2 border-b border-[#f7f2fe]">
             {!isSidebarCollapsed ? (
-              <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
+              <span className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#675f80]">
                 Menu
               </span>
             ) : <div className="w-3" />}
@@ -105,7 +105,7 @@ export function SidebarNavigation({
               type="button"
               onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
               title={isSidebarCollapsed ? "Expand Sidebar" : "Collapse Sidebar"}
-              className="p-1 rounded-lg border border-slate-200/80 hover:bg-slate-100 text-slate-400 hover:text-slate-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-full border border-[#dccaf7]/80 hover:bg-[#f7f2fe] text-[#675f80] hover:text-[#430f7a] transition-colors cursor-pointer"
             >
               <ChevronLeft className={`w-3.5 h-3.5 transition-transform ${isSidebarCollapsed ? "rotate-180" : ""}`} />
             </button>
@@ -116,11 +116,11 @@ export function SidebarNavigation({
             {navSections.map((section, sIdx) => (
               <div key={sIdx} className="space-y-1">
                 {!isSidebarCollapsed && section.title && section.title !== "DASHBOARD" && (
-                  <h5 className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 py-1">
+                  <h5 className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#675f80]/75 px-3 py-1">
                     {section.title}
                   </h5>
                 )}
-                <div className="space-y-0.5">
+                <div className="space-y-1">
                   {section.items.map(item => {
                     const isActive = activeTab === item.id;
                     const IconComp = item.icon;
@@ -137,25 +137,29 @@ export function SidebarNavigation({
                             }
                           }}
                           title={item.label}
-                          className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                          className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13px] font-bold transition-all duration-200 cursor-pointer ${
                             isActive && (item.id !== "cases" || !selectedApplicationId)
-                              ? "bg-slate-100 text-slate-950 font-bold shadow-2xs"
+                              ? "bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white shadow-[0_10px_22px_-8px_rgba(88,29,181,0.5)]"
                               : isActive
-                              ? "bg-slate-50 text-slate-900 font-bold"
-                              : "text-slate-600 hover:text-slate-950 hover:bg-slate-50"
+                              ? "bg-[#f7f2fe] text-[#430f7a] font-bold"
+                              : "text-[#4b4268] hover:text-[#430f7a] hover:bg-[#f7f2fe]"
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <IconComp className={`w-4 h-4 shrink-0 ${isActive ? "text-slate-950 stroke-[2.2]" : "text-slate-500 stroke-[1.8]"}`} />
+                            <IconComp className={`w-4 h-4 shrink-0 ${isActive && (item.id !== "cases" || !selectedApplicationId) ? "text-[#00c985] stroke-[2.2]" : "text-[#675f80] stroke-[1.8]"}`} />
                             {!isSidebarCollapsed && <span className="truncate">{item.label}</span>}
                           </div>
                           {!isSidebarCollapsed && (
                             item.count !== undefined ? (
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-600 min-w-[20px] text-center">
+                              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full min-w-[22px] text-center ${
+                                isActive && (item.id !== "cases" || !selectedApplicationId) ? "bg-white/20 text-white" : "bg-[#f7f2fe] text-[#430f7a]"
+                              }`}>
                                 {item.count}
                               </span>
                             ) : item.badge ? (
-                              <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded-md ${item.badgeColor || 'bg-slate-100 text-slate-700'}`}>
+                              <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full ${
+                                isActive && (item.id !== "cases" || !selectedApplicationId) ? "bg-white/20 text-white border border-white/20" : (item.badgeColor || 'bg-[#f7f2fe] text-[#430f7a]')
+                              }`}>
                                 {item.badge}
                               </span>
                             ) : null
@@ -254,16 +258,16 @@ export function SidebarNavigation({
                           setIsVisaAppsExpanded(false);
                         }
                       }}
-                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                      className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all cursor-pointer ${
                         isActive && (item.id !== "cases" || !selectedApplicationId)
-                          ? "bg-slate-900 text-white shadow-md"
+                          ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-md"
                           : isActive
-                          ? "bg-slate-100 text-slate-900"
-                          : "text-slate-600 hover:bg-slate-100"
+                          ? "bg-[#f7f2fe] text-[#430f7a]"
+                          : "text-[#4b4268] hover:bg-[#f7f2fe] hover:text-[#430f7a]"
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <IconComp className="w-4 h-4 shrink-0" />
+                        <IconComp className={`w-4 h-4 shrink-0 ${isActive && (item.id !== "cases" || !selectedApplicationId) ? "text-[#00c985]" : ""}`} />
                         <span className="truncate">{item.label}</span>
                       </div>
                       {item.count !== undefined && (

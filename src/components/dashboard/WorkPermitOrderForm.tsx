@@ -506,7 +506,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
         const existingOffers = JSON.parse(localStorage.getItem('travltik_published_offers') || '[]');
         localStorage.setItem('travltik_published_offers', JSON.stringify([publishedJob, ...existingOffers]));
 
-        // Sync with backend jobs API so it is visible to everyone across the platform
+        // Sync with backend jobs API so it is visible to everyone across /jobs
         fetch('/api/jobs/create', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -525,21 +525,15 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
               travltikFee,
             }
           })
-        }).catch(err => console.warn('Could not sync job offer to backend DB:', err));
-
-        // Also sync with backend ads API
-        fetch('/api/ads/create', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: jobTitle,
-            company: expertName,
-            category: 'Work Permit',
-            cover_photo: bannerImage,
-            description: publishedJob.desc,
-            expert_email: expertEmail
+        })
+          .then(async (res) => {
+            if (!res.ok) {
+              const errJson = await res.json().catch(() => ({}));
+              console.warn('Backend job sync error:', errJson);
+              showToast(errJson.message || 'Saved locally, but server sync returned an error.', 'error');
+            }
           })
-        }).catch(err => console.warn('Ad sync notice:', err));
+          .catch(err => console.warn('Could not sync job offer to backend DB:', err));
 
       } catch (e) {
         console.error('Error publishing work permit offer:', e);
@@ -826,7 +820,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             </div>
 
             {/* SECTION 2: Benefits Provided by Employer */}
-            <div id="section-benefits" className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+            <div id="section-benefits" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
                 <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
                   2
@@ -996,7 +990,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             </div>
 
             {/* SECTION 3: Total Cost per Client */}
-            <div id="section-benefits-cost" className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+            <div id="section-benefits-cost" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
                 <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
                   3
@@ -1186,7 +1180,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             </div>
 
             {/* SECTION 4: Custom Process Steps */}
-            <div id="section-steps" className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+            <div id="section-steps" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
                 <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
                   4
@@ -1297,7 +1291,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             </div>
 
             {/* SECTION 5: Additional Information */}
-            <div id="section-additional" className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+            <div id="section-additional" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
                 <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
                   5
@@ -1328,7 +1322,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             </div>
 
             {/* SECTION 6: Upload Ad Banner / Promotional Poster */}
-            <div id="section-banner" className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7">
+            <div id="section-banner" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7">
               <div className="flex items-start gap-3.5 mb-6">
                 <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
                   6
@@ -1471,7 +1465,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             </div>
 
             {/* SECTION 7: Refund Policies and Assurances */}
-            <div id="section-refund" className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-6">
+            <div id="section-refund" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7 space-y-6">
               <div className="flex items-start gap-3.5 mb-2">
                 <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
                   7
@@ -1567,7 +1561,7 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
             </div>
 
             {/* SECTION 8: Agree to All Terms and Conditions & Submit Query */}
-            <div id="section-terms" className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-6 sm:p-7 space-y-5">
+            <div id="section-terms" className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] p-6 sm:p-7 space-y-5">
               <div className="flex items-start gap-3.5 mb-2">
                 <div className="w-7 h-7 rounded-full bg-gradient-to-r from-emerald-400 via-teal-400 to-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0 mt-0.5 shadow-sm shadow-emerald-500/30">
                   8

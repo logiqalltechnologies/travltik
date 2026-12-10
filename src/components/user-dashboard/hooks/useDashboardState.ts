@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
   LayoutDashboard, Briefcase, ShieldCheck, Luggage,
   FileText, Calendar, Bookmark, Lock, BookOpen, User, Plane
@@ -42,7 +42,7 @@ export function useDashboardState() {
         return tab;
       }
     }
-    return "cases";
+    return "dashboard";
   });
 
   const [selectedPassport, setSelectedPassport] = useState('India');
@@ -467,7 +467,7 @@ export function useDashboardState() {
     }
   }, [activeTab]);
 
-  const navSections = [
+  const navSections = useMemo(() => [
     {
       title: "",
       items: [
@@ -479,12 +479,12 @@ export function useDashboardState() {
           icon: ShieldCheck, 
           badge: auditHook.comprehensiveAuditMetrics.isUnselected ? undefined : `${auditHook.comprehensiveAuditMetrics.score}%`, 
           badgeColor: auditHook.comprehensiveAuditMetrics.score >= 70
-            ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+            ? "bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/30"
             : auditHook.comprehensiveAuditMetrics.score >= 40
             ? "bg-amber-50 text-amber-700 border border-amber-200/60"
             : "bg-rose-50 text-rose-700 border border-rose-200/60"
         },
-        { id: "predeparture", label: "Pre-Departure", icon: Luggage, badge: "AI", badgeColor: "bg-emerald-50 text-emerald-700 border border-emerald-200/60" },
+        { id: "predeparture", label: "Pre-Departure", icon: Luggage, badge: "AI", badgeColor: "bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/30" },
       ]
     },
     {
@@ -493,7 +493,7 @@ export function useDashboardState() {
         { id: "scanned-documents", label: "Document Vault", icon: FileText },
         { id: "consultations", label: "Bookings & Sessions", icon: Calendar },
         { id: "favourite-experts", label: "Saved Service Providers", icon: Bookmark },
-        { id: "escrow-milestones", label: "Escrow Vault", icon: Lock, badge: "SAFE", badgeColor: "bg-teal-50 text-teal-700 border border-teal-200/60" },
+        { id: "escrow-milestones", label: "Escrow Vault", icon: Lock, badge: "SAFE", badgeColor: "bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7]" },
       ]
     },
     {
@@ -503,9 +503,9 @@ export function useDashboardState() {
         { id: "profile", label: "Settings", icon: User },
       ]
     }
-  ];
+  ], [appHook.visasProcessingState.length, auditHook.comprehensiveAuditMetrics.isUnselected, auditHook.comprehensiveAuditMetrics.score]);
 
-  const allNavItems = navSections.flatMap(s => s.items);
+  const allNavItems = useMemo(() => navSections.flatMap(s => s.items), [navSections]);
 
   return {
     dashboardSearch,

@@ -64,16 +64,16 @@ export function DashboardOverview({
       }))
     : [];
 
-  // Quick Access navigation router
+  // Quick Access navigation router (fixed exact tab IDs matching UserDashboard)
   const handleQuickAccessClick = (item: QuickAccessItem) => {
     if (item.id === 'visa-readiness') {
-      setActiveTab('readiness');
+      setActiveTab('visa-readiness');
     } else if (item.id === 'doc-checklist') {
-      setActiveTab('vault');
+      setActiveTab('scanned-documents');
     } else if (item.id === 'app-tracking') {
       setActiveTab('cases');
     } else if (item.id === 'travel-planner') {
-      setActiveTab('luggage');
+      setActiveTab('predeparture');
     } else if (item.href) {
       window.location.href = item.href;
     }
@@ -121,8 +121,57 @@ export function DashboardOverview({
   })() : null;
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-fade-up">
-      {/* ── 1. TOP GRID: VISA READINESS & UPCOMING APPOINTMENT (Image 1) ── */}
+    <div className="space-y-6 sm:space-y-7 animate-fade-up">
+      {/* ── LANDING-STYLE WELCOME HERO BANNER ── */}
+      <section className="relative overflow-hidden rounded-[28px] bg-white border border-[#dccaf7]/80 shadow-[0_20px_50px_-20px_rgba(67,15,122,0.16)] p-6 sm:p-8">
+        <div className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-[#eee3fc]/70 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-12 w-64 h-64 rounded-full bg-[#e2f7ee]/80 blur-3xl" />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#eee3fc] text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#430f7a]">
+                <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_4px_rgba(0,176,112,0.2)]" />
+                Traveller Workspace · Escrow Protected
+              </span>
+              {formattedApps.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e2f7ee] border border-[#00b070]/25 text-[11px] font-bold text-[#008f5a]">
+                  {formattedApps.length} Active {formattedApps.length === 1 ? "Application" : "Applications"}
+                </span>
+              )}
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl lg:text-[34px] font-extrabold text-[#1b1233] tracking-[-0.03em] leading-[1.15]">
+              Your global move,{" "}
+              <span className="text-[#581db5] italic font-semibold" style={{ fontFamily: "'Fraunces', Georgia, serif" }}>
+                {userDisplayName || "Traveller"}
+              </span>
+            </h1>
+
+            <p className="text-xs sm:text-sm font-medium text-[#675f80] leading-relaxed max-w-xl">
+              Check your 11-point Visa Readiness score, manage protected documents, and book licensed experts with 100% milestone escrow.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <a
+              href="/visa"
+              className="px-5 py-2.5 rounded-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white text-xs font-bold shadow-[0_8px_22px_-6px_rgba(88,29,181,0.5)] hover:-translate-y-0.5 transition-all"
+            >
+              Explore Visas →
+            </a>
+            <button
+              type="button"
+              onClick={() => setActiveTab('scanned-documents')}
+              className="px-5 py-2.5 rounded-full bg-white border border-[#dccaf7] hover:border-[#581db5] hover:bg-[#f7f2fe] text-[#430f7a] text-xs font-bold transition-all cursor-pointer"
+            >
+              Open Vault
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 1. TOP GRID: VISA READINESS & UPCOMING APPOINTMENT ── */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
         {/* Visa Readiness Card (8 cols) */}
         <div className="lg:col-span-8">
@@ -133,8 +182,8 @@ export function DashboardOverview({
             inProgressCount={inProgressCount}
             pendingCount={pendingCount}
             notStartedCount={notStartedCount}
-            onViewDetails={() => setActiveTab('readiness')}
-            onContinueChecklist={() => setActiveTab(formattedApps.length > 0 ? 'cases' : 'readiness')}
+            onViewDetails={() => setActiveTab('visa-readiness')}
+            onContinueChecklist={() => setActiveTab(formattedApps.length > 0 ? 'cases' : 'visa-readiness')}
           />
         </div>
 
@@ -149,21 +198,21 @@ export function DashboardOverview({
         </div>
       </section>
 
-      {/* ── 2. QUICK ACCESS GRID (Image 1) ── */}
+      {/* ── 2. QUICK ACCESS GRID ── */}
       <QuickAccessGrid onItemClick={handleQuickAccessClick} />
 
-      {/* ── 3. MY APPLICATIONS (Image 1) ── */}
+      {/* ── 3. MY APPLICATIONS ── */}
       <MyApplications
         applications={formattedApps}
         onViewAll={() => setActiveTab('cases')}
         onApplyNew={() => { window.location.href = '/visa'; }}
       />
 
-      {/* ── 4. IMPORTANT REMINDERS, RECOMMENDED & TRUST BADGES (Image 1) ── */}
+      {/* ── 4. IMPORTANT REMINDERS, RECOMMENDED & TRUST BADGES ── */}
       <Reminders
-        onViewAllReminders={() => setActiveTab('vault')}
+        onViewAllReminders={() => setActiveTab('scanned-documents')}
         onViewAllRecommendations={() => setActiveTab('consultations')}
-        onReminderClick={() => setActiveTab('vault')}
+        onReminderClick={() => setActiveTab('scanned-documents')}
         onRecommendationClick={() => setActiveTab('consultations')}
       />
 

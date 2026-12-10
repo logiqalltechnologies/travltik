@@ -80,14 +80,14 @@ export const MyApplications: React.FC<MyApplicationsProps> = ({
     <section id="my-applications" className="space-y-3.5">
       {/* Section Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-base font-bold text-slate-900 tracking-tight">
+        <h3 className="text-base font-extrabold text-[#1b1233] tracking-tight">
           My Applications
         </h3>
         {onViewAll && (
           <button
             type="button"
             onClick={onViewAll}
-            className="text-xs font-bold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer"
+            className="text-xs font-bold text-[#581db5] hover:text-[#430f7a] transition-colors cursor-pointer"
           >
             View All
           </button>
@@ -96,20 +96,20 @@ export const MyApplications: React.FC<MyApplicationsProps> = ({
 
       {!hasApps || !activeApp ? (
         // Empty State
-        <div className="empty-state-fade bg-white rounded-3xl border border-dashed border-slate-200 p-8 text-center space-y-3 shadow-2xs">
-          <div className="w-12 h-12 rounded-2xl bg-teal-50 text-[#00a896] flex items-center justify-center mx-auto">
+        <div className="empty-state-fade bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-8 text-center space-y-3 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)]">
+          <div className="w-12 h-12 rounded-2xl bg-[#f7f2fe] border border-[#dccaf7] text-[#581db5] flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6" />
           </div>
           <div className="space-y-1 max-w-sm mx-auto">
-            <h4 className="text-sm font-bold text-slate-800">No active applications</h4>
-            <p className="text-xs text-slate-400">
+            <h4 className="text-sm font-extrabold text-[#1b1233]">No active applications</h4>
+            <p className="text-xs text-[#675f80]">
               You haven't submitted any visa applications yet. Start your journey with our expert assistance.
             </p>
           </div>
           <button
             type="button"
             onClick={onApplyNew || (() => { window.location.href = '/visa'; })}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#00a896] hover:bg-[#009282] text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white text-xs font-bold transition-all cursor-pointer shadow-[0_8px_22px_-6px_rgba(88,29,181,0.45)]"
           >
             <span>Explore Visas &amp; Apply Now</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -117,7 +117,7 @@ export const MyApplications: React.FC<MyApplicationsProps> = ({
         </div>
       ) : (
         // Active Application Card
-        <div className="bg-white rounded-3xl border border-slate-100 p-5 sm:p-7 shadow-xs hover:shadow-sm transition-all space-y-6">
+        <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-5 sm:p-7 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] hover:shadow-[0_24px_50px_-16px_rgba(67,15,122,0.18)] transition-all space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             {/* Left: Thumbnail and Details */}
             <div className="flex items-center gap-4">

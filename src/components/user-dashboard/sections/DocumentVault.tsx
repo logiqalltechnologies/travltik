@@ -263,21 +263,21 @@ export const DocumentVault: React.FC<DocumentVaultProps> = ({
     if (!isVaultUnlocked) {
         return (
             <div className="max-w-md mx-auto py-10 animate-fade-up">
-                <div className="bg-white rounded-3xl border border-slate-200/90 shadow-xl p-7 sm:p-8 text-center space-y-6">
+                <div className="bg-white/95 rounded-[28px] border border-[#dccaf7]/80 shadow-[0_20px_50px_-20px_rgba(67,15,122,0.18)] p-7 sm:p-8 text-center space-y-6">
                     <div className="relative w-20 h-20 mx-auto flex items-center justify-center">
-                        <div className="absolute inset-0 bg-emerald-500/10 rounded-full animate-ping opacity-75" />
-                        <div className="w-20 h-20 rounded-2xl bg-[#00a896] border border-[#00a896]/20 text-white flex items-center justify-center shadow-lg relative z-10">
-                            <Lock className="w-9 h-9" />
+                        <div className="absolute inset-0 bg-[#00b070]/15 rounded-full animate-ping opacity-75" />
+                        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#430f7a] to-[#581db5] border border-[#dccaf7] text-white flex items-center justify-center shadow-lg relative z-10">
+                            <Lock className="w-9 h-9 text-[#00c985]" />
                         </div>
                     </div>
 
                     <div>
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-black uppercase tracking-wider mb-2">
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/25 text-[11px] font-black uppercase tracking-wider mb-2">
+                            <ShieldCheck className="w-3.5 h-3.5 text-[#00b070]" />
                             Protected Document Vault
                         </span>
-                        <h2 className="text-2xl font-black text-slate-950">Vault is Locked</h2>
-                        <p className="text-xs text-slate-500 font-medium mt-1.5 max-w-xs mx-auto">
+                        <h2 className="text-2xl font-extrabold text-[#1b1233] tracking-tight">Vault is Locked</h2>
+                        <p className="text-xs text-[#675f80] font-medium mt-1.5 max-w-xs mx-auto">
                             Enter your secret vault password to access your passport copies and confidential visa documents.
                         </p>
                     </div>
@@ -291,7 +291,7 @@ export const DocumentVault: React.FC<DocumentVaultProps> = ({
                         )}
 
                         <div className="space-y-1.5">
-                            <label className="text-xs font-bold text-slate-700 block">Secret Password</label>
+                            <label className="text-xs font-bold text-[#1b1233] block">Secret Password</label>
                             <div className="relative">
                                 <input
                                     type={showVaultPassword ? "text" : "password"}
@@ -299,13 +299,13 @@ export const DocumentVault: React.FC<DocumentVaultProps> = ({
                                     onChange={(e) => setVaultPasswordInput(e.target.value)}
                                     placeholder="Enter your secret password"
                                     autoFocus
-                                    className="w-full h-12 pl-4 pr-10 rounded-xl border border-slate-200 text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-900"
+                                    className="w-full h-12 pl-4 pr-10 rounded-2xl border border-[#dccaf7] text-base font-bold text-[#1b1233] focus:outline-none focus:border-[#581db5] focus:ring-4 focus:ring-[#581db5]/10"
                                     required
                                 />
                                 <button
                                     type="button"
                                     onClick={() => setShowVaultPassword(!showVaultPassword)}
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#675f80] hover:text-[#430f7a] cursor-pointer"
                                 >
                                     {showVaultPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                 </button>
@@ -315,13 +315,13 @@ export const DocumentVault: React.FC<DocumentVaultProps> = ({
                         <button
                             type="submit"
                             disabled={isVaultSubmitting}
-                            className="w-full h-12 bg-[#00a896] hover:bg-[#009282] active:bg-[#007f71] text-white rounded-xl text-sm font-black transition-all flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-50"
+                            className="w-full h-12 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white rounded-full text-sm font-black transition-all flex items-center justify-center gap-2 shadow-[0_10px_24px_-8px_rgba(88,29,181,0.5)] cursor-pointer disabled:opacity-50"
                         >
                             {isVaultSubmitting ? (
                                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                             ) : (
                                 <>
-                                    <KeyRound className="w-4 h-4 text-white" />
+                                    <KeyRound className="w-4 h-4 text-[#00c985]" />
                                     <span>Unlock Document Vault</span>
                                 </>
                             )}

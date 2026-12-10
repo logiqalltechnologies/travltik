@@ -76,19 +76,19 @@ export const VisaApplications: React.FC<VisaApplicationsProps> = ({
 
     return (
         <div className="space-y-6 animate-fade-up">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-6 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2">
-                        <h2 className="text-xl font-black text-slate-900">Visa Applications ({visasProcessingState.length})</h2>
+                        <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">Visa Applications ({visasProcessingState.length})</h2>
                     </div>
-                    <p className="text-xs font-medium text-slate-500 mt-0.5">
+                    <p className="text-xs font-medium text-[#675f80] mt-0.5">
                         Real-time status, timeline milestones, and embassy filing tracker
                     </p>
                 </div>
                 <button
                     type="button"
                     onClick={() => setShowNewAppModal(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs transition-all shadow-xs cursor-pointer bg-[#00a896] hover:bg-[#008f80] active:scale-95 text-white"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-xs transition-all shadow-[0_8px_22px_-6px_rgba(88,29,181,0.5)] cursor-pointer bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] active:scale-95 text-white self-start sm:self-auto"
                 >
                     <Plus className="w-4 h-4" />
                     <span>Start New Application</span>
@@ -96,16 +96,16 @@ export const VisaApplications: React.FC<VisaApplicationsProps> = ({
             </div>
 
             {visasProcessingState.length === 0 ? (
-                <div className="empty-state-fade bg-white rounded-3xl border border-slate-200/80 p-10 text-center space-y-4 shadow-sm">
-                    <Briefcase className="w-12 h-12 text-slate-300 mx-auto" />
-                    <h3 className="text-base font-black text-slate-900">No Active Visa Applications Found</h3>
-                    <p className="text-xs text-slate-500 max-w-sm mx-auto">
+                <div className="empty-state-fade bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-10 text-center space-y-4 shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)]">
+                    <Briefcase className="w-12 h-12 text-[#9a6bdc] mx-auto" />
+                    <h3 className="text-base font-extrabold text-[#1b1233]">No Active Visa Applications Found</h3>
+                    <p className="text-xs text-[#675f80] max-w-sm mx-auto">
                         You haven't submitted any visa dossiers yet. Explore official visa requirements or create a new visa case.
                     </p>
                     <button
                         type="button"
                         onClick={() => setShowNewAppModal(true)}
-                        className="inline-block bg-[#00a896] hover:bg-[#009282] active:bg-[#007f71] text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-md cursor-pointer transition-all"
+                        className="inline-block bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-[0_8px_22px_-6px_rgba(88,29,181,0.45)] cursor-pointer transition-all"
                     >
                         + Create New Visa Application
                     </button>

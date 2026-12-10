@@ -1,18 +1,27 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, lazy, Suspense } from "react";
 import { useDashboardState } from "./hooks/useDashboardState";
 import { DashboardHeader } from "./components/DashboardHeader";
 import { SidebarNavigation } from "./components/SidebarNavigation";
 import { ToastNotification } from "./components/ToastNotification";
-import { ChangeVaultPasswordModal, ResetVaultPasswordModal } from "./components/VaultPasswordModal";
-import { NewAppModal } from "./components/NewAppModal";
 
-import { DashboardOverview } from "./sections/DashboardOverview";
-import { VisaReadinessScore } from "./sections/VisaReadinessScore";
-import { VisaApplications } from "./sections/VisaApplications";
-import { PreDepartureLuggage } from "./sections/PreDepartureLuggage";
-import { DocumentVault } from "./sections/DocumentVault";
-import { ProfileSettings } from "./sections/ProfileSettings";
-import { Consultations } from "./sections/Consultations";
+const ChangeVaultPasswordModal = lazy(() => import("./components/VaultPasswordModal").then(m => ({ default: m.ChangeVaultPasswordModal })));
+const ResetVaultPasswordModal = lazy(() => import("./components/VaultPasswordModal").then(m => ({ default: m.ResetVaultPasswordModal })));
+const NewAppModal = lazy(() => import("./components/NewAppModal").then(m => ({ default: m.NewAppModal })));
+
+const DashboardOverview = lazy(() => import("./sections/DashboardOverview").then(m => ({ default: m.DashboardOverview })));
+const VisaReadinessScore = lazy(() => import("./sections/VisaReadinessScore").then(m => ({ default: m.VisaReadinessScore })));
+const VisaApplications = lazy(() => import("./sections/VisaApplications").then(m => ({ default: m.VisaApplications })));
+const PreDepartureLuggage = lazy(() => import("./sections/PreDepartureLuggage").then(m => ({ default: m.PreDepartureLuggage })));
+const DocumentVault = lazy(() => import("./sections/DocumentVault").then(m => ({ default: m.DocumentVault })));
+const ProfileSettings = lazy(() => import("./sections/ProfileSettings").then(m => ({ default: m.ProfileSettings })));
+const Consultations = lazy(() => import("./sections/Consultations").then(m => ({ default: m.Consultations })));
+
+const TravellerSectionFallback = () => (
+    <div className="bg-white/95 rounded-[24px] border border-[#dccaf7]/70 p-12 text-center shadow-[0_16px_40px_-18px_rgba(67,15,122,0.12)] animate-pulse">
+        <div className="w-10 h-10 rounded-full bg-[#eee3fc] mx-auto mb-3" />
+        <p className="text-xs font-bold text-[#675f80]">Loading your travel workspace...</p>
+    </div>
+);
 
 export function UserDashboard() {
     const state = useDashboardState();
@@ -37,7 +46,7 @@ export function UserDashboard() {
 
     return (
         <div 
-            className="min-h-screen bg-[#f8fafc] text-slate-900 font-sans antialiased [-webkit-font-smoothing:antialiased] [-moz-osx-font-smoothing:grayscale] [text-rendering:optimizeLegibility]"
+            className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_#f7f2fe_0%,_#ffffff_42%,_#f1fbf6_100%)] text-[#1b1233] font-sans antialiased selection:bg-[#581db5] selection:text-white [-webkit-font-smoothing:antialiased] [-moz-osx-font-smoothing:grayscale] [text-rendering:optimizeLegibility]"
             style={{
                 WebkitFontSmoothing: 'antialiased',
                 MozOsxFontSmoothing: 'grayscale',
@@ -55,9 +64,12 @@ export function UserDashboard() {
                 setActiveTab={state.setActiveTab}
                 handleLogout={state.handleLogout}
                 email={state.email}
+                allNavItems={state.allNavItems}
+                visasProcessingState={state.applications.visasProcessingState}
+                setSelectedApplicationId={state.applications.setSelectedApplicationId}
             />
 
-            <div className="flex flex-col lg:flex-row w-full min-h-[calc(100vh-64px)]">
+            <div className="flex flex-col lg:flex-row w-full min-h-[calc(100vh-68px)]">
                 {/* Left Collapsible Sidebar */}
                 <SidebarNavigation
                     activeTab={state.activeTab}
@@ -81,24 +93,24 @@ export function UserDashboard() {
                 <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
                     {/* Service Provider Warning Alert */}
                     {isServiceProvider && (
-                        <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-amber-950 shadow-xs animate-fadeIn">
+                        <div className="p-4 sm:p-5 rounded-[24px] bg-gradient-to-r from-[#f7f2fe] via-amber-50/70 to-orange-50/70 border border-[#dccaf7] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[#1b1233] shadow-[0_14px_34px_-18px_rgba(67,15,122,0.12)] animate-fadeIn">
                             <div className="flex items-center gap-3">
-                                <span className="text-2xl p-2 rounded-xl bg-amber-100/80 shrink-0">⚠️</span>
+                                <span className="text-2xl p-2 rounded-2xl bg-amber-100/80 shrink-0">⚠️</span>
                                 <div className="text-xs sm:text-sm">
-                                    <strong className="font-bold text-amber-900 block sm:inline">Service Provider Account Detected: </strong>
-                                    <span>You are currently signed in with a Service Provider (Expert) account. To manage your personal visas and Document Vault, please sign in with a Traveller account.</span>
+                                    <strong className="font-extrabold text-[#430f7a] block sm:inline">Service Provider Account Detected: </strong>
+                                    <span className="text-[#4b4268]">You are currently signed in with a Service Provider (Expert) account. Switch to a Traveller account for your personal visas &amp; Document Vault.</span>
                                 </div>
                             </div>
                             <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                                 <a
                                     href="/login?role=seeker&redirect=/traveller/dashboard"
-                                    className="flex-1 sm:flex-initial text-center px-4 py-2 rounded-xl bg-[#00a896] hover:bg-[#009282] text-white font-bold text-xs shadow-xs transition active:scale-95"
+                                    className="flex-1 sm:flex-initial text-center px-5 py-2.5 rounded-full bg-gradient-to-r from-[#430f7a] to-[#581db5] hover:brightness-110 text-white font-bold text-xs shadow-xs transition active:scale-95"
                                 >
                                     Login as Traveller
                                 </a>
                                 <a
                                     href="/service-provider/dashboard"
-                                    className="flex-1 sm:flex-initial text-center px-4 py-2 rounded-xl bg-white border border-amber-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition active:scale-95"
+                                    className="flex-1 sm:flex-initial text-center px-4 py-2.5 rounded-full bg-white border border-[#dccaf7] text-[#430f7a] font-bold text-xs hover:bg-[#f7f2fe] transition active:scale-95"
                                 >
                                     Provider Portal
                                 </a>
@@ -106,6 +118,7 @@ export function UserDashboard() {
                         </div>
                     )}
 
+                    <Suspense fallback={<TravellerSectionFallback />}>
                     {/* 1. OVERVIEW DASHBOARD */}
                     {state.activeTab === "dashboard" && (
                         <DashboardOverview
@@ -292,63 +305,76 @@ export function UserDashboard() {
                         state.activeTab !== "predeparture" &&
                         state.activeTab !== "pre-departure" &&
                         state.activeTab !== "visa-readiness" && (
-                            <Consultations activeTab={state.activeTab} />
+                            <Consultations activeTab={state.activeTab} setActiveTab={state.setActiveTab} />
                     )}
+                    </Suspense>
                 </main>
             </div>
 
-            {/* Modals */}
-            <NewAppModal
-                show={state.applications.showNewAppModal}
-                onClose={() => state.applications.setShowNewAppModal(false)}
-                onSubmit={state.applications.handleCreateNewApplication}
-                newAppName={state.applications.newAppName}
-                setNewAppName={state.applications.setNewAppName}
-                newAppDest={state.applications.newAppDest}
-                setNewAppDest={state.applications.setNewAppDest}
-                newAppPass={state.applications.newAppPass}
-                setNewAppPass={state.applications.setNewAppPass}
-                newAppPurpose={state.applications.newAppPurpose}
-                setNewAppPurpose={state.applications.setNewAppPurpose}
-                selectedDestination={state.selectedDestination}
-                selectedPassport={state.selectedPassport}
-                selectedPurpose={state.selectedPurpose}
-                visasProcessingCount={state.applications.visasProcessingState.length}
-            />
+            {/* Modals (Lazy Mounted Only When Open) */}
+            {state.applications.showNewAppModal && (
+                <Suspense fallback={null}>
+                    <NewAppModal
+                        show={state.applications.showNewAppModal}
+                        onClose={() => state.applications.setShowNewAppModal(false)}
+                        onSubmit={state.applications.handleCreateNewApplication}
+                        newAppName={state.applications.newAppName}
+                        setNewAppName={state.applications.setNewAppName}
+                        newAppDest={state.applications.newAppDest}
+                        setNewAppDest={state.applications.setNewAppDest}
+                        newAppPass={state.applications.newAppPass}
+                        setNewAppPass={state.applications.setNewAppPass}
+                        newAppPurpose={state.applications.newAppPurpose}
+                        setNewAppPurpose={state.applications.setNewAppPurpose}
+                        selectedDestination={state.selectedDestination}
+                        selectedPassport={state.selectedPassport}
+                        selectedPurpose={state.selectedPurpose}
+                        visasProcessingCount={state.applications.visasProcessingState.length}
+                    />
+                </Suspense>
+            )}
 
-            <ChangeVaultPasswordModal
-                show={state.vaultPassword.showChangeVaultPasswordModal}
-                onClose={() => state.vaultPassword.setShowChangeVaultPasswordModal(false)}
-                onSubmit={state.vaultPassword.handleChangeVaultPassword}
-                vaultOldPasswordInput={state.vaultPassword.vaultOldPasswordInput}
-                setVaultOldPasswordInput={state.vaultPassword.setVaultOldPasswordInput}
-                showVaultOldPassword={state.vaultPassword.showVaultOldPassword}
-                setShowVaultOldPassword={state.vaultPassword.setShowVaultOldPassword}
-                vaultPasswordInput={state.vaultPassword.vaultPasswordInput}
-                setVaultPasswordInput={state.vaultPassword.setVaultPasswordInput}
-                showVaultPassword={state.vaultPassword.showVaultPassword}
-                setShowVaultPassword={state.vaultPassword.setShowVaultPassword}
-                vaultPasswordConfirm={state.vaultPassword.vaultPasswordConfirm}
-                setVaultPasswordConfirm={state.vaultPassword.setVaultPasswordConfirm}
-                vaultError={state.vaultPassword.vaultError}
-                isVaultSubmitting={state.vaultPassword.isVaultSubmitting}
-            />
+            {state.vaultPassword.showChangeVaultPasswordModal && (
+                <Suspense fallback={null}>
+                    <ChangeVaultPasswordModal
+                        show={state.vaultPassword.showChangeVaultPasswordModal}
+                        onClose={() => state.vaultPassword.setShowChangeVaultPasswordModal(false)}
+                        onSubmit={state.vaultPassword.handleChangeVaultPassword}
+                        vaultOldPasswordInput={state.vaultPassword.vaultOldPasswordInput}
+                        setVaultOldPasswordInput={state.vaultPassword.setVaultOldPasswordInput}
+                        showVaultOldPassword={state.vaultPassword.showVaultOldPassword}
+                        setShowVaultOldPassword={state.vaultPassword.setShowVaultOldPassword}
+                        vaultPasswordInput={state.vaultPassword.vaultPasswordInput}
+                        setVaultPasswordInput={state.vaultPassword.setVaultPasswordInput}
+                        showVaultPassword={state.vaultPassword.showVaultPassword}
+                        setShowVaultPassword={state.vaultPassword.setShowVaultPassword}
+                        vaultPasswordConfirm={state.vaultPassword.vaultPasswordConfirm}
+                        setVaultPasswordConfirm={state.vaultPassword.setVaultPasswordConfirm}
+                        vaultError={state.vaultPassword.vaultError}
+                        isVaultSubmitting={state.vaultPassword.isVaultSubmitting}
+                    />
+                </Suspense>
+            )}
 
-            <ResetVaultPasswordModal
-                show={state.vaultPassword.showResetVaultPasswordModal}
-                onClose={() => state.vaultPassword.setShowResetVaultPasswordModal(false)}
-                onSubmit={state.vaultPassword.handleResetVaultPassword}
-                vaultAccountPasswordInput={state.vaultPassword.vaultAccountPasswordInput}
-                setVaultAccountPasswordInput={state.vaultPassword.setVaultAccountPasswordInput}
-                vaultPasswordInput={state.vaultPassword.vaultPasswordInput}
-                setVaultPasswordInput={state.vaultPassword.setVaultPasswordInput}
-                showVaultPassword={state.vaultPassword.showVaultPassword}
-                setShowVaultPassword={state.vaultPassword.setShowVaultPassword}
-                vaultPasswordConfirm={state.vaultPassword.vaultPasswordConfirm}
-                setVaultPasswordConfirm={state.vaultPassword.setVaultPasswordConfirm}
-                vaultError={state.vaultPassword.vaultError}
-                isVaultSubmitting={state.vaultPassword.isVaultSubmitting}
-            />
+            {state.vaultPassword.showResetVaultPasswordModal && (
+                <Suspense fallback={null}>
+                    <ResetVaultPasswordModal
+                        show={state.vaultPassword.showResetVaultPasswordModal}
+                        onClose={() => state.vaultPassword.setShowResetVaultPasswordModal(false)}
+                        onSubmit={state.vaultPassword.handleResetVaultPassword}
+                        vaultAccountPasswordInput={state.vaultPassword.vaultAccountPasswordInput}
+                        setVaultAccountPasswordInput={state.vaultPassword.setVaultAccountPasswordInput}
+                        vaultPasswordInput={state.vaultPassword.vaultPasswordInput}
+                        setVaultPasswordInput={state.vaultPassword.setVaultPasswordInput}
+                        showVaultPassword={state.vaultPassword.showVaultPassword}
+                        setShowVaultPassword={state.vaultPassword.setShowVaultPassword}
+                        vaultPasswordConfirm={state.vaultPassword.vaultPasswordConfirm}
+                        setVaultPasswordConfirm={state.vaultPassword.setVaultPasswordConfirm}
+                        vaultError={state.vaultPassword.vaultError}
+                        isVaultSubmitting={state.vaultPassword.isVaultSubmitting}
+                    />
+                </Suspense>
+            )}
 
             <ToastNotification
                 message={state.dashboardToast || (state.profileUpdatedToast ? "Travel profile updated successfully!" : null)}
