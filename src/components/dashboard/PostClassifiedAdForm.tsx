@@ -81,10 +81,13 @@ const categoryOptions: CategoryOption[] = [
 ];
 
 export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertEmail: propExpertEmail, expertName: propExpertName }: PostClassifiedAdFormProps) {
-    // 1. Classified Type: free vs premium
-    const [classifiedType, setClassifiedType] = useState<"free" | "premium">("free");
+    const isEditMode = Boolean(initialData?.id);
+    const wasAlreadyPremium = (initialData?.ad_type || initialData?.type) === "premium";
 
-    // 2. Basic Information (Fresh & clean state - no dummy data)
+    // 1. Classified Type: free vs premium
+    const [classifiedType, setClassifiedType] = useState<"free" | "premium">(wasAlreadyPremium ? "premium" : "free");
+
+    // 2. Basic Information (Fresh & clean state or prefilled for Edit)
     const [adTitle, setAdTitle] = useState(initialData?.title || "");
     const [destinationCountry, setDestinationCountry] = useState(initialData?.country || "UAE");
     const [category, setCategory] = useState(initialData?.category || "Work Permit / Employment");
@@ -111,20 +114,26 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
         return () => document.removeEventListener("mousedown", handleClickOutside);
     }, []);
 
-    // 3. Add Details (Fresh - empty hashtags & description)
-    const [hashtags, setHashtags] = useState<string[]>(initialData?.hashtags || []);
+    // 3. Add Details
+    const [hashtags, setHashtags] = useState<string[]>(Array.isArray(initialData?.hashtags) ? initialData.hashtags : []);
     const [newTagInput, setNewTagInput] = useState("");
     const [isAddingTag, setIsAddingTag] = useState(false);
     const [description, setDescription] = useState(initialData?.description || "");
 
-    // 4. Images / Media (Fresh - empty array, max 5)
-    const [images, setImages] = useState<string[]>(initialData?.images || []);
+    // 4. Images / Media (max 5)
+    const [images, setImages] = useState<string[]>(() => {
+        if (Array.isArray(initialData?.images) && initialData.images.length > 0) return initialData.images;
+        if (initialData?.cover_photo) return [initialData.cover_photo];
+        return [];
+    });
 
-    // 5. Additional Information (Completely Fresh - NO dummy prefilled dates or phone)
+    // 5. Additional Information
+    const initialRawPhone = String(initialData?.contact_phone || initialData?.contactPhone || "").trim();
+    const initialPhoneMatch = initialRawPhone.match(/^(\+\d+)\s+(.*)$/);
     const [validFrom, setValidFrom] = useState(initialData?.validFrom || "");
     const [validTo, setValidTo] = useState(initialData?.validTo || "");
-    const [contactPhone, setContactPhone] = useState(initialData?.contactPhone || "");
-    const [contactPhoneCode, setContactPhoneCode] = useState("+91");
+    const [contactPhone, setContactPhone] = useState(initialPhoneMatch ? initialPhoneMatch[2] : initialRawPhone);
+    const [contactPhoneCode, setContactPhoneCode] = useState(initialPhoneMatch ? initialPhoneMatch[1] : "+91");
 
     // UI & Publishing States
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -237,15 +246,15 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
             return;
         }
 
-        // If Premium Ad selected -> Open Razorpay Checkout Page
-        if (classifiedType === "premium") {
+        // If Premium Ad selected (and not already paid in edit mode) -> Open Razorpay Checkout Page
+        if (classifiedType === "premium" && !(isEditMode && wasAlreadyPremium)) {
             setRazorpayStep("select_method");
             setIsRazorpayOpen(true);
             return;
         }
 
-        // If Free Ad -> Publish immediately
-        executePublishAd({ paymentStatus: "free", paymentId: "free_tier" });
+        // Otherwise publish or update immediately
+        executePublishAd({ paymentStatus: classifiedType === "premium" ? "paid" : "free", paymentId: classifiedType === "premium" ? "already_paid" : "free_tier" });
     };
 
     // Razorpay Payment Simulation & Confirmation
@@ -317,23 +326,29 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
             const fullPhone = contactPhone ? (contactPhone.startsWith('+') ? contactPhone : `${contactPhoneCode} ${contactPhone}`.trim()) : "";
             const adPriceText = classifiedType === "premium" ? "₹499 (Premium Verified)" : "FREE";
 
-            // Save to backend database
-            const res = await fetch("/api/ads/create", {
+            const payload = {
+                title: adTitle,
+                company: expertName,
+                category: category,
+                cover_photo: images[0] || "",
+                description: description,
+                expert_email: expertEmail,
+                country: destinationCountry,
+                price: adPriceText,
+                ad_type: classifiedType,
+                contact_phone: fullPhone,
+                hashtags: hashtags
+            };
+
+            const isNumericDbId = isEditMode && !String(initialData.id).startsWith("ad-") && !Number.isNaN(Number(initialData.id));
+            const endpoint = isNumericDbId ? "/api/ads/update" : "/api/ads/create";
+            const requestBody = isNumericDbId ? { id: initialData.id, ...payload } : payload;
+
+            // Save or update in backend database
+            const res = await fetch(endpoint, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    title: adTitle,
-                    company: expertName,
-                    category: category,
-                    cover_photo: images[0] || "",
-                    description: description,
-                    expert_email: expertEmail,
-                    country: destinationCountry,
-                    price: adPriceText,
-                    ad_type: classifiedType,
-                    contact_phone: fullPhone,
-                    hashtags: hashtags
-                })
+                body: JSON.stringify(requestBody)
             });
 
             const data = await res.json().catch(() => ({}));
@@ -343,22 +358,33 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
 
             const savedAd = {
                 ...newAd,
-                id: data.ad?.id ? String(data.ad.id) : newAd.id,
-                created_at: data.ad?.created_at || newAd.created_at,
+                id: data.ad?.id ? String(data.ad.id) : (isEditMode ? String(initialData.id) : newAd.id),
+                created_at: data.ad?.created_at || initialData?.created_at || newAd.created_at,
                 expert_email: data.ad?.expert_email || expertEmail,
                 cover_photo: data.ad?.cover_photo || newAd.cover_photo,
                 status: data.ad?.status || "active",
             };
 
-            // Save to localStorage deduplicated for instant reactivity across portals & dashboard
+            // Save or replace in localStorage deduplicated for instant reactivity across portals & dashboard
+            const prevIdToReplace = isEditMode ? String(initialData.id) : String(savedAd.id);
             const existingAds = JSON.parse(localStorage.getItem("active_classified_ads") || "[]");
-            const dedupedActive = [savedAd, ...(Array.isArray(existingAds) ? existingAds.filter((a: any) => String(a.id) !== String(savedAd.id)) : [])];
-            localStorage.setItem("active_classified_ads", JSON.stringify(dedupedActive));
+            const filteredActive = Array.isArray(existingAds)
+                ? existingAds.filter((a: any) => String(a.id) !== prevIdToReplace && String(a.id) !== String(savedAd.id))
+                : [];
+            localStorage.setItem("active_classified_ads", JSON.stringify([savedAd, ...filteredActive]));
             const existingExpertAds = JSON.parse(localStorage.getItem("expert_activeAds") || "[]");
-            const dedupedExpert = [savedAd, ...(Array.isArray(existingExpertAds) ? existingExpertAds.filter((a: any) => String(a.id) !== String(savedAd.id)) : [])];
-            localStorage.setItem("expert_activeAds", JSON.stringify(dedupedExpert));
+            const filteredExpert = Array.isArray(existingExpertAds)
+                ? existingExpertAds.filter((a: any) => String(a.id) !== prevIdToReplace && String(a.id) !== String(savedAd.id))
+                : [];
+            localStorage.setItem("expert_activeAds", JSON.stringify([savedAd, ...filteredExpert]));
 
-            showToast(classifiedType === "premium" ? "Premium Ad successfully activated & published!" : "Classified Ad published & saved to your dashboard!");
+            showToast(
+                isEditMode
+                    ? "Classified Ad updated & saved!"
+                    : classifiedType === "premium"
+                    ? "Premium Ad successfully activated & published!"
+                    : "Classified Ad published & saved to your dashboard!"
+            );
             if (onAdCreated) onAdCreated(savedAd);
 
             if (classifiedType !== "premium") {
@@ -414,13 +440,15 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
                         </button>
                     )}
                     {onBack && <span>/</span>}
-                    <span className="text-[#430f7a] font-bold">New Classified Ad</span>
+                    <span className="text-[#430f7a] font-bold">{isEditMode ? "Edit Classified Ad" : "New Classified Ad"}</span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1b1233] tracking-[-0.02em]">
-                    Post a Classified Ad
+                    {isEditMode ? "Edit Classified Ad" : "Post a Classified Ad"}
                 </h1>
                 <p className="text-xs sm:text-sm text-[#675f80] mt-1 font-medium">
-                    Share your latest offer or requirement with travellers and service seekers.
+                    {isEditMode
+                        ? "Update your listing details, destination, photos, or offer price — changes sync live."
+                        : "Share your latest offer or requirement with travellers and service seekers."}
                 </p>
             </div>
 
@@ -978,7 +1006,11 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
                                     onClick={handlePublishButtonClick}
                                     className="bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#892dd8] text-white text-xs font-bold px-6 py-2.5 rounded-full shadow-[0_8px_22px_-6px_rgba(88,29,181,0.5)] transition-all flex items-center gap-1.5 cursor-pointer"
                                 >
-                                    {classifiedType === "premium" ? (
+                                    {isEditMode && (wasAlreadyPremium || classifiedType === "free") ? (
+                                        <>
+                                            <Save className="w-4 h-4" /> {isSubmitting ? "Saving Changes..." : "Save Changes"}
+                                        </>
+                                    ) : classifiedType === "premium" ? (
                                         <>
                                             <Crown className="w-4 h-4 text-amber-300" /> Pay ₹499 & Publish
                                         </>

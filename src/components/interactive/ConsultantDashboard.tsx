@@ -255,6 +255,7 @@ export function ConsultantDashboard() {
     const [leadsList, setLeadsList] = useState<any[]>([]);
     const [enquiriesList, setEnquiriesList] = useState<any[]>([]);
     const [classifiedsList, setClassifiedsList] = useState<any[]>([]);
+    const [editingAd, setEditingAd] = useState<any | null>(null);
     const [campaignsList, setCampaignsList] = useState<any[]>([]);
     const [reviewsList, setReviewsList] = useState<any[]>([]);
     const [disputesList, setDisputesList] = useState<any[]>([]);
@@ -926,16 +927,29 @@ export function ConsultantDashboard() {
                         <span className="text-[10px] font-bold text-[#675f80] block">{formattedDate}</span>
                         <span className="font-black text-[#008f5a] text-xs">{ad.price || "FREE"}</span>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                         <a
                             href={`/classifieds/${ad.id}`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f7f2fe] hover:bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] font-bold text-[11px] transition-colors"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#f7f2fe] hover:bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] font-bold text-[11px] transition-colors"
                         >
-                            <span>View Live</span>
+                            <span>View</span>
                             <ExternalLink className="w-3 h-3" />
                         </a>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setEditingAd(ad);
+                                setActiveTab("classifieds");
+                                setClassifiedsViewMode("form");
+                            }}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-[#e2f7ee] hover:bg-[#ccf0e1] text-[#008f5a] border border-[#00b070]/30 font-bold text-[11px] transition-colors cursor-pointer"
+                            title="Edit Classified Ad"
+                        >
+                            <Edit2 className="w-3 h-3" />
+                            <span>Edit</span>
+                        </button>
                         <button
                             type="button"
                             onClick={() => handleDeleteAd(ad.id)}
@@ -1456,6 +1470,7 @@ export function ConsultantDashboard() {
                                                             }
                                                             setActiveTab(item.id);
                                                             if (item.id === "classifieds") {
+                                                                setEditingAd(null);
                                                                 setClassifiedsViewMode("form");
                                                             }
                                                         }}
@@ -1582,6 +1597,7 @@ export function ConsultantDashboard() {
                                                 }
                                                 setActiveTab(item.id);
                                                 if (item.id === "classifieds") {
+                                                    setEditingAd(null);
                                                     setClassifiedsViewMode("form");
                                                 }
                                                 setIsMobileSidebarOpen(false);
@@ -1993,7 +2009,7 @@ export function ConsultantDashboard() {
                                         )}
                                         <button
                                             type="button"
-                                            onClick={() => { setActiveTab("classifieds"); setClassifiedsViewMode("form"); }}
+                                            onClick={() => { setEditingAd(null); setActiveTab("classifieds"); setClassifiedsViewMode("form"); }}
                                             className={`${AZ_BTN_PRIMARY} inline-flex items-center gap-1.5 px-4 py-2 text-xs`}
                                         >
                                             <Plus className="w-3.5 h-3.5" />
@@ -2017,7 +2033,7 @@ export function ConsultantDashboard() {
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => { setActiveTab("classifieds"); setClassifiedsViewMode("form"); }}
+                                            onClick={() => { setEditingAd(null); setActiveTab("classifieds"); setClassifiedsViewMode("form"); }}
                                             className={`${AZ_BTN_PRIMARY} px-5 py-2 text-xs inline-flex items-center gap-1.5`}
                                         >
                                             <Plus className="w-3.5 h-3.5" />
@@ -2565,7 +2581,10 @@ export function ConsultantDashboard() {
                                 <div className="inline-flex items-center bg-[#f7f2fe] p-1 rounded-full border border-[#dccaf7]/80 self-start sm:self-auto">
                                     <button
                                         type="button"
-                                        onClick={() => setClassifiedsViewMode("list")}
+                                        onClick={() => {
+                                            setEditingAd(null);
+                                            setClassifiedsViewMode("list");
+                                        }}
                                         className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                                             classifiedsViewMode === "list"
                                                 ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-sm"
@@ -2576,14 +2595,17 @@ export function ConsultantDashboard() {
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => setClassifiedsViewMode("form")}
+                                        onClick={() => {
+                                            setEditingAd(null);
+                                            setClassifiedsViewMode("form");
+                                        }}
                                         className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                                             classifiedsViewMode === "form"
                                                 ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-sm"
                                                 : "text-[#4b4268] hover:text-[#430f7a]"
                                         }`}
                                     >
-                                        + Post New Ad
+                                        {editingAd ? "Editing Ad" : "+ Post New Ad"}
                                     </button>
                                 </div>
                             </div>
@@ -2591,19 +2613,29 @@ export function ConsultantDashboard() {
                             {classifiedsViewMode === "form" ? (
                                 <Suspense fallback={<TabLoadingFallback />}>
                                     <PostClassifiedAdForm
+                                        key={editingAd?.id || "new"}
+                                        initialData={editingAd}
                                         expertEmail={providerEmail || profile.email}
                                         expertName={profile.name}
-                                        onBack={() => setClassifiedsViewMode("list")}
+                                        onBack={() => {
+                                            setEditingAd(null);
+                                            setClassifiedsViewMode("list");
+                                        }}
                                         onAdCreated={(newAd) => {
+                                            const wasEditingId = editingAd?.id ? String(editingAd.id) : "";
                                             const normalized = normalizeClassifiedAd(newAd);
                                             setClassifiedsList(prev => {
-                                                const updated = [normalized, ...prev.filter(p => String(p.id) !== String(normalized.id))];
+                                                const updated = [
+                                                    normalized,
+                                                    ...prev.filter(p => String(p.id) !== String(normalized.id) && (!wasEditingId || String(p.id) !== wasEditingId))
+                                                ];
                                                 try { localStorage.setItem("expert_activeAds", JSON.stringify(updated)); } catch {}
                                                 return updated;
                                             });
+                                            setEditingAd(null);
                                             setClassifiedsViewMode("list");
                                             fetchAndSyncExpertAds(providerEmail || profile.email);
-                                            triggerToast("Classified Ad published & saved in your dashboard!");
+                                            triggerToast(wasEditingId ? "Classified Ad updated & saved!" : "Classified Ad published & saved in your dashboard!");
                                         }}
                                     />
                                 </Suspense>
@@ -2616,7 +2648,7 @@ export function ConsultantDashboard() {
                                         </div>
                                         <button
                                             type="button"
-                                            onClick={() => setClassifiedsViewMode("form")}
+                                            onClick={() => { setEditingAd(null); setClassifiedsViewMode("form"); }}
                                             className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs flex items-center gap-1.5 self-start sm:self-auto`}
                                         >
                                             <Plus className="w-4 h-4" /> Post New Classified Ad
@@ -2634,7 +2666,7 @@ export function ConsultantDashboard() {
                                             <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">Create and publish study visa, job permit, tour, or consultancy listings to attract clients on Abroad Zen.</p>
                                             <button
                                                 type="button"
-                                                onClick={() => setClassifiedsViewMode("form")}
+                                                onClick={() => { setEditingAd(null); setClassifiedsViewMode("form"); }}
                                                 className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs`}
                                             >
                                                 + Post New Classified Ad
