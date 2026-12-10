@@ -72,9 +72,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                 <div className="p-5 bg-slate-50/80 rounded-2xl border border-slate-100 flex flex-col sm:flex-row items-center gap-5">
                     <div className="relative shrink-0">
                         {modalPhoto && !modalPhoto.includes("unsplash.com") ? (
-                            <img src={modalPhoto} alt="Profile" className="w-20 h-20 rounded-2xl object-cover border-2 border-[#00a896]/30 shadow-sm" />
+                            <img src={modalPhoto} alt="Profile" className="w-20 h-20 rounded-2xl object-cover border-2 border-[#dccaf7] shadow-sm" />
                         ) : (
-                            <div className="w-20 h-20 rounded-2xl bg-[#00a896] text-white text-2xl font-black flex items-center justify-center border-2 border-[#00a896]/20 shadow-sm">
+                            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white text-2xl font-black flex items-center justify-center border-2 border-[#dccaf7] shadow-sm">
                                 {(modalFirstName || userDisplayName || "U").charAt(0).toUpperCase()}
                             </div>
                         )}
@@ -267,9 +267,9 @@ export const ProfileSettings: React.FC<ProfileSettingsProps> = ({
                                 <label className="text-xs font-bold text-slate-700 mb-1.5 block">Profile Photo</label>
                                 <div className="flex items-center gap-3">
                                     {modalPhoto && !modalPhoto.includes("unsplash.com") ? (
-                                        <img src={modalPhoto} alt="Preview" className="w-12 h-12 rounded-xl object-cover border border-[#00a896]/30 shrink-0" />
+                                        <img src={modalPhoto} alt="Preview" className="w-12 h-12 rounded-xl object-cover border border-[#dccaf7] shrink-0" />
                                     ) : (
-                                        <div className="w-12 h-12 rounded-xl bg-[#00a896] text-white text-lg font-black flex items-center justify-center border border-[#00a896]/30 shrink-0 shadow-2xs">
+                                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white text-lg font-black flex items-center justify-center border-2 border-[#dccaf7] shrink-0 shadow-2xs">
                                             {(modalFirstName || userDisplayName || "U").charAt(0).toUpperCase()}
                                         </div>
                                     )}

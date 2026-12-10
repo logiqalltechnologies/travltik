@@ -987,7 +987,7 @@ export function ConsultantDashboard() {
                             {profile.image && !profile.image.includes("unsplash.com") ? (
                                 <img src={profile.image} alt={profile.name} className="w-9 h-9 rounded-full object-cover border-2 border-[#dccaf7] shrink-0" />
                             ) : (
-                                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#00b070] to-[#008f5a] text-white text-sm font-black flex items-center justify-center border-2 border-[#e2f7ee] shrink-0 shadow-xs">
+                                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white text-sm font-black flex items-center justify-center border-2 border-[#dccaf7] shrink-0 shadow-xs">
                                     {(profile.name || "E").charAt(0).toUpperCase()}
                                 </div>
                             )}
@@ -1008,7 +1008,7 @@ export function ConsultantDashboard() {
                                     {profile.image && !profile.image.includes("unsplash.com") ? (
                                         <img src={profile.image} alt={profile.name} className="w-11 h-11 rounded-full object-cover border-2 border-[#dccaf7] shrink-0" />
                                     ) : (
-                                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#00b070] to-[#008f5a] text-white text-base font-black flex items-center justify-center border-2 border-[#e2f7ee] shrink-0 shadow-xs">
+                                        <div className="w-11 h-11 rounded-full bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white text-base font-black flex items-center justify-center border-2 border-[#dccaf7] shrink-0 shadow-xs">
                                             {(profile.name || "E").charAt(0).toUpperCase()}
                                         </div>
                                     )}
@@ -1631,7 +1631,7 @@ export function ConsultantDashboard() {
                                     {profile.image && !profile.image.includes("unsplash.com") ? (
                                         <img src={profile.image} alt={profile.name} className="w-20 h-20 rounded-2xl object-cover border-2 border-[#dccaf7] shadow-sm shrink-0" />
                                     ) : (
-                                        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#00b070] to-[#008f5a] text-white text-3xl font-black flex items-center justify-center border-2 border-[#e2f7ee] shadow-sm shrink-0">
+                                        <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white text-3xl font-black flex items-center justify-center border-2 border-[#dccaf7] shadow-sm shrink-0">
                                             {(profile.name || "E").charAt(0).toUpperCase()}
                                         </div>
                                     )}
@@ -2334,7 +2334,7 @@ export function ConsultantDashboard() {
                                     {formImage && !formImage.includes("unsplash.com") ? (
                                         <img src={formImage} alt="Preview" className="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
                                     ) : (
-                                        <div className="w-12 h-12 rounded-xl bg-[#00A86B] text-white text-lg font-black flex items-center justify-center border border-teal-200 shrink-0">
+                                        <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white text-lg font-black flex items-center justify-center border-2 border-[#dccaf7] shrink-0">
                                             {(formName || "E").charAt(0).toUpperCase()}
                                         </div>
                                     )}

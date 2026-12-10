@@ -192,7 +192,7 @@ export function DashboardHeader({
             {profilePhoto && !profilePhoto.includes("unsplash.com") ? (
               <img src={profilePhoto} alt={fullName} className="w-9 h-9 rounded-full object-cover border-2 border-[#dccaf7] shrink-0 shadow-xs" />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#00b070] to-[#008f5a] text-white text-sm font-black flex items-center justify-center border-2 border-[#e2f7ee] shrink-0 shadow-xs">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white text-sm font-black flex items-center justify-center border-2 border-[#dccaf7] shrink-0 shadow-xs">
                 {(userDisplayName || "U").charAt(0).toUpperCase()}
               </div>
             )}
@@ -213,7 +213,7 @@ export function DashboardHeader({
                 {profilePhoto && !profilePhoto.includes("unsplash.com") ? (
                   <img src={profilePhoto} alt={fullName} className="w-10 h-10 rounded-full object-cover border-2 border-[#dccaf7] shrink-0" />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#00b070] to-[#008f5a] text-white text-sm font-black flex items-center justify-center border-2 border-[#e2f7ee] shrink-0 shadow-xs">
+                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white text-sm font-black flex items-center justify-center border-2 border-[#dccaf7] shrink-0 shadow-xs">
                     {(userDisplayName || "U").charAt(0).toUpperCase()}
                   </div>
                 )}
