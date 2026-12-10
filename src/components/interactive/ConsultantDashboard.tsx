@@ -507,15 +507,23 @@ export function ConsultantDashboard() {
                     .catch(err => console.warn("[ConsultantDashboard] API bookings fetch error:", err));
             }
 
-            // Load Classified Ads from localStorage immediately + DB (/api/ads/list)
+            // Clean up any stale test dummy ad from browser cache and load strictly provider-scoped ads
             try {
-                const localRaw = localStorage.getItem("expert_activeAds") || localStorage.getItem("active_classified_ads");
+                const isDummyAd = (a: any) => (a?.title || "").includes("7-Day Spanish Fiesta Tour") && (a?.expert_email || "").toLowerCase() === "contact.accelerate10x@gmail.com";
+                ["active_classified_ads", "expert_activeAds"].forEach((k) => {
+                    const raw = localStorage.getItem(k);
+                    if (!raw) return;
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.some(isDummyAd)) {
+                        localStorage.setItem(k, JSON.stringify(parsed.filter((a: any) => !isDummyAd(a))));
+                    }
+                });
+
+                const emailLower = (expertEmail || "").trim().toLowerCase();
+                const localRaw = emailLower ? localStorage.getItem("expert_activeAds") : null;
                 const localAds = localRaw ? JSON.parse(localRaw) : [];
-                if (Array.isArray(localAds) && localAds.length > 0) {
-                    const emailLower = (expertEmail || "").toLowerCase();
-                    const scopedLocal = emailLower
-                        ? localAds.filter((a: any) => !a.expert_email || a.expert_email.toLowerCase() === emailLower)
-                        : localAds;
+                if (emailLower && Array.isArray(localAds) && localAds.length > 0) {
+                    const scopedLocal = localAds.filter((a: any) => a?.expert_email && a.expert_email.toLowerCase() === emailLower && !isDummyAd(a));
                     if (scopedLocal.length > 0) setClassifiedsList(scopedLocal);
                 }
             } catch(e) {}
@@ -718,9 +726,9 @@ export function ConsultantDashboard() {
                     const id = String(c?.id || "");
                     if (!id || seen.has(id)) return false;
                     seen.add(id);
-                    if (!emailLower) return true;
+                    if (!emailLower) return false;
                     const ce = (c?.expertEmail || c?.expert_email || "").toLowerCase();
-                    return !ce || ce === emailLower;
+                    return ce === emailLower;
                 });
             } catch {
                 return [];
@@ -796,7 +804,7 @@ export function ConsultantDashboard() {
                             const pid = String(p.id);
                             if (seen.has(pid)) return false;
                             if (!pid.startsWith("ad-")) return false;
-                            return !emailLower || !p.expert_email || p.expert_email.toLowerCase() === emailLower;
+                            return Boolean(emailLower && p.expert_email && p.expert_email.toLowerCase() === emailLower);
                         });
                         const merged = [...dbAds, ...localOnly];
                         try {

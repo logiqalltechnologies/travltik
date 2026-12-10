@@ -475,6 +475,7 @@ export async function runMigrations() {
   await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS hashtags JSONB;`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_ads_category ON ads (category);`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_ads_expert_email ON ads (expert_email);`);
+  await p.query(`DELETE FROM ads WHERE title = '7-Day Spanish Fiesta Tour: Madrid & Barcelona (Schengen Visa Included)' AND LOWER(expert_email) = 'contact.accelerate10x@gmail.com';`);
 
   // 10. Ad Click Analytics Table
   await p.query(`
