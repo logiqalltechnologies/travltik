@@ -6,6 +6,7 @@ import {
     FileText, LayoutGrid, Star, ShieldCheck, CheckSquare, MessageSquare, Camera, Upload, Trash2, Image, ArrowUpRight, HelpCircle, Eye, AlertTriangle, ExternalLink, Megaphone, User, Send, Filter, CheckCircle2, RefreshCw, BadgeCheck, Phone, Mail, MapPin, Building2
 } from "lucide-react";
 import { CountryCodeSelect } from "../common/CountryCodeSelect";
+import { getCountryCodeByName } from "../../data/countries";
 
 const ProviderVerificationModal = lazy(() => import("./ProviderVerificationModal").then(m => ({ default: m.ProviderVerificationModal })));
 const WorkPermitOrderForm = lazy(() => import("../dashboard/WorkPermitOrderForm").then(m => ({ default: m.WorkPermitOrderForm })));
@@ -39,6 +40,7 @@ export function ConsultantDashboard() {
                 window.location.href = "/biz/whatsapp";
                 return "overview";
             }
+            if (tabParam === "campaigns") return "work-permit";
             return tabParam || "overview";
         }
         return "overview";
@@ -49,6 +51,21 @@ export function ConsultantDashboard() {
             if (params.get("tab") === "classifieds" && params.get("action") === "list") return "list";
         }
         return "form";
+    });
+    const [campaignViewMode, setCampaignViewMode] = useState<"current" | "all">(() => {
+        if (typeof window !== "undefined") {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("view") === "all") return "all";
+        }
+        return "current";
+    });
+    const [isCampaignsMenuOpen, setIsCampaignsMenuOpen] = useState<boolean>(() => {
+        if (typeof window !== "undefined") {
+            const params = new URLSearchParams(window.location.search);
+            const tabParam = params.get("tab");
+            return tabParam === "work-permit" || tabParam === "campaigns";
+        }
+        return false;
     });
     const [isVerificationModalOpen, setIsVerificationModalOpen] = useState(false);
     const [verificationStatus, setVerificationStatus] = useState("pending");
@@ -119,9 +136,26 @@ export function ConsultantDashboard() {
                     localStorage.setItem("expert_serviceCategory", authRes.user.serviceCategory);
                     localStorage.setItem("service_category", authRes.user.serviceCategory);
                 }
-                if (authRes?.user?.email) setProviderEmail(authRes.user.email);
-                if (authRes?.user?.id) setProfile(prev => ({ ...prev, id: authRes.user.id }));
-                if (authRes?.user?.name) setProfile(prev => ({ ...prev, name: authRes.user.name }));
+                if (authRes?.user?.email) {
+                    setProviderEmail(authRes.user.email);
+                    try {
+                        if (!localStorage.getItem("expert_email")) localStorage.setItem("expert_email", authRes.user.email);
+                    } catch {}
+                }
+                if (authRes?.user?.id || authRes?.user?.uid) {
+                    setProfile(prev => ({ ...prev, id: authRes.user.id || authRes.user.uid }));
+                }
+                if (authRes?.user?.displayName || authRes?.user?.name) {
+                    const resolvedName = authRes.user.displayName || authRes.user.name;
+                    setProfile(prev => ({ ...prev, name: resolvedName }));
+                    try {
+                        if (!localStorage.getItem("expert_name")) localStorage.setItem("expert_name", resolvedName);
+                    } catch {}
+                }
+                if (authRes?.user?.email) {
+                    fetchAndSyncExpertAds(authRes.user.email);
+                    fetchAndSyncCampaigns(authRes.user.email, authRes?.user?.displayName || authRes?.user?.name);
+                }
             })
             .catch(() => {});
 
@@ -221,6 +255,7 @@ export function ConsultantDashboard() {
     const [leadsList, setLeadsList] = useState<any[]>([]);
     const [enquiriesList, setEnquiriesList] = useState<any[]>([]);
     const [classifiedsList, setClassifiedsList] = useState<any[]>([]);
+    const [campaignsList, setCampaignsList] = useState<any[]>([]);
     const [reviewsList, setReviewsList] = useState<any[]>([]);
     const [disputesList, setDisputesList] = useState<any[]>([]);
     const [supportTickets, setSupportTickets] = useState<any[]>([]);
@@ -471,37 +506,21 @@ export function ConsultantDashboard() {
                     .catch(err => console.warn("[ConsultantDashboard] API bookings fetch error:", err));
             }
 
-            // Load Classified Ads from DB (/api/ads/list) + localStorage
+            // Load Classified Ads from localStorage immediately + DB (/api/ads/list)
             try {
-                const localRaw = localStorage.getItem("active_classified_ads") || localStorage.getItem("expert_activeAds");
+                const localRaw = localStorage.getItem("expert_activeAds") || localStorage.getItem("active_classified_ads");
                 const localAds = localRaw ? JSON.parse(localRaw) : [];
-                if (Array.isArray(localAds) && localAds.length > 0) setClassifiedsList(localAds);
+                if (Array.isArray(localAds) && localAds.length > 0) {
+                    const emailLower = (expertEmail || "").toLowerCase();
+                    const scopedLocal = emailLower
+                        ? localAds.filter((a: any) => !a.expert_email || a.expert_email.toLowerCase() === emailLower)
+                        : localAds;
+                    if (scopedLocal.length > 0) setClassifiedsList(scopedLocal);
+                }
             } catch(e) {}
 
-            if (expertEmail) {
-                fetch(`/api/ads/list?expertEmail=${encodeURIComponent(expertEmail)}`)
-                    .then(r => r.json())
-                    .then(data => {
-                        if (data.status === "success" && Array.isArray(data.ads) && data.ads.length > 0) {
-                            const dbAds = data.ads.map((a: any) => ({
-                                id: a.id,
-                                title: a.title,
-                                category: a.category,
-                                price: a.price || "FREE",
-                                type: a.ad_type || "free",
-                                country: a.country || "",
-                                status: a.status || "active",
-                                views: 0
-                            }));
-                            setClassifiedsList(prev => {
-                                const seen = new Set(dbAds.map((d: any) => String(d.id)));
-                                const localOnly = prev.filter((p: any) => !seen.has(String(p.id)));
-                                return [...dbAds, ...localOnly];
-                            });
-                        }
-                    })
-                    .catch(() => {});
-            }
+            fetchAndSyncExpertAds(expertEmail);
+            fetchAndSyncCampaigns(expertEmail, finalName);
 
             // Load real Disputes from localStorage
             try {
@@ -684,11 +703,252 @@ export function ConsultantDashboard() {
         triggerToast("New Classified Ad published successfully!");
     };
 
-    const handleDeleteAd = (id: number) => {
-        const updated = classifiedsList.filter(ad => ad.id !== id);
+    const fetchAndSyncCampaigns = useCallback((emailArg?: string, companyArg?: string) => {
+        const emailLower = (emailArg || "").trim().toLowerCase();
+        const companyLower = (companyArg || "").trim().toLowerCase();
+
+        const readLocalCampaigns = () => {
+            try {
+                const rawJobs = JSON.parse(localStorage.getItem("travltik_published_jobs") || "[]");
+                const rawOffers = JSON.parse(localStorage.getItem("travltik_published_offers") || "[]");
+                const combined = [...(Array.isArray(rawOffers) ? rawOffers : []), ...(Array.isArray(rawJobs) ? rawJobs : [])];
+                const seen = new Set<string>();
+                return combined.filter((c: any) => {
+                    const id = String(c?.id || "");
+                    if (!id || seen.has(id)) return false;
+                    seen.add(id);
+                    if (!emailLower) return true;
+                    const ce = (c?.expertEmail || c?.expert_email || "").toLowerCase();
+                    return !ce || ce === emailLower;
+                });
+            } catch {
+                return [];
+            }
+        };
+
+        const localItems = readLocalCampaigns();
+        if (localItems.length > 0) setCampaignsList(localItems);
+
+        fetch("/api/jobs")
+            .then(r => r.json())
+            .then(data => {
+                if (data?.status === "success" && Array.isArray(data.jobs)) {
+                    const mineFromDb = data.jobs.filter((j: any) => {
+                        const je = (j.expertEmail || j.expert_email || "").trim().toLowerCase();
+                        const jc = (j.company || "").trim().toLowerCase();
+                        if (emailLower && je) return je === emailLower;
+                        if (companyLower && jc) return jc === companyLower;
+                        return false;
+                    });
+                    setCampaignsList(prev => {
+                        const seen = new Set(mineFromDb.map((d: any) => String(d.id)));
+                        const localOnly = prev.filter((p: any) => !seen.has(String(p.id)));
+                        return [...mineFromDb, ...localOnly];
+                    });
+                }
+            })
+            .catch(() => {});
+    }, []);
+
+    const normalizeClassifiedAd = useCallback((a: any) => {
+        let parsedTags: string[] = [];
+        if (Array.isArray(a?.hashtags)) {
+            parsedTags = a.hashtags;
+        } else if (typeof a?.hashtags === "string" && a.hashtags.trim()) {
+            try {
+                const arr = JSON.parse(a.hashtags);
+                if (Array.isArray(arr)) parsedTags = arr;
+            } catch {}
+        }
+        return {
+            id: String(a.id),
+            title: a.title || "Classified Offer",
+            category: a.category || "Visa Service",
+            price: a.price || "FREE",
+            type: a.ad_type || a.type || "free",
+            country: a.country || "",
+            cover_photo: a.cover_photo || (Array.isArray(a.images) ? a.images[0] : "") || "",
+            description: a.description || "",
+            hashtags: parsedTags,
+            contact_phone: a.contact_phone || a.contactPhone || "",
+            company: a.company || "",
+            expert_email: a.expert_email || "",
+            status: a.status || "active",
+            created_at: a.created_at || "",
+            views: a.views || 0
+        };
+    }, []);
+
+    const fetchAndSyncExpertAds = useCallback((emailArg?: string) => {
+        const queryEmail = (emailArg || "").trim();
+        const url = `/api/ads/list?mine=1${queryEmail ? `&expertEmail=${encodeURIComponent(queryEmail)}` : ""}`;
+        fetch(url)
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === "success" && Array.isArray(data.ads)) {
+                    const dbAds = data.ads.map(normalizeClassifiedAd);
+                    setClassifiedsList(prev => {
+                        const seen = new Set(dbAds.map((d: any) => String(d.id)));
+                        const emailLower = queryEmail.toLowerCase();
+                        // Keep only recent numeric-less or matching local drafts if DB hasn't synced yet
+                        const localOnly = prev.filter((p: any) => {
+                            const pid = String(p.id);
+                            if (seen.has(pid)) return false;
+                            if (!pid.startsWith("ad-")) return false;
+                            return !emailLower || !p.expert_email || p.expert_email.toLowerCase() === emailLower;
+                        });
+                        const merged = [...dbAds, ...localOnly];
+                        try {
+                            localStorage.setItem("expert_activeAds", JSON.stringify(merged));
+                        } catch {}
+                        return merged;
+                    });
+                }
+            })
+            .catch(() => {});
+    }, [normalizeClassifiedAd]);
+
+    const handleDeleteAd = (id: number | string) => {
+        const targetId = String(id);
+        const updated = classifiedsList.filter(ad => String(ad.id) !== targetId);
         setClassifiedsList(updated);
-        localStorage.setItem("expert_activeAds", JSON.stringify(updated));
+        try {
+            localStorage.setItem("expert_activeAds", JSON.stringify(updated));
+            const rawActive = localStorage.getItem("active_classified_ads");
+            if (rawActive) {
+                const parsedActive = JSON.parse(rawActive);
+                if (Array.isArray(parsedActive)) {
+                    localStorage.setItem("active_classified_ads", JSON.stringify(parsedActive.filter((ad: any) => String(ad.id) !== targetId)));
+                }
+            }
+        } catch {}
+
+        fetch("/api/ads/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: targetId, expert_email: providerEmail || profile.email || "" })
+        }).catch(() => {});
+
         triggerToast("Classified Ad removed.");
+    };
+
+    const resolveFlagCode = (countryName: string) => {
+        const lower = (countryName || "").trim().toLowerCase();
+        if (!lower) return "";
+        if (lower === "uae" || lower === "united arab emirates") return "ae";
+        if (lower === "uk" || lower === "united kingdom") return "gb";
+        if (lower === "usa" || lower === "united states") return "us";
+        const code = getCountryCodeByName(countryName);
+        return code && code !== "un" ? code : "";
+    };
+
+    const renderClassifiedCard = (ad: any) => {
+        const flagCode = resolveFlagCode(ad.country || "");
+        const coverSrc = ad.cover_photo || (Array.isArray(ad.images) ? ad.images[0] : "") || "";
+        const formattedDate = ad.created_at ? new Date(ad.created_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "Active Listing";
+        const isPremium = ad.type === "premium" || ad.ad_type === "premium";
+
+        return (
+            <div key={ad.id} className={`${AZ_CARD_HOVER} overflow-hidden flex flex-col justify-between group`}>
+                <div>
+                    <div className="relative h-36 w-full bg-gradient-to-br from-[#430f7a] via-[#581db5] to-[#00a878] overflow-hidden">
+                        {coverSrc ? (
+                            <img
+                                src={coverSrc}
+                                alt={ad.title}
+                                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                onError={(e) => { (e.currentTarget as HTMLElement).style.display = "none"; }}
+                            />
+                        ) : (
+                            <div className="w-full h-full flex flex-col items-center justify-center text-white/85 px-4 text-center">
+                                <Megaphone className="w-7 h-7 mb-1.5 text-[#00c985]" />
+                                <span className="text-[11px] font-bold uppercase tracking-wider text-white/80 line-clamp-1">{ad.category || "AbroadZen Offer"}</span>
+                            </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-[#1b1233]/65 via-transparent to-transparent pointer-events-none" />
+                        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
+                            <span className="bg-white/95 text-[#430f7a] text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs truncate max-w-[160px]">
+                                {ad.category || "Classified"}
+                            </span>
+                            <div className="flex items-center gap-1 shrink-0">
+                                {isPremium && (
+                                    <span className="bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-xs">
+                                        👑 Premium
+                                    </span>
+                                )}
+                                <span className="inline-flex items-center gap-1 bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/30 text-[10px] font-extrabold px-2 py-0.5 rounded-full shadow-xs">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
+                                    Live
+                                </span>
+                            </div>
+                        </div>
+                        {ad.country && (
+                            <div className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 bg-white/95 px-2.5 py-1 rounded-full shadow-xs text-[11px] font-extrabold text-[#1b1233]">
+                                {flagCode && (
+                                    <img
+                                        src={`https://flagcdn.com/w40/${flagCode}.png`}
+                                        alt={ad.country}
+                                        className="w-4 h-3 object-cover rounded-[2px] border border-slate-200 shrink-0"
+                                    />
+                                )}
+                                <span className="truncate max-w-[140px]">{ad.country}</span>
+                            </div>
+                        )}
+                    </div>
+
+                    <div className="p-4 space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                            <h4 className="text-sm font-extrabold text-[#1b1233] line-clamp-2 leading-snug group-hover:text-[#581db5] transition-colors">
+                                {ad.title}
+                            </h4>
+                        </div>
+
+                        {ad.description && (
+                            <p className="text-xs text-[#675f80] font-medium line-clamp-2 leading-relaxed">
+                                {ad.description}
+                            </p>
+                        )}
+
+                        {Array.isArray(ad.hashtags) && ad.hashtags.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                                {ad.hashtags.slice(0, 3).map((tag: string, idx: number) => (
+                                    <span key={idx} className="text-[10px] font-bold text-[#581db5] bg-[#f7f2fe] border border-[#dccaf7]/70 px-2 py-0.5 rounded-full">
+                                        {tag.startsWith("#") ? tag : `#${tag}`}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                </div>
+
+                <div className="px-4 pb-4 pt-2.5 border-t border-[#f7f2fe] flex items-center justify-between gap-2 text-xs">
+                    <div>
+                        <span className="text-[10px] font-bold text-[#675f80] block">{formattedDate}</span>
+                        <span className="font-black text-[#008f5a] text-xs">{ad.price || "FREE"}</span>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                        <a
+                            href={`/classifieds/${ad.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#f7f2fe] hover:bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] font-bold text-[11px] transition-colors"
+                        >
+                            <span>View Live</span>
+                            <ExternalLink className="w-3 h-3" />
+                        </a>
+                        <button
+                            type="button"
+                            onClick={() => handleDeleteAd(ad.id)}
+                            className="p-1.5 rounded-full text-rose-500 hover:text-rose-700 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer"
+                            title="Delete Classified Ad"
+                            aria-label="Delete Classified Ad"
+                        >
+                            <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
     };
 
     const handleAddLead = (e: React.FormEvent) => {
@@ -769,14 +1029,19 @@ export function ConsultantDashboard() {
             title: "GENERAL",
             items: [
                 { id: "overview", label: "Dashboard", icon: LayoutDashboard },
-                { 
-                    id: "work-permit", 
-                    label: "Work Permits", 
-                    icon: Briefcase, 
-                    badge: hasWorkPermit ? "ACTIVE" : "OFFERS", 
-                    badgeColor: hasWorkPermit 
-                        ? "bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] font-bold" 
-                        : "bg-[#f7f2fe] text-[#675f80] border border-[#dccaf7]/80" 
+                {
+                    id: "work-permit",
+                    label: "Campaigns",
+                    icon: Megaphone,
+                    isDropdown: true,
+                    badge: campaignsList.length > 0 ? String(campaignsList.length) : (hasWorkPermit ? "ACTIVE" : "2"),
+                    badgeColor: hasWorkPermit || campaignsList.length > 0
+                        ? "bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] font-bold"
+                        : "bg-[#f7f2fe] text-[#675f80] border border-[#dccaf7]/80",
+                    subItems: [
+                        { id: "current-campaign", label: "Current Campaign", mode: "current" as const },
+                        { id: "all-campaigns", label: "All Campaigns", mode: "all" as const, count: campaignsList.length > 0 ? campaignsList.length : undefined }
+                    ]
                 },
                 { id: "leads", label: "Leads", icon: Users, count: leadsList.length > 0 ? leadsList.length : undefined },
                 { id: "enquiries", label: "Enquiries", icon: MessageSquare, count: enquiriesList.length > 0 ? enquiriesList.length : undefined },
@@ -787,7 +1052,7 @@ export function ConsultantDashboard() {
             title: "TOOLS",
             items: [
                 { id: "services", label: "My Services", icon: Briefcase },
-                { id: "classifieds", label: "Post Classified Ad", icon: LayoutGrid },
+                { id: "classifieds", label: "Post Classified Ad", icon: LayoutGrid, count: classifiedsList.length > 0 ? classifiedsList.length : undefined },
                 { 
                     id: "whatsapp", 
                     label: "WhatsApp AI Bot", 
@@ -810,7 +1075,7 @@ export function ConsultantDashboard() {
                 { id: "help", label: "Help & Support", icon: HelpCircle },
             ]
         }
-    ], [hasWorkPermit, leadsList.length, enquiriesList.length]);
+    ], [hasWorkPermit, leadsList.length, enquiriesList.length, classifiedsList.length, campaignsList.length]);
 
     const allNavItems = useMemo(() => navSections.flatMap(s => s.items), [navSections]);
 
@@ -830,10 +1095,18 @@ export function ConsultantDashboard() {
     // Quick Search Results (instant jump across tabs + matching leads/enquiries)
     const quickSearchResults = useMemo(() => {
         const q = consultantSearch.trim().toLowerCase();
-        const matchingTabs = allNavItems
-            .filter(item => !q || item.label.toLowerCase().includes(q) || item.id.toLowerCase().includes(q))
-            .slice(0, q ? 5 : 4)
-            .map(item => ({ type: "section" as const, id: item.id, label: item.label, sub: (item as any).href ? "Open tool" : "Jump to section", href: (item as any).href }));
+        const campaignSubResults = [
+            { type: "section" as const, id: "work-permit", campaignMode: "current" as const, label: "Current Campaign", sub: "Campaigns · Active offer & builder" },
+            { type: "section" as const, id: "work-permit", campaignMode: "all" as const, label: "All Campaigns", sub: "Campaigns · View all published campaigns" },
+            { type: "section" as const, id: "classifieds", classifiedMode: "list" as const, label: "My Posted Ads", sub: "Classifieds · Saved listings on AbroadZen" }
+        ];
+        const expandedSearchItems = [
+            ...allNavItems.map(item => ({ type: "section" as const, id: item.id, label: item.label, sub: (item as any).href ? "Open tool" : "Jump to section", href: (item as any).href })),
+            ...campaignSubResults
+        ];
+        const matchingTabs = expandedSearchItems
+            .filter(item => !q || item.label.toLowerCase().includes(q) || item.id.toLowerCase().includes(q) || item.sub.toLowerCase().includes(q))
+            .slice(0, q ? 5 : 4);
         if (!q) return matchingTabs;
         const matchingLeads = leadsList
             .filter(l => (l.name || "").toLowerCase().includes(q) || (l.country || "").toLowerCase().includes(q) || (l.visa || "").toLowerCase().includes(q))
@@ -923,6 +1196,13 @@ export function ConsultantDashboard() {
                                             return;
                                         }
                                         setActiveTab(res.id);
+                                        if ((res as any).campaignMode) {
+                                            setIsCampaignsMenuOpen(true);
+                                            setCampaignViewMode((res as any).campaignMode);
+                                        }
+                                        if ((res as any).classifiedMode) {
+                                            setClassifiedsViewMode((res as any).classifiedMode);
+                                        }
                                     }}
                                     className="w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-[#f7f2fe] transition-colors cursor-pointer"
                                 >
@@ -1098,9 +1378,74 @@ export function ConsultantDashboard() {
                                             </h5>
                                         )}
                                         <div className="space-y-1">
-                                            {section.items.map(item => {
+                                            {section.items.map((item: any) => {
                                                 const isActive = activeTab === item.id;
                                                 const IconComp = item.icon;
+                                                if (item.isDropdown && Array.isArray(item.subItems)) {
+                                                    return (
+                                                        <div key={item.id} className="space-y-1">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => {
+                                                                    if (isSidebarCollapsed) {
+                                                                        setIsSidebarCollapsed(false);
+                                                                        setIsCampaignsMenuOpen(true);
+                                                                        return;
+                                                                    }
+                                                                    setIsCampaignsMenuOpen(prev => !prev);
+                                                                }}
+                                                                title={item.label}
+                                                                aria-expanded={isCampaignsMenuOpen}
+                                                                className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl text-[13px] font-bold transition-all duration-200 cursor-pointer ${
+                                                                    isActive
+                                                                        ? "bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] text-white shadow-[0_10px_22px_-8px_rgba(88,29,181,0.5)]"
+                                                                        : "text-[#4b4268] hover:text-[#430f7a] hover:bg-[#f7f2fe]"
+                                                                }`}
+                                                            >
+                                                                <div className="flex items-center gap-3 min-w-0">
+                                                                    <IconComp className={`w-4.5 h-4.5 shrink-0 ${isActive ? "text-[#00c985] stroke-[2.2]" : "text-[#675f80] stroke-[1.8]"}`} />
+                                                                    {!isSidebarCollapsed && <span className="truncate">{item.label}</span>}
+                                                                </div>
+                                                                {!isSidebarCollapsed && (
+                                                                    <ChevronDown className={`w-4 h-4 shrink-0 transition-transform duration-200 ${isCampaignsMenuOpen ? "rotate-180" : ""} ${isActive ? "text-white/90" : "text-[#675f80]"}`} />
+                                                                )}
+                                                            </button>
+                                                            {!isSidebarCollapsed && isCampaignsMenuOpen && (
+                                                                <div className="pl-5 pr-1 py-1 space-y-1 border-l-2 border-[#dccaf7] ml-5">
+                                                                    {item.subItems.map((sub: any) => {
+                                                                        const isSubActive = activeTab === "work-permit" && campaignViewMode === sub.mode;
+                                                                        return (
+                                                                            <button
+                                                                                key={sub.id}
+                                                                                type="button"
+                                                                                onClick={() => {
+                                                                                    setActiveTab("work-permit");
+                                                                                    setCampaignViewMode(sub.mode);
+                                                                                    if (sub.mode === "all") fetchAndSyncCampaigns(providerEmail || profile.email, profile.name);
+                                                                                }}
+                                                                                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                                                                    isSubActive
+                                                                                        ? "bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7]"
+                                                                                        : "text-[#675f80] hover:text-[#430f7a] hover:bg-[#f7f2fe]/80"
+                                                                                }`}
+                                                                            >
+                                                                                <div className="flex items-center gap-2 min-w-0">
+                                                                                    <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${isSubActive ? "bg-[#00b070]" : "bg-[#c4a6f0]"}`} />
+                                                                                    <span className="truncate">{sub.label}</span>
+                                                                                </div>
+                                                                                {sub.count !== undefined && (
+                                                                                    <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-white text-[#430f7a] border border-[#dccaf7]/70">
+                                                                                        {sub.count}
+                                                                                    </span>
+                                                                                )}
+                                                                            </button>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                    );
+                                                }
                                                 return (
                                                     <button
                                                         key={item.id}
@@ -1174,9 +1519,59 @@ export function ConsultantDashboard() {
                                 </button>
                             </div>
                             <nav className="space-y-1">
-                                {allNavItems.map(item => {
+                                {allNavItems.map((item: any) => {
                                     const isActive = activeTab === item.id;
                                     const IconComp = item.icon;
+                                    if (item.isDropdown && Array.isArray(item.subItems)) {
+                                        return (
+                                            <div key={item.id} className="space-y-1">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsCampaignsMenuOpen(prev => !prev)}
+                                                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all cursor-pointer ${
+                                                        isActive
+                                                            ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-md"
+                                                            : "text-[#4b4268] hover:bg-[#f7f2fe] hover:text-[#430f7a]"
+                                                    }`}
+                                                >
+                                                    <div className="flex items-center gap-3">
+                                                        <IconComp className={`w-4 h-4 ${isActive ? "text-[#00c985] stroke-[2.2]" : ""}`} />
+                                                        <span>{item.label}</span>
+                                                    </div>
+                                                    <ChevronDown className={`w-4 h-4 transition-transform ${isCampaignsMenuOpen ? "rotate-180" : ""}`} />
+                                                </button>
+                                                {isCampaignsMenuOpen && (
+                                                    <div className="pl-4 space-y-1 border-l-2 border-[#dccaf7] ml-4">
+                                                        {item.subItems.map((sub: any) => {
+                                                            const isSubActive = activeTab === "work-permit" && campaignViewMode === sub.mode;
+                                                            return (
+                                                                <button
+                                                                    key={sub.id}
+                                                                    type="button"
+                                                                    onClick={() => {
+                                                                        setActiveTab("work-permit");
+                                                                        setCampaignViewMode(sub.mode);
+                                                                        if (sub.mode === "all") fetchAndSyncCampaigns(providerEmail || profile.email, profile.name);
+                                                                        setIsMobileSidebarOpen(false);
+                                                                    }}
+                                                                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+                                                                        isSubActive ? "bg-[#eee3fc] text-[#430f7a]" : "text-[#675f80] hover:bg-[#f7f2fe]"
+                                                                    }`}
+                                                                >
+                                                                    <span>{sub.label}</span>
+                                                                    {sub.count !== undefined && (
+                                                                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-white text-[#430f7a]">
+                                                                            {sub.count}
+                                                                        </span>
+                                                                    )}
+                                                                </button>
+                                                            );
+                                                        })}
+                                                    </div>
+                                                )}
+                                            </div>
+                                        );
+                                    }
                                     return (
                                         <button
                                             key={item.id}
@@ -1361,7 +1756,7 @@ export function ConsultantDashboard() {
                                     </div>
                                     <div className="min-w-0">
                                         <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                                            <h3 className="text-sm sm:text-base font-extrabold text-[#1b1233] tracking-tight">Work Permit Job Offers &amp; Processing</h3>
+                                            <h3 className="text-sm sm:text-base font-extrabold text-[#1b1233] tracking-tight">Campaigns &amp; Work Permit Offers</h3>
                                             <span className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border ${hasWorkPermit ? 'bg-[#e2f7ee] text-[#008f5a] border-[#00b070]/30' : 'bg-[#eee3fc] text-[#430f7a] border-[#dccaf7]'}`}>
                                                 {hasWorkPermit ? 'Category Active' : 'Available Service'}
                                             </span>
@@ -1382,18 +1777,27 @@ export function ConsultantDashboard() {
                                     </a>
                                     <button
                                         type="button"
-                                        onClick={() => setActiveTab("work-permit")}
+                                        onClick={() => {
+                                            setActiveTab("work-permit");
+                                            setIsCampaignsMenuOpen(true);
+                                            setCampaignViewMode("all");
+                                            fetchAndSyncCampaigns(providerEmail || profile.email, profile.name);
+                                        }}
                                         className={`${AZ_BTN_OUTLINE} px-4 py-2.5 text-xs`}
                                     >
-                                        Manage Offers
+                                        All Campaigns ({campaignsList.length})
                                     </button>
                                     <button
                                         type="button"
-                                        onClick={() => setActiveTab("work-permit")}
+                                        onClick={() => {
+                                            setActiveTab("work-permit");
+                                            setIsCampaignsMenuOpen(true);
+                                            setCampaignViewMode("current");
+                                        }}
                                         className={`${AZ_BTN_PRIMARY} inline-flex items-center gap-1.5 px-4 py-2.5 text-xs`}
                                     >
                                         <Plus className="w-3.5 h-3.5" />
-                                        <span>Create Offer</span>
+                                        <span>Current Campaign</span>
                                     </button>
                                 </div>
                             </div>
@@ -1555,6 +1959,74 @@ export function ConsultantDashboard() {
                                 </div>
                             </div>
 
+                            {/* Section 3B: My Posted Classifieds & Offers (Live Saved Showcase) */}
+                            <div className={`${AZ_CARD} p-6 space-y-5`}>
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-4">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-10 h-10 rounded-2xl bg-[#f7f2fe] border border-[#dccaf7] flex items-center justify-center text-[#581db5] shrink-0">
+                                            <Megaphone className="w-5 h-5" />
+                                        </div>
+                                        <div>
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <h3 className="text-base font-extrabold text-[#1b1233] tracking-tight">
+                                                    My Posted Classifieds &amp; Ads
+                                                </h3>
+                                                <span className="inline-flex items-center gap-1 bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/25 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
+                                                    {classifiedsList.length} {classifiedsList.length === 1 ? "Ad Live" : "Ads Live"}
+                                                </span>
+                                            </div>
+                                            <p className="text-xs font-medium text-[#675f80] mt-0.5">
+                                                Every classified ad &amp; tour offer you publish stays saved here and goes live on AbroadZen.
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                                        {classifiedsList.length > 0 && (
+                                            <button
+                                                type="button"
+                                                onClick={() => { setActiveTab("classifieds"); setClassifiedsViewMode("list"); }}
+                                                className={`${AZ_BTN_OUTLINE} px-4 py-2 text-xs`}
+                                            >
+                                                Manage All ({classifiedsList.length})
+                                            </button>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => { setActiveTab("classifieds"); setClassifiedsViewMode("form"); }}
+                                            className={`${AZ_BTN_PRIMARY} inline-flex items-center gap-1.5 px-4 py-2 text-xs`}
+                                        >
+                                            <Plus className="w-3.5 h-3.5" />
+                                            <span>Post New Ad</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {classifiedsList.length > 0 ? (
+                                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                                        {classifiedsList.slice(0, 6).map(renderClassifiedCard)}
+                                    </div>
+                                ) : (
+                                    <div className="p-8 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
+                                        <LayoutGrid className="w-9 h-9 text-[#9a6bdc] mx-auto" />
+                                        <div>
+                                            <h4 className="text-sm font-extrabold text-[#1b1233]">No Classified Ads Posted Yet</h4>
+                                            <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto mt-1">
+                                                Post work permits, tours, study admissions, or visa packages — all published ads appear right here and on the public site.
+                                            </p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => { setActiveTab("classifieds"); setClassifiedsViewMode("form"); }}
+                                            className={`${AZ_BTN_PRIMARY} px-5 py-2 text-xs inline-flex items-center gap-1.5`}
+                                        >
+                                            <Plus className="w-3.5 h-3.5" />
+                                            <span>Post Your First Classified Ad</span>
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+
                             {/* Section 4: Business Details Summary Card */}
                             <div className={`${AZ_CARD} p-6 space-y-4`}>
                                 <div className="flex items-center justify-between border-b border-[#f7f2fe] pb-3.5">
@@ -1599,12 +2071,171 @@ export function ConsultantDashboard() {
                         </>
                     )}
 
-                    {/* 2. TAB: WORK PERMITS */}
+                    {/* 2. TAB: CAMPAIGNS (Current Campaign & All Campaigns) */}
                     {activeTab === "work-permit" && (
-                        <div className="w-full animate-fade-up">
-                            <Suspense fallback={<TabLoadingFallback />}>
-                                <WorkPermitOrderForm isEmbedded={true} onCancel={() => setActiveTab("overview")} />
-                            </Suspense>
+                        <div className="space-y-5 animate-fade-up">
+                            <div className={`${AZ_CARD} px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
+                                <div className="flex items-center gap-2.5">
+                                    <Megaphone className="w-4 h-4 text-[#581db5]" />
+                                    <span className="text-sm font-extrabold text-[#1b1233]">Campaigns Workspace</span>
+                                    <span className="text-[11px] font-extrabold text-[#008f5a] bg-[#e2f7ee] border border-[#00b070]/25 px-2.5 py-0.5 rounded-full">
+                                        {campaignsList.length} Active
+                                    </span>
+                                </div>
+                                <div className="inline-flex items-center bg-[#f7f2fe] p-1 rounded-full border border-[#dccaf7]/80 self-start sm:self-auto">
+                                    <button
+                                        type="button"
+                                        onClick={() => setCampaignViewMode("current")}
+                                        className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                            campaignViewMode === "current"
+                                                ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-sm"
+                                                : "text-[#4b4268] hover:text-[#430f7a]"
+                                        }`}
+                                    >
+                                        Current Campaign
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            setCampaignViewMode("all");
+                                            fetchAndSyncCampaigns(providerEmail || profile.email, profile.name);
+                                        }}
+                                        className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                            campaignViewMode === "all"
+                                                ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-sm"
+                                                : "text-[#4b4268] hover:text-[#430f7a]"
+                                        }`}
+                                    >
+                                        All Campaigns ({campaignsList.length})
+                                    </button>
+                                </div>
+                            </div>
+
+                            {campaignViewMode === "current" ? (
+                                <div className="space-y-5">
+                                    {campaignsList.length > 0 && (
+                                        <div className={`${AZ_CARD} p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-l-4 border-l-[#00b070]`}>
+                                            <div className="space-y-1 min-w-0">
+                                                <div className="flex items-center gap-2 flex-wrap">
+                                                    <span className="inline-flex items-center gap-1 bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/25 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                                                        <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
+                                                        Current Active Campaign
+                                                    </span>
+                                                    {campaignsList[0].country && (
+                                                        <span className="text-[11px] font-bold text-[#430f7a] bg-[#f7f2fe] px-2.5 py-0.5 rounded-full border border-[#dccaf7]">
+                                                            {campaignsList[0].country}
+                                                        </span>
+                                                    )}
+                                                </div>
+                                                <h3 className="text-sm sm:text-base font-extrabold text-[#1b1233] truncate">{campaignsList[0].title}</h3>
+                                                <p className="text-xs text-[#675f80] font-medium">
+                                                    {campaignsList[0].salary || "Competitive Salary"} · {campaignsList[0].type || "Full-time"}
+                                                </p>
+                                            </div>
+                                            <div className="flex items-center gap-2 shrink-0">
+                                                <a
+                                                    href="/jobs"
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                    className={`${AZ_BTN_OUTLINE} px-4 py-2 text-xs inline-flex items-center gap-1.5`}
+                                                >
+                                                    <span>View Live</span>
+                                                    <ExternalLink className="w-3.5 h-3.5" />
+                                                </a>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setCampaignViewMode("all");
+                                                        fetchAndSyncCampaigns(providerEmail || profile.email, profile.name);
+                                                    }}
+                                                    className={`${AZ_BTN_PRIMARY} px-4 py-2 text-xs`}
+                                                >
+                                                    All Campaigns ({campaignsList.length})
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                    <Suspense fallback={<TabLoadingFallback />}>
+                                        <WorkPermitOrderForm isEmbedded={true} onCancel={() => setActiveTab("overview")} />
+                                    </Suspense>
+                                </div>
+                            ) : (
+                                <div className={`${AZ_CARD} p-6 space-y-6`}>
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-4">
+                                        <div>
+                                            <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">All Campaigns ({campaignsList.length})</h2>
+                                            <p className="text-xs font-medium text-[#675f80]">All active &amp; published work permit and recruitment campaigns on AbroadZen</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setCampaignViewMode("current")}
+                                            className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs flex items-center gap-1.5 self-start sm:self-auto`}
+                                        >
+                                            <Plus className="w-4 h-4" /> Launch New Campaign
+                                        </button>
+                                    </div>
+
+                                    {campaignsList.length > 0 ? (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                            {campaignsList.map((camp: any) => {
+                                                const flagCode = resolveFlagCode(camp.country || camp.location || "");
+                                                return (
+                                                    <div key={camp.id} className={`${AZ_CARD_HOVER} p-5 flex flex-col justify-between gap-4`}>
+                                                        <div className="space-y-3">
+                                                            <div className="flex items-center justify-between gap-2">
+                                                                <span className="inline-flex items-center gap-1.5 bg-[#f7f2fe] text-[#430f7a] border border-[#dccaf7] text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+                                                                    {flagCode && (
+                                                                        <img src={`https://flagcdn.com/w40/${flagCode}.png`} alt={camp.country} className="w-4 h-3 object-cover rounded-[2px]" />
+                                                                    )}
+                                                                    <span>{camp.country || camp.location || "Global"}</span>
+                                                                </span>
+                                                                <span className="inline-flex items-center gap-1 bg-[#e2f7ee] text-[#008f5a] border border-[#00b070]/25 text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">
+                                                                    <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]" />
+                                                                    Live
+                                                                </span>
+                                                            </div>
+                                                            <div>
+                                                                <h3 className="text-sm font-extrabold text-[#1b1233] line-clamp-2">{camp.title}</h3>
+                                                                <p className="text-xs font-bold text-[#008f5a] mt-1">{camp.salary || "Salary Negotiable"}</p>
+                                                            </div>
+                                                            {camp.desc && (
+                                                                <p className="text-xs text-[#675f80] line-clamp-2 font-medium">{camp.desc}</p>
+                                                            )}
+                                                        </div>
+                                                        <div className="pt-3 border-t border-[#f7f2fe] flex items-center justify-between text-xs">
+                                                            <span className="font-bold text-[#675f80]">{camp.type || "Full-time"}</span>
+                                                            <a
+                                                                href="/jobs"
+                                                                target="_blank"
+                                                                rel="noreferrer"
+                                                                className="inline-flex items-center gap-1 text-[#581db5] font-bold hover:underline"
+                                                            >
+                                                                <span>View on /jobs</span>
+                                                                <ExternalLink className="w-3.5 h-3.5" />
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    ) : (
+                                        <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
+                                            <Megaphone className="w-10 h-10 text-[#9a6bdc] mx-auto" />
+                                            <h3 className="text-base font-extrabold text-[#1b1233]">No Campaigns Published Yet</h3>
+                                            <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">
+                                                Launch your first overseas work permit or recruitment campaign and manage candidates cleanly with milestone escrow.
+                                            </p>
+                                            <button
+                                                type="button"
+                                                onClick={() => setCampaignViewMode("current")}
+                                                className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs inline-flex items-center gap-1.5`}
+                                            >
+                                                <Plus className="w-4 h-4" /> Create Current Campaign
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     )}
 
@@ -1922,70 +2553,97 @@ export function ConsultantDashboard() {
 
                     {/* 6. TAB: POST CLASSIFIED AD / OFFERS */}
                     {activeTab === "classifieds" && (
-                        classifiedsViewMode === "form" ? (
-                            <Suspense fallback={<TabLoadingFallback />}>
-                                <PostClassifiedAdForm
-                                    onBack={() => setClassifiedsViewMode("list")}
-                                    onAdCreated={(newAd) => {
-                                        setClassifiedsList(prev => [newAd, ...prev]);
-                                        setShowSuccessToast(true);
-                                        setTimeout(() => setShowSuccessToast(false), 4000);
-                                    }}
-                                />
-                            </Suspense>
-                        ) : (
-                            <div className={`${AZ_CARD} p-6 space-y-6`}>
-                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-4">
-                                    <div>
-                                        <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">My Active Classifieds &amp; Offers ({classifiedsList.length})</h2>
-                                        <p className="text-xs font-medium text-[#675f80]">Manage public listings shown on Abroad Zen homepage</p>
-                                    </div>
-                                    <button 
-                                        onClick={() => setClassifiedsViewMode("form")} 
-                                        className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs flex items-center gap-1.5 self-start sm:self-auto`}
+                        <div className="space-y-5">
+                            <div className={`${AZ_CARD} px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3`}>
+                                <div className="flex items-center gap-2.5">
+                                    <LayoutGrid className="w-4 h-4 text-[#581db5]" />
+                                    <span className="text-sm font-extrabold text-[#1b1233]">Classifieds Workspace</span>
+                                    <span className="text-[11px] font-extrabold text-[#008f5a] bg-[#e2f7ee] border border-[#00b070]/25 px-2.5 py-0.5 rounded-full">
+                                        {classifiedsList.length} Saved
+                                    </span>
+                                </div>
+                                <div className="inline-flex items-center bg-[#f7f2fe] p-1 rounded-full border border-[#dccaf7]/80 self-start sm:self-auto">
+                                    <button
+                                        type="button"
+                                        onClick={() => setClassifiedsViewMode("list")}
+                                        className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                            classifiedsViewMode === "list"
+                                                ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-sm"
+                                                : "text-[#4b4268] hover:text-[#430f7a]"
+                                        }`}
                                     >
-                                        <Plus className="w-4 h-4" /> Post New Classified Ad
+                                        My Posted Ads ({classifiedsList.length})
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setClassifiedsViewMode("form")}
+                                        className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                                            classifiedsViewMode === "form"
+                                                ? "bg-gradient-to-r from-[#430f7a] to-[#581db5] text-white shadow-sm"
+                                                : "text-[#4b4268] hover:text-[#430f7a]"
+                                        }`}
+                                    >
+                                        + Post New Ad
                                     </button>
                                 </div>
+                            </div>
 
-                                {classifiedsList.length > 0 ? (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                                        {classifiedsList.map(ad => (
-                                            <div key={ad.id} className={`${AZ_CARD_HOVER} p-4 space-y-3`}>
-                                                <div className="flex items-center justify-between">
-                                                    <span className="bg-[#430f7a] text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full">{ad.category}</span>
-                                                    {ad.type === "premium" && (
-                                                        <span className="bg-[#eee3fc] text-[#430f7a] border border-[#dccaf7] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
-                                                            👑 Premium
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <h4 className="text-sm font-extrabold text-[#1b1233] line-clamp-2">{ad.title}</h4>
-                                                <p className="text-xs font-bold text-[#008f5a]">Price: {ad.price}</p>
-                                                <div className="flex justify-between items-center text-xs text-[#675f80] font-bold border-t border-[#f7f2fe] pt-2">
-                                                    <a href={`/classifieds/${ad.id}`} target="_blank" rel="noreferrer" className="text-[#581db5] hover:underline flex items-center gap-1">
-                                                        <ExternalLink className="w-3.5 h-3.5" /> View Live
-                                                    </a>
-                                                    <button onClick={() => handleDeleteAd(ad.id)} className="text-rose-600 hover:underline cursor-pointer">Delete</button>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
-                                        <LayoutGrid className="w-10 h-10 text-[#9a6bdc] mx-auto" />
-                                        <h3 className="text-base font-extrabold text-[#1b1233]">No Active Classified Ads</h3>
-                                        <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">Create and publish study visa, job permit, or consultancy sale listings to attract clients on Abroad Zen.</p>
-                                        <button 
-                                            onClick={() => setClassifiedsViewMode("form")} 
-                                            className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs`}
+                            {classifiedsViewMode === "form" ? (
+                                <Suspense fallback={<TabLoadingFallback />}>
+                                    <PostClassifiedAdForm
+                                        expertEmail={providerEmail || profile.email}
+                                        expertName={profile.name}
+                                        onBack={() => setClassifiedsViewMode("list")}
+                                        onAdCreated={(newAd) => {
+                                            const normalized = normalizeClassifiedAd(newAd);
+                                            setClassifiedsList(prev => {
+                                                const updated = [normalized, ...prev.filter(p => String(p.id) !== String(normalized.id))];
+                                                try { localStorage.setItem("expert_activeAds", JSON.stringify(updated)); } catch {}
+                                                return updated;
+                                            });
+                                            setClassifiedsViewMode("list");
+                                            fetchAndSyncExpertAds(providerEmail || profile.email);
+                                            triggerToast("Classified Ad published & saved in your dashboard!");
+                                        }}
+                                    />
+                                </Suspense>
+                            ) : (
+                                <div className={`${AZ_CARD} p-6 space-y-6`}>
+                                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#f7f2fe] pb-4">
+                                        <div>
+                                            <h2 className="text-xl font-extrabold text-[#1b1233] tracking-tight">My Active Classifieds &amp; Offers ({classifiedsList.length})</h2>
+                                            <p className="text-xs font-medium text-[#675f80]">Saved listings from your account — synced live with AbroadZen</p>
+                                        </div>
+                                        <button
+                                            type="button"
+                                            onClick={() => setClassifiedsViewMode("form")}
+                                            className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs flex items-center gap-1.5 self-start sm:self-auto`}
                                         >
-                                            + Post New Classified Ad
+                                            <Plus className="w-4 h-4" /> Post New Classified Ad
                                         </button>
                                     </div>
-                                )}
-                            </div>
-                        )
+
+                                    {classifiedsList.length > 0 ? (
+                                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                                            {classifiedsList.map(renderClassifiedCard)}
+                                        </div>
+                                    ) : (
+                                        <div className="p-12 text-center border border-[#dccaf7]/70 rounded-2xl bg-[#f7f2fe]/35 space-y-3">
+                                            <LayoutGrid className="w-10 h-10 text-[#9a6bdc] mx-auto" />
+                                            <h3 className="text-base font-extrabold text-[#1b1233]">No Active Classified Ads</h3>
+                                            <p className="text-xs text-[#675f80] font-medium max-w-md mx-auto">Create and publish study visa, job permit, tour, or consultancy listings to attract clients on Abroad Zen.</p>
+                                            <button
+                                                type="button"
+                                                onClick={() => setClassifiedsViewMode("form")}
+                                                className={`${AZ_BTN_PRIMARY} px-5 py-2.5 text-xs`}
+                                            >
+                                                + Post New Classified Ad
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     )}
 
                     {/* 7. TAB: REVIEWS & RATINGS */}

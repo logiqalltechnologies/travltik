@@ -4,8 +4,9 @@ import {
   ChevronDown, ChevronUp, ChevronRight, Send, Sparkles,
   ShieldCheck, HeartPulse, Car, UtensilsCrossed, Home, Building2,
   FileCheck2, Package, Headphones, Info, Lightbulb, CheckCircle2,
-  AlertCircle, Save, ImagePlus, UploadCloud, ArrowRight
+  AlertCircle, Save, ImagePlus, UploadCloud, ArrowRight, Search
 } from 'lucide-react';
+import { ALL_COUNTRIES } from '../../data/countries';
 
 interface CustomDropdownProps {
   value: string;
@@ -16,6 +17,8 @@ interface CustomDropdownProps {
   className?: string;
   buttonClassName?: string;
   dropdownClassName?: string;
+  searchable?: boolean;
+  searchPlaceholder?: string;
 }
 
 function CustomDropdown({
@@ -26,15 +29,19 @@ function CustomDropdown({
   icon,
   className = "",
   buttonClassName = "",
-  dropdownClassName = ""
+  dropdownClassName = "",
+  searchable = false,
+  searchPlaceholder = "Search..."
 }: CustomDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setIsOpen(false);
+        setSearchQuery("");
       }
     }
     if (isOpen) {
@@ -49,13 +56,21 @@ function CustomDropdown({
     typeof opt === "string" ? { label: opt, value: opt } : opt
   );
 
+  const q = searchQuery.trim().toLowerCase();
+  const visibleOptions = searchable && q
+    ? normalizedOptions.filter(opt => opt.label.toLowerCase().includes(q) || opt.value.toLowerCase().includes(q))
+    : normalizedOptions;
+
   const selectedOption = normalizedOptions.find(o => o.value === value);
 
   return (
     <div className={`relative ${className}`} ref={dropdownRef} data-lenis-prevent="true">
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          setIsOpen(!isOpen);
+          if (isOpen) setSearchQuery("");
+        }}
         className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border transition-all text-left text-xs sm:text-sm cursor-pointer ${
           isOpen
             ? "border-emerald-500 bg-white ring-2 ring-emerald-500/20 shadow-xs"
@@ -78,29 +93,51 @@ function CustomDropdown({
       {isOpen && (
         <div
           data-lenis-prevent="true"
-          className={`absolute left-0 top-full mt-1.5 w-full min-w-[160px] bg-white border border-slate-200/90 rounded-2xl shadow-xl z-50 p-1.5 max-h-56 overflow-y-auto space-y-0.5 animate-fadeIn ${dropdownClassName}`}
+          className={`absolute left-0 top-full mt-1.5 w-full min-w-[160px] bg-white border border-slate-200/90 rounded-2xl shadow-xl z-50 overflow-hidden animate-fadeIn ${dropdownClassName}`}
         >
-          {normalizedOptions.map((opt) => {
-            const isSelected = opt.value === value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => {
-                  onChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-emerald-50 text-emerald-800 font-bold"
-                    : "text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-medium"
-                }`}
-              >
-                <span className="truncate">{opt.label}</span>
-                {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 ml-2" />}
-              </button>
-            );
-          })}
+          {searchable && (
+            <div className="p-2 border-b border-slate-100 bg-slate-50/80">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={searchPlaceholder}
+                  className="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg outline-none focus:border-slate-900 font-medium text-slate-900 placeholder:text-slate-400"
+                  autoFocus
+                />
+              </div>
+            </div>
+          )}
+          <div className="p-1.5 max-h-56 overflow-y-auto space-y-0.5">
+            {visibleOptions.length > 0 ? visibleOptions.map((opt) => {
+              const isSelected = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setIsOpen(false);
+                    setSearchQuery("");
+                  }}
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-emerald-50 text-emerald-800 font-bold"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-medium"
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {isSelected && <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 ml-2" />}
+                </button>
+              );
+            }) : (
+              <div className="px-3 py-4 text-center text-xs text-slate-400">
+                No matching options
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>
@@ -189,12 +226,22 @@ const MILESTONE_OPTIONS = [
   '50% (on completion)'
 ];
 
-const COUNTRIES = [
+const POPULAR_WORK_COUNTRIES = [
   'Poland', 'Germany', 'Canada', 'United Arab Emirates', 'United Kingdom',
   'Malta', 'Croatia', 'Portugal', 'Romania', 'Saudi Arabia', 'Singapore',
   'Czech Republic', 'Lithuania', 'Hungary', 'Australia', 'New Zealand',
-  'Qatar', 'Japan', 'Ireland', 'Netherlands'
+  'Qatar', 'Japan', 'Ireland', 'Netherlands', 'Luxembourg', 'Cyprus',
+  'France', 'Italy', 'Spain', 'United States'
 ];
+
+const COUNTRIES = (() => {
+  const seen = new Set(POPULAR_WORK_COUNTRIES.map((c) => c.toLowerCase()));
+  const rest = ALL_COUNTRIES
+    .map((c) => c.name)
+    .filter((name) => name && !seen.has(name.toLowerCase()))
+    .sort((a, b) => a.localeCompare(b));
+  return [...POPULAR_WORK_COUNTRIES, ...rest];
+})();
 
 const EMPLOYMENT_TYPES = [
   'Full-time',
@@ -700,6 +747,8 @@ export function WorkPermitOrderForm({ isEmbedded = false, onCancel }: { isEmbedd
                     options={COUNTRIES}
                     placeholder="Select Country"
                     icon={<MapPin className="w-4 h-4" />}
+                    searchable={true}
+                    searchPlaceholder="Search country..."
                   />
                   <p className="text-[11px] text-slate-400 mt-1.5 font-normal">
                     Country where the job is located

@@ -8,41 +8,60 @@ import {
     Smartphone, QrCode, ChevronDown, Search
 } from "lucide-react";
 import { CountryCodeSelect } from "../common/CountryCodeSelect";
+import { ALL_COUNTRIES } from "../../data/countries";
 
 interface PostClassifiedAdFormProps {
     onBack?: () => void;
     onAdCreated?: (ad: any) => void;
     initialData?: any;
+    expertEmail?: string;
+    expertName?: string;
 }
 
 interface CountryOption {
     code: string;
     name: string;
-    flag: string;
-    region?: string;
+    aliases?: string;
 }
 
-const countryOptions: CountryOption[] = [
-    { code: "ae", name: "UAE", flag: "🇦🇪", region: "Middle East" },
-    { code: "ca", name: "Canada", flag: "🇨🇦", region: "North America" },
-    { code: "gb", name: "United Kingdom", flag: "🇬🇧", region: "Europe" },
-    { code: "au", name: "Australia", flag: "🇦🇺", region: "Oceania" },
-    { code: "de", name: "Germany", flag: "🇩🇪", region: "Europe" },
-    { code: "us", name: "United States", flag: "🇺🇸", region: "North America" },
-    { code: "nz", name: "New Zealand", flag: "🇳🇿", region: "Oceania" },
-    { code: "sg", name: "Singapore", flag: "🇸🇬", region: "Asia" },
-    { code: "ie", name: "Ireland", flag: "🇮🇪", region: "Europe" },
-    { code: "pl", name: "Poland", flag: "🇵🇱", region: "Europe" },
-    { code: "gr", name: "Greece", flag: "🇬🇷", region: "Europe" },
-    { code: "sa", name: "Saudi Arabia", flag: "🇸🇦", region: "Middle East" },
-    { code: "qa", name: "Qatar", flag: "🇶🇦", region: "Middle East" },
-    { code: "fr", name: "France", flag: "🇫🇷", region: "Europe" },
-    { code: "it", name: "Italy", flag: "🇮🇹", region: "Europe" },
-    { code: "es", name: "Spain", flag: "🇪🇸", region: "Europe" },
-    { code: "pt", name: "Portugal", flag: "🇵🇹", region: "Europe" },
-    { code: "mt", name: "Malta", flag: "🇲🇹", region: "Europe" },
-    { code: "jp", name: "Japan", flag: "🇯🇵", region: "Asia" },
+const PRIORITY_COUNTRY_LIST: CountryOption[] = [
+    { code: "ae", name: "UAE", aliases: "United Arab Emirates Dubai Abu Dhabi" },
+    { code: "ca", name: "Canada" },
+    { code: "gb", name: "United Kingdom", aliases: "UK Britain England" },
+    { code: "au", name: "Australia" },
+    { code: "de", name: "Germany" },
+    { code: "us", name: "United States", aliases: "USA America" },
+    { code: "nz", name: "New Zealand" },
+    { code: "sg", name: "Singapore" },
+    { code: "ie", name: "Ireland" },
+    { code: "pl", name: "Poland" },
+    { code: "ro", name: "Romania" },
+    { code: "mt", name: "Malta" },
+    { code: "pt", name: "Portugal" },
+    { code: "hr", name: "Croatia" },
+    { code: "gr", name: "Greece" },
+    { code: "sa", name: "Saudi Arabia", aliases: "KSA Riyadh Jeddah" },
+    { code: "qa", name: "Qatar", aliases: "Doha" },
+    { code: "fr", name: "France" },
+    { code: "it", name: "Italy" },
+    { code: "es", name: "Spain" },
+    { code: "nl", name: "Netherlands", aliases: "Holland Amsterdam" },
+    { code: "lu", name: "Luxembourg" },
+    { code: "cy", name: "Cyprus" },
+    { code: "lt", name: "Lithuania" },
+    { code: "hu", name: "Hungary" },
+    { code: "cz", name: "Czech Republic", aliases: "Czechia Prague" },
+    { code: "jp", name: "Japan" },
 ];
+
+const countryOptions: CountryOption[] = (() => {
+    const seen = new Set(PRIORITY_COUNTRY_LIST.map((c) => c.code.toLowerCase()));
+    const rest = ALL_COUNTRIES
+        .filter((c) => c.code && !seen.has(c.code.toLowerCase()))
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((c) => ({ code: c.code.toLowerCase(), name: c.name }));
+    return [...PRIORITY_COUNTRY_LIST, ...rest];
+})();
 
 interface CategoryOption {
     id: string;
@@ -61,7 +80,7 @@ const categoryOptions: CategoryOption[] = [
     { id: "accommodation", label: "Accommodation & Housing", icon: Building2, color: "text-rose-700", badgeBg: "bg-rose-50 border-rose-200" },
 ];
 
-export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostClassifiedAdFormProps) {
+export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertEmail: propExpertEmail, expertName: propExpertName }: PostClassifiedAdFormProps) {
     // 1. Classified Type: free vs premium
     const [classifiedType, setClassifiedType] = useState<"free" | "premium">("free");
 
@@ -259,8 +278,18 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
     const executePublishAd = async (paymentDetails: any) => {
         setIsSubmitting(true);
 
-        const expertEmail = typeof window !== "undefined" ? (localStorage.getItem("expert_email") || "") : "";
-        const expertName = typeof window !== "undefined" ? (localStorage.getItem("expert_businessName") || localStorage.getItem("expert_name") || "Verified Immigration Agency") : "Verified Agency";
+        let storedUserEmail = "";
+        let storedUserName = "";
+        if (typeof window !== "undefined") {
+            try {
+                const parsed = JSON.parse(localStorage.getItem("travltik_user") || "{}");
+                storedUserEmail = parsed?.email || "";
+                storedUserName = parsed?.businessName || parsed?.name || "";
+            } catch {}
+        }
+
+        const expertEmail = propExpertEmail || (typeof window !== "undefined" ? (localStorage.getItem("expert_email") || localStorage.getItem("user_email") || storedUserEmail) : "") || "";
+        const expertName = propExpertName || (typeof window !== "undefined" ? (localStorage.getItem("expert_businessName") || localStorage.getItem("expert_name") || storedUserName || "Verified Immigration Agency") : "Verified Agency");
 
         const newAd = {
             id: "ad-" + Date.now(),
@@ -315,15 +344,21 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
             const savedAd = {
                 ...newAd,
                 id: data.ad?.id ? String(data.ad.id) : newAd.id,
+                created_at: data.ad?.created_at || newAd.created_at,
+                expert_email: data.ad?.expert_email || expertEmail,
+                cover_photo: data.ad?.cover_photo || newAd.cover_photo,
+                status: data.ad?.status || "active",
             };
 
-            // Save to localStorage for instant reactivity across portals & dashboard
+            // Save to localStorage deduplicated for instant reactivity across portals & dashboard
             const existingAds = JSON.parse(localStorage.getItem("active_classified_ads") || "[]");
-            localStorage.setItem("active_classified_ads", JSON.stringify([savedAd, ...existingAds]));
+            const dedupedActive = [savedAd, ...(Array.isArray(existingAds) ? existingAds.filter((a: any) => String(a.id) !== String(savedAd.id)) : [])];
+            localStorage.setItem("active_classified_ads", JSON.stringify(dedupedActive));
             const existingExpertAds = JSON.parse(localStorage.getItem("expert_activeAds") || "[]");
-            localStorage.setItem("expert_activeAds", JSON.stringify([savedAd, ...existingExpertAds]));
+            const dedupedExpert = [savedAd, ...(Array.isArray(existingExpertAds) ? existingExpertAds.filter((a: any) => String(a.id) !== String(savedAd.id)) : [])];
+            localStorage.setItem("expert_activeAds", JSON.stringify(dedupedExpert));
 
-            showToast(classifiedType === "premium" ? "Premium Ad successfully activated & published!" : "Classified Ad published & live on site!");
+            showToast(classifiedType === "premium" ? "Premium Ad successfully activated & published!" : "Classified Ad published & saved to your dashboard!");
             if (onAdCreated) onAdCreated(savedAd);
 
             if (classifiedType !== "premium") {
@@ -340,13 +375,18 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData }: PostC
     };
 
     // Filtered countries for custom dropdown
+    const qCountry = countrySearch.trim().toLowerCase();
     const filteredCountries = countryOptions.filter(c => 
-        c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
-        c.code.toLowerCase().includes(countrySearch.toLowerCase()) ||
-        (c.region && c.region.toLowerCase().includes(countrySearch.toLowerCase()))
+        !qCountry ||
+        c.name.toLowerCase().includes(qCountry) ||
+        c.code.toLowerCase().includes(qCountry) ||
+        (c.aliases && c.aliases.toLowerCase().includes(qCountry))
     );
 
-    const selectedCountryObj = countryOptions.find(c => c.name === destinationCountry) || countryOptions[0];
+    const selectedCountryObj = countryOptions.find(c =>
+        c.name.toLowerCase() === destinationCountry.toLowerCase() ||
+        (c.code === "ae" && destinationCountry.toLowerCase() === "united arab emirates")
+    ) || countryOptions[0];
     const selectedCategoryObj = categoryOptions.find(cat => cat.label === category) || categoryOptions[0];
     const CategoryIcon = selectedCategoryObj.icon;
 

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getPool, runMigrations } from '../../../backend/db';
+import { verifySession } from '../../../backend/auth';
 
 export const prerender = false;
 
@@ -27,6 +28,20 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
+    let resolvedEmail = (expert_email || '').trim();
+    if (!resolvedEmail) {
+      try {
+        const cookieHeader = request.headers.get('Cookie') || '';
+        const match = cookieHeader.match(/travltik_sid=([^;]+)/);
+        if (match?.[1]) {
+          const authResult = await verifySession(match[1]);
+          if (authResult?.user?.email) {
+            resolvedEmail = authResult.user.email;
+          }
+        }
+      } catch {}
+    }
+
     await runMigrations();
     const pool = getPool();
 
@@ -40,7 +55,7 @@ export const POST: APIRoute = async ({ request }) => {
         category,
         cover_photo || '',
         description,
-        expert_email || '',
+        resolvedEmail,
         country || '',
         price || 'FREE',
         ad_type || 'free',
