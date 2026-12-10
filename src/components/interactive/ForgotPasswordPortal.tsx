@@ -150,9 +150,11 @@ export function ForgotPasswordPortal() {
                 <a href="/login" className="flex items-center gap-1.5 text-xs font-bold text-slate-900 bg-white hover:bg-slate-50 transition-colors px-3.5 py-1.5 rounded-full border border-slate-200 shadow-sm shrink-0">
                     <ArrowLeft className="w-3.5 h-3.5 text-[#430f7a]" /> <span>Back to Login</span>
                 </a>
-                <a href="/" className="shrink-0">
-                    <img src="/logo.png?v=17" alt="Abroad Zen Logo" className="h-6 sm:h-7 w-auto object-contain" />
-                </a>
+                <div className="flex items-center justify-end shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#430f7a] text-xs font-bold border border-[#dccaf7] shadow-xs">
+                        <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_3px_rgba(0,176,112,0.18)]"></span> Escrow Secured
+                    </span>
+                </div>
             </div>
 
             {/* Main Portal Card */}

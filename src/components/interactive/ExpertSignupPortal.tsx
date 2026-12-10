@@ -728,12 +728,14 @@ function ExpertSignupPortalContent() {
       {/* TOP BACK TO HOME & LOGO HEADER (Matching Traveller Login Modal)        */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       <div className="w-full max-w-xl mx-auto flex items-center justify-between mb-5 px-1 shrink-0 gap-2 font-sans">
-        <a href="/" className="flex items-center gap-1.5 text-xs font-bold text-white/90 hover:text-white transition-colors bg-white/15 hover:bg-white/25 px-3.5 py-1.5 rounded-full border border-white/25 backdrop-blur-md shadow-sm shrink-0">
-          <ArrowLeft className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Back to </span>Home
+        <a href="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 bg-white hover:bg-slate-50 transition-all px-4 py-2 rounded-full border border-slate-200 shadow-sm shrink-0">
+          <ArrowLeft className="w-4 h-4 text-emerald-600" /> <span><span className="hidden sm:inline">Back to </span>Home</span>
         </a>
-        <a href="/" className="shrink-0">
-          <img src="/logo.png?v=17" alt="Abroad Zen Logo" className="h-6 sm:h-7 w-auto object-contain" />
-        </a>
+        <div className="flex items-center justify-end shrink-0">
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#430f7a] text-xs font-bold border border-[#dccaf7] shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_3px_rgba(0,176,112,0.18)]"></span> Escrow Secured
+          </span>
+        </div>
       </div>
 
       {/* ────────────────────────────────────────────────────────────────────── */}

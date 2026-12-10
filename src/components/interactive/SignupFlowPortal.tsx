@@ -47,13 +47,10 @@ function SignupFlowPortalInner({ initialMode = "seeker" }: SignupFlowPortalProps
                         <span><span className="hidden sm:inline">Back to </span>Home</span>
                     </a>
 
-                    <div className="flex items-center gap-3 shrink-0">
-                        <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#430f7a] text-xs font-bold border border-slate-200 shadow-xs">
-                            <span className="w-2 h-2 rounded-full bg-[#00b070]"></span> Escrow Secured
+                    <div className="flex items-center justify-end shrink-0">
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#430f7a] text-xs font-bold border border-[#dccaf7] shadow-xs">
+                            <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_3px_rgba(0,176,112,0.18)]"></span> Escrow Secured
                         </span>
-                        <a href="/" className="shrink-0 flex items-center">
-                            <img src="/logo.png?v=17" alt="Abroad Zen" className="h-7 sm:h-8 w-auto object-contain" />
-                        </a>
                     </div>
                 </div>
 
