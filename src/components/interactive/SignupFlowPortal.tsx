@@ -27,29 +27,22 @@ function SignupFlowPortalInner({ initialMode = "seeker" }: SignupFlowPortalProps
     }, [initialMode]);
 
     return (
-        <div 
-            onClick={(e) => {
-                if (e.target === e.currentTarget) {
-                    window.location.href = "/";
-                }
-            }}
-            className="fixed inset-0 z-[9999] bg-slate-900/50 backdrop-blur-md flex flex-col items-center justify-start sm:justify-center p-3 sm:p-6 font-sans overflow-y-auto selection:bg-[#00a896] selection:text-white"
-        >
-            <div className="relative z-10 w-full max-w-4xl flex flex-col items-center justify-center my-auto py-4 font-sans">
+        <div className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center p-4 sm:p-6 az-auth-crisp selection:bg-[#581db5] selection:text-white">
+            <div className="relative z-10 w-full max-w-4xl flex flex-col items-center justify-center my-auto py-2">
                 
-                {/* Top Navigation Header */}
-                <div className="w-full max-w-4xl flex items-center justify-between mb-4 px-1 shrink-0 gap-2 font-sans">
+                {/* Top Navigation Header (Landing Page Pills) */}
+                <div className="w-full max-w-4xl flex items-center justify-between mb-4 px-1 shrink-0 gap-2">
                     <a 
                         href="/" 
-                        className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 bg-white hover:bg-slate-50 transition-all px-4 py-2 rounded-full border border-slate-200 shadow-sm shrink-0 hover:-translate-x-0.5"
+                        className="inline-flex items-center gap-2 text-xs font-bold text-[#1b1233] bg-white hover:bg-[#f7f2fe] transition-all px-4 py-2 rounded-full border border-[#dccaf7] shadow-xs shrink-0 hover:-translate-x-0.5"
                     >
-                        <ArrowLeft className="w-4 h-4 text-emerald-600" /> 
+                        <ArrowLeft className="w-4 h-4 text-[#00b070]" /> 
                         <span><span className="hidden sm:inline">Back to </span>Home</span>
                     </a>
 
                     <div className="flex items-center justify-end shrink-0">
-                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#430f7a] text-xs font-bold border border-[#dccaf7] shadow-xs">
-                            <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_3px_rgba(0,176,112,0.18)]"></span> Escrow Secured
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#f7f2fe] text-[#430f7a] text-xs font-bold border border-[#dccaf7] shadow-xs">
+                            <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_3px_rgba(0,176,112,0.2)]"></span> Escrow Secured
                         </span>
                     </div>
                 </div>
@@ -60,7 +53,7 @@ function SignupFlowPortalInner({ initialMode = "seeker" }: SignupFlowPortalProps
                 {mode === "selection" ? (
                     <div 
                         style={{ backgroundColor: '#ffffff' }}
-                        className="text-slate-900 max-w-4xl w-[94vw] sm:w-full p-6 sm:p-9 text-center space-y-6 sm:space-y-7 relative my-auto bg-white border border-slate-200/90 rounded-[32px] sm:rounded-[36px] shadow-2xl font-sans max-h-[88vh] overflow-y-auto ring-1 ring-slate-900/5"
+                        className="text-[#1b1233] max-w-4xl w-full p-6 sm:p-9 text-center space-y-6 relative bg-white border-[1.5px] border-[#430f7a]/15 rounded-[28px] shadow-[0_20px_50px_-16px_rgba(67,15,122,0.16),0_4px_12px_rgba(0,0,0,0.03)]"
                     >
                         
                         {/* Top-Right X Close Button */}
@@ -68,26 +61,26 @@ function SignupFlowPortalInner({ initialMode = "seeker" }: SignupFlowPortalProps
                             type="button"
                             onClick={() => window.location.href = "/"}
                             title="Close and return to homepage"
-                            className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-950 flex items-center justify-center transition-all cursor-pointer shadow-2xs border border-slate-200 z-30"
+                            className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-[#f7f2fe] hover:bg-[#eee3fc] text-[#430f7a] flex items-center justify-center transition-all cursor-pointer border border-[#dccaf7] z-30"
                         >
                             <X className="w-5 h-5" />
                         </button>
 
                         {/* Site Logo */}
-                        <div className="flex items-center justify-center pt-2 pb-1">
+                        <div className="flex items-center justify-center pt-1">
                             <img 
-                                src="/logo.png?v=17" 
+                                src="/logo.png?v=24" 
                                 alt="Abroad Zen Logo" 
-                                className="h-12 sm:h-14 md:h-16 max-h-[64px] w-auto object-contain transition-all duration-200" 
+                                className="h-11 sm:h-13 max-h-[54px] w-auto object-contain transition-all duration-200" 
                             />
                         </div>
 
-                        {/* Title & Subtitle */}
+                        {/* Title & Subtitle (Landing Page Font & Fraunces Accent) */}
                         <div className="space-y-1.5">
-                            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight font-sora">
-                                I want to join as
+                            <h1 className="text-2xl sm:text-3xl font-extrabold text-[#1b1233]">
+                                I want to <span className="az-serif-accent text-[#581db5]">join as</span>
                             </h1>
-                            <p className="text-xs sm:text-sm font-medium text-slate-500">
+                            <p className="text-xs sm:text-sm font-medium text-[#675f80]">
                                 Select your role to get started with Abroad Zen
                             </p>
                         </div>
@@ -196,46 +189,49 @@ function SignupFlowPortalInner({ initialMode = "seeker" }: SignupFlowPortalProps
                         </div>
 
                         {/* Bottom Auth Links */}
-                        <div className="text-xs font-medium text-slate-500 pt-4 border-t border-slate-100 font-sans flex flex-wrap items-center justify-center gap-3">
-                            <span>Already a member? <a href="/login" className="text-[#00A86B] font-bold hover:underline">Log in</a></span>
-                            <span className="text-slate-300">•</span>
-                            <span>Channel Partner? <a href="/channel-partner/login" className="text-[#420f79] font-bold hover:underline">Partner Login</a></span>
+                        <div className="text-xs font-medium text-[#675f80] pt-4 border-t border-[#eee3fc] flex flex-wrap items-center justify-center gap-3">
+                            <span>Already a member? <a href="/login" className="text-[#00b070] font-bold hover:underline">Log in</a></span>
+                            <span className="text-[#dccaf7]">•</span>
+                            <span>Channel Partner? <a href="/channel-partner/register" className="text-[#430f7a] font-bold hover:underline">Partner Sign Up</a></span>
                         </div>
                     </div>
                 ) : (
                     /* ========================================================================= */
                     /* VIEW 2: SEEKER REGISTRATION MODAL FORM */
                     /* ========================================================================= */
-                    <div className="w-full flex flex-col items-center font-sans">
-                        <button 
-                            type="button"
-                            onClick={() => {
-                                if (typeof window !== 'undefined' && window.location.pathname.includes('/traveller')) {
-                                    window.location.href = '/signup';
-                                } else {
-                                    setMode("selection");
-                                }
-                            }} 
-                            className="mb-3 text-xs font-bold text-slate-800 hover:text-slate-950 flex items-center gap-2 bg-white hover:bg-slate-50 px-4 py-2 rounded-full cursor-pointer border border-slate-200 shadow-sm font-sans"
-                        >
-                            &larr; Change Account Role
-                        </button>
+                    <div className="w-full flex flex-col items-center">
+                        <div className="w-full max-w-2xl flex items-center justify-between mb-3 px-0.5">
+                            <button 
+                                type="button"
+                                onClick={() => {
+                                    if (typeof window !== 'undefined' && window.location.pathname.includes('/traveller')) {
+                                        window.location.href = '/signup';
+                                    } else {
+                                        setMode("selection");
+                                    }
+                                }} 
+                                className="text-xs font-bold text-[#430f7a] hover:bg-[#eee3fc] flex items-center gap-1.5 bg-[#f7f2fe] px-3.5 py-1.5 rounded-full cursor-pointer border border-[#dccaf7] shadow-2xs transition-colors"
+                            >
+                                &larr; Change Account Role
+                            </button>
+                            <span className="text-xs font-semibold text-[#675f80]">
+                                Already registered? <a href="/login" className="text-[#581db5] font-bold hover:underline">Sign in</a>
+                            </span>
+                        </div>
                         <AuthModalPortalContent defaultTab="signup" />
                     </div>
                 )}
 
-                {/* Sub-Modal Trust Guarantees */}
-                <div className="mt-4 flex items-center justify-center gap-4 text-[11px] font-semibold text-white/90 flex-wrap drop-shadow-sm">
-                    <span className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 100% Milestone Escrow Protected
+                {/* Sub-Card Landing Trust Strip */}
+                <div className="mt-5 flex items-center justify-center gap-2.5 sm:gap-3 text-[11px] font-semibold text-[#675f80] flex-wrap">
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-[#dccaf7]/80 text-[#430f7a] shadow-2xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]"></span> 100% Milestone Escrow Protected
                     </span>
-                    <span className="hidden sm:inline text-white/50">•</span>
-                    <span className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Verified RCIC &amp; MARA Consultants
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-[#dccaf7]/80 text-[#430f7a] shadow-2xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]"></span> Verified RCIC &amp; MARA Consultants
                     </span>
-                    <span className="hidden sm:inline text-white/50">•</span>
-                    <span className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> 256-Bit SSL Encrypted
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/85 border border-[#dccaf7]/80 text-[#430f7a] shadow-2xs">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]"></span> 256-Bit SSL Encrypted
                     </span>
                 </div>
 

@@ -1647,23 +1647,32 @@ h3, h4 {
   animation: emptyFadeIn 0.5s ease-out;
 }
 
-/* ── Crisp High-Contrast Auth Typography (ClearType-sharp on Windows & macOS) ── */
+/* ── Landing-Page-Aligned Auth Typography (Plus Jakarta Sans + Fraunces Accent, ClearType-Sharp) ── */
 .az-auth-crisp,
 .az-auth-crisp * {
-  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
   -webkit-font-smoothing: auto !important;
   -moz-osx-font-smoothing: auto !important;
   text-rendering: geometricPrecision !important;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11" !important;
+}
+
+.az-auth-crisp .az-serif-accent,
+.az-auth-crisp .ser {
+  font-family: 'Fraunces', Georgia, serif !important;
+  font-style: italic !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.015em !important;
 }
 
 .az-auth-crisp h1,
 .az-auth-crisp h2 {
-  letter-spacing: -0.02em;
-  color: #09090b;
+  letter-spacing: -0.025em;
+  color: #1b1233;
 }
 
 .az-auth-crisp input,
+.az-auth-crisp select,
+.az-auth-crisp textarea,
 .az-auth-crisp button {
-  letter-spacing: -0.005em;
+  letter-spacing: -0.01em;
 }

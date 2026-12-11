@@ -413,29 +413,20 @@ export function AuthModalPortalContent({ defaultTab = "signup", onClose }: AuthM
     };
 
     return (
-        <div className="fixed inset-0 z-[9999] bg-slate-900/60 backdrop-blur-xs flex flex-col items-center justify-center p-2.5 sm:p-6 font-sans overflow-y-auto no-scrollbar">
-            
-            {/* Top Navigation & Logo Header */}
-            <div className="w-full max-w-2xl flex items-center justify-between mb-2 px-1 shrink-0 gap-2">
-                <a href="/" className="flex items-center gap-1.5 text-xs font-bold text-white/90 hover:text-white transition-colors bg-white/15 px-3 py-1.5 rounded-full border border-white/25 backdrop-blur-md shadow-sm shrink-0">
-                    <ArrowLeft className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Back to </span>Home
-                </a>
-                <a href="/" className="shrink-0">
-                    <img src="/logo.png?v=17" alt="Abroad Zen Logo" className="h-6 sm:h-7 w-auto object-contain" />
-                </a>
-            </div>
+        <div className="w-full max-w-2xl az-auth-crisp">
 
-            {/* Central VisaHQ-Style Modal Dialog Container */}
-            <div className="bg-white rounded-3xl shadow-2xl border border-slate-200/80 max-w-2xl w-[95vw] sm:w-full max-h-[85vh] sm:max-h-[88vh] overflow-y-auto transition-all duration-300 relative my-auto">
+            {/* Central Landing-Style Registration Card */}
+            <div style={{ backgroundColor: '#ffffff' }} className="bg-white rounded-[28px] shadow-[0_20px_50px_-16px_rgba(67,15,122,0.16),0_4px_12px_rgba(0,0,0,0.03)] border-[1.5px] border-[#430f7a]/15 w-full relative text-[#1b1233]">
                 
-                {/* Always Rendered Close Button */}
+                {/* Close Button */}
                 <button 
+                    type="button"
                     onClick={() => {
                         if (onClose) onClose();
                         else window.location.href = "/";
                     }} 
                     title="Close and return to homepage"
-                    className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center transition-all cursor-pointer shadow-2xs border border-slate-200 z-30"
+                    className="absolute top-4 right-4 sm:top-5 sm:right-5 w-9 h-9 rounded-full bg-[#f7f2fe] hover:bg-[#eee3fc] text-[#430f7a] flex items-center justify-center transition-all cursor-pointer border border-[#dccaf7] z-30"
                 >
                     <X className="w-5 h-5" />
                 </button>
@@ -443,14 +434,21 @@ export function AuthModalPortalContent({ defaultTab = "signup", onClose }: AuthM
 
 
                 {/* Card Content Body */}
-                <div className="p-4 sm:p-8 space-y-5 sm:space-y-6">
+                <div className="p-5 sm:p-8 space-y-5">
                     
-                    {/* Header Title & Subtitle */}
-                    <div className="text-center sm:text-left">
-                        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-                            {activeTab === "login" ? "Log in to your account" : "Create your account"}
+                    {/* Logo + Header Title & Subtitle */}
+                    <div className="text-center sm:text-left space-y-1.5">
+                        <div className="flex justify-center sm:justify-start pb-1">
+                            <img src="/logo.png?v=24" alt="Abroad Zen Logo" className="h-8 w-auto object-contain" />
+                        </div>
+                        <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#1b1233] tracking-tight">
+                            {activeTab === "login" ? (
+                                <>Log in to <span className="az-serif-accent text-[#581db5]">Abroad Zen</span></>
+                            ) : (
+                                <>Create your <span className="az-serif-accent text-[#581db5]">account</span></>
+                            )}
                         </h1>
-                        <p className="text-xs font-semibold text-slate-500 mt-1">
+                        <p className="text-xs sm:text-sm font-medium text-[#675f80]">
                             {activeTab === "login" 
                                 ? "Access your visa applications, expert bookings, and document vaults." 
                                 : "Track applications live, consult verified experts, and manage traveler profiles."}
@@ -465,7 +463,7 @@ export function AuthModalPortalContent({ defaultTab = "signup", onClose }: AuthM
                         onTouchStart={() => import("../../lib/firebase").then(m => m.preloadFirebase?.()).catch(() => {})}
                         onFocus={() => import("../../lib/firebase").then(m => m.preloadFirebase?.()).catch(() => {})}
                         disabled={googleLoading}
-                        className={`w-full bg-white hover:bg-slate-50 text-slate-700 font-bold py-3 px-4 rounded-xl border border-slate-300 transition-all flex items-center justify-center gap-3 cursor-pointer shadow-2xs hover:shadow-xs active:scale-[0.99] ${
+                        className={`w-full bg-white hover:bg-[#f7f2fe] text-[#1b1233] font-bold py-3 px-4 rounded-full border border-[#dccaf7] transition-all flex items-center justify-center gap-3 cursor-pointer shadow-2xs active:scale-[0.99] ${
                             googleLoading ? "opacity-90 cursor-wait pointer-events-none" : ""
                         }`}
                     >
@@ -914,12 +912,11 @@ export function AuthModalPortalContent({ defaultTab = "signup", onClose }: AuthM
                                                 onClick={() => toggleGoal(g.id)}
                                                 className={`px-3 py-2 rounded-xl border text-xs font-bold text-left flex items-center gap-2 transition-all cursor-pointer ${
                                                     selectedGoals.includes(g.id)
-                                                        ? "bg-slate-900 border-slate-900 text-white shadow-2xs font-extrabold"
-                                                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                                                        ? "bg-[#430f7a] border-[#430f7a] text-white shadow-xs font-bold"
+                                                        : "bg-[#f7f2fe]/60 border-[#dccaf7] text-[#1b1233] hover:bg-[#eee3fc]"
                                                 }`}
-                                                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
                                             >
-                                                <g.icon className={`w-3.5 h-3.5 shrink-0 ${selectedGoals.includes(g.id) ? "text-white" : "text-slate-500"}`} />
+                                                <g.icon className={`w-3.5 h-3.5 shrink-0 ${selectedGoals.includes(g.id) ? "text-white" : "text-[#581db5]"}`} />
                                                 <span>{g.label}</span>
                                             </button>
                                         ))}
@@ -937,12 +934,11 @@ export function AuthModalPortalContent({ defaultTab = "signup", onClose }: AuthM
                                                 type="button"
                                                 key={d}
                                                 onClick={() => toggleDest(d)}
-                                                className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                                                className={`px-3 py-1.5 rounded-full text-[11px] font-bold transition-all cursor-pointer border ${
                                                     selectedDests.includes(d)
-                                                        ? "bg-slate-900 text-white shadow-xs font-extrabold"
-                                                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                                                        ? "bg-[#430f7a] border-[#430f7a] text-white shadow-xs"
+                                                        : "bg-[#f7f2fe] border-[#dccaf7] text-[#430f7a] hover:bg-[#eee3fc]"
                                                 }`}
-                                                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
                                             >
                                                 {d}
                                             </button>
@@ -977,7 +973,7 @@ export function AuthModalPortalContent({ defaultTab = "signup", onClose }: AuthM
                             <button
                                 type="submit"
                                 disabled={signupLoading}
-                                className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 rounded-xl text-xs sm:text-sm transition-all cursor-pointer shadow-md active:scale-[0.99] flex items-center justify-center gap-2 mt-4"
+                                className="w-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#7b2ce0] text-white font-bold py-3.5 rounded-full text-xs sm:text-sm transition-all cursor-pointer shadow-[0_10px_24px_-6px_rgba(88,29,181,0.5)] active:scale-[0.99] flex items-center justify-center gap-2 mt-4"
                             >
                                 {signupLoading ? "Creating account..." : "Create account"} <ArrowRight className="w-4 h-4" />
                             </button>
@@ -1028,7 +1024,7 @@ export function AuthModalPortalContent({ defaultTab = "signup", onClose }: AuthM
                                 </div>
                                 <a
                                     href="/traveller/dashboard"
-                                    className="w-full inline-flex items-center justify-center gap-2 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3.5 px-6 rounded-2xl text-xs transition-all shadow-md active:scale-95 cursor-pointer"
+                                    className="w-full inline-flex items-center justify-center gap-2 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#7b2ce0] text-white font-bold py-3.5 px-6 rounded-full text-xs transition-all shadow-[0_8px_20px_-6px_rgba(88,29,181,0.5)] active:scale-95 cursor-pointer"
                                 >
                                     <span>Go to Dashboard</span>
                                     <ArrowRight className="w-4 h-4" />
@@ -1133,7 +1129,7 @@ export function AuthModalPortalContent({ defaultTab = "signup", onClose }: AuthM
                             type="button"
                             onClick={handleVerifyOtp}
                             disabled={sendingCode}
-                            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs transition-all shadow-sm cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50"
+                            className="w-full bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#7b2ce0] text-white font-bold py-3 rounded-full text-xs transition-all shadow-[0_8px_20px_-6px_rgba(88,29,181,0.5)] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-70"
                         >
                             {sendingCode ? "Verifying & Setting up Profile..." : "Confirm Email & Complete Registration"}
                         </button>

@@ -722,33 +722,33 @@ function ExpertSignupPortalContent() {
   );
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-4 sm:py-8 px-3 sm:px-4 font-sans text-slate-900">
+    <div className="w-full max-w-2xl mx-auto py-3 sm:py-6 px-3 sm:px-4 text-[#1b1233] az-auth-crisp">
       
       {/* ────────────────────────────────────────────────────────────────────── */}
-      {/* TOP BACK TO HOME & LOGO HEADER (Matching Traveller Login Modal)        */}
+      {/* TOP BACK TO HOME & ESCROW BADGE (Landing Page Style)                   */}
       {/* ────────────────────────────────────────────────────────────────────── */}
-      <div className="w-full max-w-xl mx-auto flex items-center justify-between mb-5 px-1 shrink-0 gap-2 font-sans">
-        <a href="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 bg-white hover:bg-slate-50 transition-all px-4 py-2 rounded-full border border-slate-200 shadow-sm shrink-0">
-          <ArrowLeft className="w-4 h-4 text-emerald-600" /> <span><span className="hidden sm:inline">Back to </span>Home</span>
+      <div className="w-full max-w-xl mx-auto flex items-center justify-between mb-4 px-1 shrink-0 gap-2">
+        <a href="/" className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1b1233] bg-white hover:bg-[#f7f2fe] transition-all px-4 py-2 rounded-full border border-[#dccaf7] shadow-xs shrink-0">
+          <ArrowLeft className="w-4 h-4 text-[#00b070]" /> <span><span className="hidden sm:inline">Back to </span>Home</span>
         </a>
         <div className="flex items-center justify-end shrink-0">
-          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#430f7a] text-xs font-bold border border-[#dccaf7] shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_3px_rgba(0,176,112,0.18)]"></span> Escrow Secured
+          <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#f7f2fe] text-[#430f7a] text-xs font-bold border border-[#dccaf7] shadow-xs">
+            <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_3px_rgba(0,176,112,0.2)]"></span> Escrow Secured
           </span>
         </div>
       </div>
 
       {/* ────────────────────────────────────────────────────────────────────── */}
-      {/* TOP STEPPER HEADER (Exact Match: 4 Steps)                              */}
+      {/* TOP STEPPER HEADER (Landing Page High-Contrast Palette)                */}
       {/* ────────────────────────────────────────────────────────────────────── */}
       {step !== 5 && (
-        <div className="mb-8">
+        <div className="mb-6">
           <div className="flex items-center justify-between max-w-xl mx-auto px-2 relative">
             
             {/* Background connecting bar */}
-            <div className="absolute top-4 left-6 right-6 h-0.5 bg-slate-700/60 -z-0" />
+            <div className="absolute top-4 left-6 right-6 h-0.5 bg-[#dccaf7] -z-0" />
             <div 
-              className="absolute top-4 left-6 h-0.5 bg-[#481268] transition-all duration-500 -z-0" 
+              className="absolute top-4 left-6 h-0.5 bg-gradient-to-r from-[#430f7a] to-[#581db5] transition-all duration-500 -z-0" 
               style={{ width: `${((step - 1) / 3) * 100}%` }}
             />
 
@@ -768,16 +768,16 @@ function ExpertSignupPortalContent() {
                     disabled={step < s.num}
                     className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-all duration-300 ${
                       isDone
-                        ? "bg-[#481268] text-white shadow-sm ring-4 ring-purple-400/30 cursor-pointer"
+                        ? "bg-[#430f7a] text-white shadow-sm ring-4 ring-[#eee3fc] cursor-pointer"
                         : isActive
-                        ? "bg-[#481268] text-white ring-4 ring-purple-300/60 shadow-md scale-105"
-                        : "bg-white text-slate-400 border border-slate-200"
+                        ? "bg-[#581db5] text-white ring-4 ring-[#dccaf7] shadow-md scale-105"
+                        : "bg-white text-[#675f80] border border-[#dccaf7]"
                     }`}
                   >
                     {isDone ? <Check className="w-4 h-4 stroke-[3]" /> : s.num}
                   </button>
                   <span className={`text-[11px] sm:text-xs font-semibold mt-1.5 transition-colors text-center hidden sm:block ${
-                    isActive ? "text-purple-300 font-bold drop-shadow-xs" : isDone ? "text-purple-200 font-semibold" : "text-slate-300"
+                    isActive ? "text-[#430f7a] font-bold" : isDone ? "text-[#581db5] font-semibold" : "text-[#675f80]"
                   }`}>
                     {s.label}
                   </span>
@@ -789,9 +789,9 @@ function ExpertSignupPortalContent() {
       )}
 
       {/* ────────────────────────────────────────────────────────────────────── */}
-      {/* MAIN WHITE CARD CONTAINER                                              */}
+      {/* MAIN LANDING-STYLE WHITE CARD CONTAINER                                */}
       {/* ────────────────────────────────────────────────────────────────────── */}
-      <div className="bg-white rounded-[28px] sm:rounded-[32px] p-5 sm:p-8 shadow-xl border border-slate-200/90 relative transition-all">
+      <div className="bg-white rounded-[28px] p-5 sm:p-8 shadow-[0_20px_50px_-16px_rgba(67,15,122,0.16),0_4px_12px_rgba(0,0,0,0.03)] border-[1.5px] border-[#430f7a]/15 relative transition-all">
 
         {/* Global Error Banner */}
         {errorMsg && (
@@ -803,7 +803,7 @@ function ExpertSignupPortalContent() {
             {(errorMsg.toLowerCase().includes('already registered') || errorMsg.toLowerCase().includes('login')) && (
               <a
                 href="/login?tab=expert"
-                className="shrink-0 px-3.5 py-1.5 bg-[#481268] hover:bg-[#3b0e56] text-white text-xs font-bold rounded-xl transition-all shadow-xs whitespace-nowrap"
+                className="shrink-0 px-3.5 py-1.5 bg-[#430f7a] hover:bg-[#581db5] text-white text-xs font-bold rounded-full transition-all shadow-xs whitespace-nowrap"
               >
                 Log In Now →
               </a>
@@ -817,12 +817,15 @@ function ExpertSignupPortalContent() {
         {step === 1 && (
           <div className="space-y-5 animate-fade-in">
             {/* Header */}
-            <div>
-              <h1 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                Create Your Account
+            <div className="text-center sm:text-left space-y-1">
+              <div className="flex justify-center sm:justify-start pb-1">
+                <img src="/logo.png?v=24" alt="Abroad Zen Logo" className="h-8 w-auto object-contain" />
+              </div>
+              <h1 className="text-2xl sm:text-[26px] font-extrabold text-[#1b1233] tracking-tight">
+                Create Your <span className="az-serif-accent text-[#581db5]">Account</span>
               </h1>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                Join Abroad Zen and grow your business.
+              <p className="text-xs sm:text-sm text-[#675f80] font-medium">
+                Join Abroad Zen and grow your global immigration consulting practice.
               </p>
             </div>
 
@@ -1178,7 +1181,7 @@ function ExpertSignupPortalContent() {
               <button
                 type="submit"
                 disabled={isCheckingEmail}
-                className="w-full mt-3 py-3.5 px-4 bg-[#481268] hover:bg-[#3b0e56] text-white font-bold text-sm rounded-2xl shadow-md transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75"
+                className="w-full mt-3 py-3.5 px-4 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#7b2ce0] text-white font-bold text-sm rounded-full shadow-[0_10px_24px_-6px_rgba(88,29,181,0.5)] transition-all active:scale-[0.99] cursor-pointer flex items-center justify-center gap-2 disabled:opacity-75"
               >
                 {isCheckingEmail ? (
                   <>
@@ -1194,9 +1197,9 @@ function ExpertSignupPortalContent() {
               </button>
 
               {/* Already have account */}
-              <div className="text-center pt-2 text-xs text-slate-500">
+              <div className="text-center pt-2 text-xs text-[#675f80]">
                 Already have an account?{" "}
-                <a href="/login" className="font-bold text-[#481268] hover:underline">
+                <a href="/login" className="font-bold text-[#581db5] hover:underline">
                   Sign in
                 </a>
               </div>
