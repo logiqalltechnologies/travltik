@@ -12,6 +12,7 @@ export const POST: APIRoute = async ({ request }) => {
       company,
       category,
       cover_photo,
+      images,
       description,
       expert_email,
       country,
@@ -45,15 +46,21 @@ export const POST: APIRoute = async ({ request }) => {
     await runMigrations();
     const pool = getPool();
 
+    const normalizedImages = Array.isArray(images)
+      ? images.map((s: any) => String(s || '').trim()).filter(Boolean).slice(0, 5)
+      : (cover_photo && String(cover_photo).trim() ? [String(cover_photo).trim()] : []);
+    const primaryCover = (cover_photo && String(cover_photo).trim()) || normalizedImages[0] || '';
+
     const result = await pool.query(
-      `INSERT INTO ads (title, company, category, cover_photo, description, expert_email, country, price, ad_type, contact_phone, hashtags, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'active')
+      `INSERT INTO ads (title, company, category, cover_photo, images, description, expert_email, country, price, ad_type, contact_phone, hashtags, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 'active')
        RETURNING *;`,
       [
         title,
         company,
         category,
-        cover_photo || '',
+        primaryCover,
+        JSON.stringify(normalizedImages),
         description,
         resolvedEmail,
         country || '',

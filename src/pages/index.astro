@@ -120,7 +120,7 @@ let liveAds: any[] = [];
 try {
   const pool = getPool();
   const { rows: adRows } = await pool.query(
-    `SELECT id, title, company, category, country, price, cover_photo, description
+    `SELECT id, title, company, category, country, price, cover_photo, images, description
      FROM ads
      WHERE status IS NULL OR status != 'deleted'
      ORDER BY id DESC
@@ -145,7 +145,16 @@ try {
       : mappedCat === 'Tours'
       ? '/images/offers/escorted_tour.jpg'
       : '/images/hero_luxury_relocation.jpg';
-    const hasCustomImg = row.cover_photo && String(row.cover_photo).trim();
+    let firstArrayImg = '';
+    if (typeof row.images === 'string' && row.images.trim()) {
+      try {
+        const arr = JSON.parse(row.images);
+        if (Array.isArray(arr) && arr[0]) firstArrayImg = String(arr[0]).trim();
+      } catch {}
+    } else if (Array.isArray(row.images) && row.images[0]) {
+      firstArrayImg = String(row.images[0]).trim();
+    }
+    const customImg = (row.cover_photo && String(row.cover_photo).trim()) || firstArrayImg;
     return {
       title: row.title,
       sub: `By ${row.company}${row.country ? ` · ${row.country}` : ''}`,
@@ -153,7 +162,7 @@ try {
       btnText: 'View More',
       btnType: 'pill',
       theme: 'dark',
-      bgImg: hasCustomImg ? row.cover_photo : fallbackImg,
+      bgImg: customImg || fallbackImg,
       overlay: 'linear-gradient(180deg,rgba(10,22,50,0.92) 0%,rgba(10,22,50,0.52) 50%,rgba(10,22,50,0) 80%)',
       cat: mappedCat,
       href: `/classifieds/${row.id}`,
@@ -1728,12 +1737,12 @@ section{padding:96px 0;position:relative}
   text-decoration:none;
 }
 
-/* NEW HERO SECTION */
+/* NEW HERO SECTION (Compact Proportional Height) */
 .az-hero-section{
   position:relative;
   background:linear-gradient(180deg,#ffffff 0%,#f7f2fe 52%,#eee3fc 100%);
   overflow:visible;
-  padding:34px 0 0;
+  padding:16px 0 0;
 }
 .az-hero-bg-wrap{
   position:absolute;
@@ -1777,43 +1786,43 @@ section{padding:96px 0;position:relative}
   z-index:12;
   max-width:1360px;
   margin:0 auto;
-  padding:10px 32px 46px;
+  padding:4px 32px 24px;
   box-sizing:border-box;
 }
 .az-hero-content{
-  max-width:820px;
+  max-width:780px;
 }
 .az-hero-badge{
   display:inline-flex;
   align-items:center;
   gap:8px;
-  padding:6px 14px;
+  padding:4px 12px;
   border-radius:999px;
   background:#eee3fc;
   border:1px solid #dccaf7;
   color:#430f7a;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:12px;
+  font-size:11px;
   font-weight:800;
   letter-spacing:0.04em;
   text-transform:uppercase;
-  margin-bottom:14px;
+  margin-bottom:8px;
 }
 .az-hero-badge-dot{
-  width:8px;
-  height:8px;
+  width:7px;
+  height:7px;
   border-radius:50%;
   background:#00b070;
   flex-shrink:0;
 }
 .az-hero-h1{
   font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
-  font-size:clamp(34px,4.5vw,54px);
+  font-size:clamp(28px,3.6vw,42px);
   font-weight:800;
   line-height:1.08;
   letter-spacing:-0.032em;
   color:#1b1233;
-  margin:0 0 10px;
+  margin:0 0 6px;
 }
 .az-hero-go{
   font-style:italic;
@@ -1826,17 +1835,17 @@ section{padding:96px 0;position:relative}
 }
 .az-hero-sub{
   font-family:'Plus Jakarta Sans',-apple-system,BlinkMacSystemFont,sans-serif;
-  font-size:clamp(15px,1.4vw,18px);
-  line-height:1.5;
+  font-size:clamp(14px,1.25vw,16px);
+  line-height:1.45;
   color:#675f80;
   font-weight:500;
-  margin:0 0 26px;
-  max-width:600px;
+  margin:0 0 16px;
+  max-width:560px;
 }
 
 /* Tabbed Floating Card */
 .az-hero-search-wrap{
-  max-width:860px;
+  max-width:780px;
   position:relative;
   z-index:20;
 }
@@ -1852,15 +1861,15 @@ section{padding:96px 0;position:relative}
   display:inline-flex;
   align-items:center;
   justify-content:center;
-  gap:8px;
-  padding:12px 16px;
+  gap:7px;
+  padding:9px 14px;
   border:1px solid #e2e8f0;
   border-bottom:none;
-  border-radius:14px 14px 0 0;
+  border-radius:12px 12px 0 0;
   background:rgba(255,255,255,0.92);
   color:#1b1233;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:13.5px;
+  font-size:13px;
   font-weight:700;
   cursor:pointer;
   white-space:nowrap;
@@ -1889,8 +1898,8 @@ section{padding:96px 0;position:relative}
 }
 .az-hero-card{
   background:#ffffff;
-  border-radius:18px;
-  padding:22px 24px 20px;
+  border-radius:16px;
+  padding:16px 20px 14px;
   box-shadow:0 24px 60px -12px rgba(67,15,122,0.16),0 0 0 1px rgba(67,15,122,0.08);
   position:relative;
   overflow:visible;
@@ -1909,24 +1918,24 @@ section{padding:96px 0;position:relative}
 }
 .az-hero-eyebrow{
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:11px;
+  font-size:10.5px;
   font-weight:800;
   letter-spacing:0.08em;
   text-transform:uppercase;
   color:#64748b;
-  margin:0 0 16px;
+  margin:0 0 10px;
 }
 .az-hero-fields-grid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:16px;
-  margin-bottom:18px;
+  gap:12px;
+  margin-bottom:12px;
 }
 .az-hero-field{
   position:relative;
   display:flex;
   flex-direction:column;
-  gap:6px;
+  gap:4px;
   min-width:0;
 }
 .az-hero-field.c-drop.open{
@@ -1992,9 +2001,9 @@ section{padding:96px 0;position:relative}
 }
 .az-field-box{
   width:100%;
-  height:46px;
+  height:42px;
   padding:0 12px;
-  border-radius:12px;
+  border-radius:11px;
   border:1px solid #e2e8f0;
   background:#ffffff;
   display:flex;
@@ -2039,9 +2048,9 @@ section{padding:96px 0;position:relative}
 }
 .az-field-date{
   width:100%;
-  height:46px;
+  height:42px;
   padding:0 14px;
-  border-radius:12px;
+  border-radius:11px;
   border:1px solid #e2e8f0;
   background:#ffffff;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
@@ -2148,13 +2157,13 @@ section{padding:96px 0;position:relative}
 .az-hero-cta-btn{
   flex:1;
   width:auto;
-  height:48px;
-  border-radius:12px;
+  height:42px;
+  border-radius:11px;
   border:none;
   background:linear-gradient(90deg,#430f7a 0%,#581db5 50%,#6c22c3 100%);
   color:#ffffff;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:15px;
+  font-size:14px;
   font-weight:700;
   display:flex;
   align-items:center;
@@ -2170,14 +2179,14 @@ section{padding:96px 0;position:relative}
   filter:brightness(1.06);
 }
 .az-hero-clear-btn{
-  height:48px;
-  padding:0 20px;
-  border-radius:12px;
+  height:42px;
+  padding:0 18px;
+  border-radius:11px;
   border:1px solid #e2e8f0;
   background:#ffffff;
   color:#5b21b6;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:13.5px;
+  font-size:13px;
   font-weight:700;
   cursor:pointer;
   flex-shrink:0;
@@ -2188,27 +2197,27 @@ section{padding:96px 0;position:relative}
   border-color:#dccaf7;
 }
 .az-hero-helper{
-  margin:12px 0 0;
+  margin:8px 0 0;
   text-align:center;
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:11.5px;
+  font-size:11px;
   font-weight:500;
   color:#64748b;
   line-height:1.4;
 }
 .az-hero-offers-line{
-  margin-top:14px;
+  margin-top:10px;
   display:inline-flex;
   align-items:center;
   gap:8px;
-  padding:8px 16px;
+  padding:6px 14px;
   border-radius:999px;
   background:rgba(255,255,255,0.9);
   backdrop-filter:blur(8px);
   border:1px solid #dccaf7;
   box-shadow:0 8px 20px -8px rgba(67,15,122,0.16);
   font-family:'Plus Jakarta Sans',system-ui,sans-serif;
-  font-size:13.5px;
+  font-size:12.5px;
   font-weight:700;
   color:#1b1233;
   text-decoration:none;
@@ -2258,7 +2267,7 @@ section{padding:96px 0;position:relative}
   z-index:10;
   background:#ffffff;
   border-bottom:1px solid #f1f5f9;
-  padding:18px 0 22px;
+  padding:12px 0 14px;
 }
 .az-hero-wave-svg{
   position:absolute;
@@ -2266,7 +2275,7 @@ section{padding:96px 0;position:relative}
   right:0;
   bottom:100%;
   width:100%;
-  height:44px;
+  height:30px;
   display:block;
   pointer-events:none;
 }
@@ -3390,7 +3399,6 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="az-nav-dropdown">
-            <a href="/planner"><span>🗺️</span><span>AI Trip Planner</span></a>
             <a href="/tours"><span>✈️</span><span>Holiday &amp; Cricket Tours</span></a>
             <a href="/universities"><span>🎓</span><span>Universities &amp; Study</span></a>
             <a href="/training/ielts"><span>📝</span><span>IELTS Mock Training</span></a>
@@ -3398,7 +3406,7 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
         </li>
         <li class="az-nav-item">
           <button type="button" class="az-nav-trigger">
-            <span>Travel Services</span>
+            <span>Tours</span>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div class="az-nav-dropdown">
@@ -3507,7 +3515,6 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
     <div class="az-mobile-drawer-group">
       <h6>Plan a Trip &amp; Study</h6>
       <div class="az-mobile-drawer-links">
-        <a href="/planner">🗺️ Trip Planner</a>
         <a href="/tours">✈️ Tours</a>
         <a href="/universities">🎓 Universities</a>
         <a href="/training/ielts">📝 IELTS Training</a>
@@ -4052,7 +4059,7 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
             <path d="M11.5 16.2l3 3 6.2-6.4" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </div>
-        <span class="az-trust-pill-text">Trusted by millions worldwide</span>
+        <span class="az-trust-pill-text">Trusted worldwide</span>
       </div>
 
       <div class="az-trust-pill">
@@ -4493,7 +4500,7 @@ footer h5{font-family:Sora;color:var(--p);margin-bottom:18px;font-size:14px;font
 <form id="nl-form" class="nl" onsubmit="return false;"><input id="nl-email" type="email" required placeholder="Your email for visa news"><button type="submit" id="nl-btn" class="btn g s">Subscribe</button></form>
 <div class="so"><a href="https://facebook.com/abroadzen" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg class="i"><use href="#fb"/></svg></a><a href="https://twitter.com/abroadzen" target="_blank" rel="noopener noreferrer" aria-label="X"><svg class="i"><use href="#tw"/></svg></a><a href="https://instagram.com/abroadzen" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="i"><use href="#ig"/></svg></a><a href="https://linkedin.com/company/abroadzen" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><svg class="i"><use href="#li"/></svg></a><a href="https://youtube.com/@abroadzen" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg class="i"><use href="#yt"/></svg></a></div></div>
 <div><h5>Services</h5><ul><li><a href="/find-experts">Visas &amp; PR</a></li><li><a href="/find-experts?category=student">Study abroad</a></li><li><a href="/jobs">Jobs abroad</a></li><li><a href="/tours">Tours &amp; packages</a></li><li><a href="/community">Community chat</a></li></ul></div>
-<div><h5>Explore</h5><ul><li><a href="/find-experts">Find consultants</a></li><li><a href="/planner">AI Trip Planner</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/community">Community chat</a></li><li><a href="#destinations">Destinations</a></li><li><a href="/visa-guide">Blog &amp; guides</a></li></ul></div>
+<div><h5>Explore</h5><ul><li><a href="/find-experts">Find consultants</a></li><li><a href="/pricing">Pricing</a></li><li><a href="/community">Community chat</a></li><li><a href="#destinations">Destinations</a></li><li><a href="/visa-guide">Blog &amp; guides</a></li></ul></div>
 <div><h5>Company</h5><ul><li><a href="/channel-partner">Become a consultant</a></li><li><a href="/add-business">Add Your Business</a></li><li><a href="/biz/claim">Claim Your Business</a></li><li><a href="/escrow">Escrow Protection</a></li><li><a href="/privacy">Privacy Policy</a></li><li><a href="/refund-policy">Refund Policy</a></li><li><a href="/support">Contact &amp; Support</a></li></ul></div>
 <div><h5>Get the app</h5><div class="apps" style="flex-direction:column"><a href="javascript:void(0)" aria-label="Download on App Store - Coming Soon"><div class="app-inner"><svg class="i f"><use href="#apple"/></svg><span><small>Download on the</small><b>App Store</b></span></div><div class="app-hover-label"><span style="width:7px;height:7px;border-radius:50%;background:#00b070;display:inline-block"></span><span>Coming Soon</span></div></a><a href="javascript:void(0)" aria-label="Get it on Google Play - Coming Soon"><div class="app-inner"><svg class="i f"><use href="#play"/></svg><span><small>Get it on</small><b>Google Play</b></span></div><div class="app-hover-label"><span style="width:7px;height:7px;border-radius:50%;background:#00b070;display:inline-block"></span><span>Coming Soon</span></div></a></div></div></div>
 <div class="fb"><span>© 2026 Abroad Zen. All rights reserved. <a href="/terms" style="text-decoration:underline">Terms</a> · <a href="/privacy" style="text-decoration:underline">Privacy</a> · <a href="/refund-policy" style="text-decoration:underline">Refund Policy</a> · <a href="/escrow" style="text-decoration:underline">Escrow policy</a></span><div class="tr"><span><svg class="i"><use href="#lock"/></svg>Escrow secured</span><span><svg class="i"><use href="#shield"/></svg>Licence verified</span></div></div></div></footer>
@@ -4951,7 +4958,11 @@ const STATIC_CL=[
   {title:'Order Forex Online',sub:'Delivered Home with Zero Convenience Fee',extra:'',btnText:'Buy Now',btnType:'pill',theme:'dark',bgImg:'/images/offers/order_forex_online.jpg',overlay:'linear-gradient(180deg,rgba(20,24,33,0.88) 0%,rgba(20,24,33,0.45) 45%,rgba(20,24,33,0) 75%)',cat:'Forex',href:'/forex'},
   {title:'Dubai',sub:'Feel the Wonder, Live the Luxury.',extra:'Starting at ₹ 34 500.00',btnText:'View More',btnType:'pill',theme:'dark',bgImg:'/images/offers/dubai_special.jpg',overlay:'linear-gradient(180deg,rgba(10,22,50,0.9) 0%,rgba(10,22,50,0.5) 50%,rgba(10,22,50,0) 80%)',cat:'Tours',href:'/tours?destination=Dubai'}
 ];
-const CL = [...LIVE_ADS, ...STATIC_CL];
+const hasLiveRisingAtAd = LIVE_ADS.some(a => String(a.sub || '').toLowerCase().includes('risingat') || String(a.title || '').toLowerCase().includes('cricket'));
+const CL = [
+  ...LIVE_ADS,
+  ...STATIC_CL.filter(s => !(hasLiveRisingAtAd && s.title === 'Greece Cricket Tour'))
+];
 let cat='All';
 const cats=['All','Tours','Jobs','Visas','Forex'];
 const drawC=()=>{

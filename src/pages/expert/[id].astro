@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import { ExpertProfileDetail } from '../../components/interactive/ExpertProfileDetail';
 import { dummyExperts, getExpertById } from '../../data/dummyExperts';
 import { runMigrations, getReadPool } from '../../backend/db';
+import { computeRecommendationPercent } from '../../lib/recommendations';
 
 export const prerender = false;
 
@@ -149,6 +150,17 @@ if (!expert && expertIdStr) {
         ? Number((realReviews.reduce((acc, curr) => acc + (Number(curr.rating) || 5), 0) / calcReviewsCount).toFixed(1))
         : 0;
 
+      let recommendCount = 0;
+      try {
+        const recRes = await pool.query(
+          `SELECT COUNT(*)::int AS cnt FROM expert_recommendations WHERE expert_id = $1`,
+          [dbRow.id]
+        );
+        recommendCount = Number(recRes.rows?.[0]?.cnt) || 0;
+      } catch {}
+      const lowRatingCount = realReviews.filter((r) => Number(r.rating) <= 2).length;
+      const recommendationPercent = computeRecommendationPercent(recommendCount, lowRatingCount);
+
       expert = {
         id: `db_${dbRow.id}`,
         name: dbRow.business_name || dbRow.full_name || 'Verified Consultant',
@@ -168,6 +180,8 @@ if (!expert && expertIdStr) {
         image: (dbRow.profile_photo && !dbRow.profile_photo.includes('unsplash.com')) ? dbRow.profile_photo : '',
         rating: calcAvgRating,
         reviews: calcReviewsCount,
+        recommendCount,
+        recommendationPercent,
         reviewsList: realReviews,
         clientsCount: realClientsCount,
         classifieds: realClassifieds,

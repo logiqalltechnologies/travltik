@@ -122,9 +122,24 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
 
     // 4. Images / Media (max 5)
     const [images, setImages] = useState<string[]>(() => {
-        if (Array.isArray(initialData?.images) && initialData.images.length > 0) return initialData.images;
-        if (initialData?.cover_photo) return [initialData.cover_photo];
-        return [];
+        const list: string[] = [];
+        let rawImages = initialData?.images;
+        if (typeof rawImages === "string") {
+            try { rawImages = JSON.parse(rawImages); } catch { rawImages = []; }
+        }
+        if (Array.isArray(rawImages)) {
+            rawImages.forEach((src: any) => {
+                if (typeof src === "string" && src.trim() && !list.includes(src.trim())) {
+                    list.push(src.trim());
+                }
+            });
+        }
+        if (initialData?.cover_photo && typeof initialData.cover_photo === "string" && initialData.cover_photo.trim()) {
+            const cover = initialData.cover_photo.trim();
+            const rest = list.filter((img) => img !== cover);
+            return [cover, ...rest].slice(0, 5);
+        }
+        return list.slice(0, 5);
     });
 
     // 5. Additional Information
@@ -173,8 +188,49 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
         setHashtags(hashtags.filter(t => t !== tagToRemove));
     };
 
-    // Handle Image Upload
-    const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // Auto-optimize large images on client canvas so high-res photos upload cleanly
+    const compressImageFile = (file: File): Promise<string> => {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onerror = () => reject(new Error("Could not read file"));
+            reader.onload = (ev) => {
+                const rawUrl = ev.target?.result as string;
+                if (!rawUrl) return reject(new Error("Empty image data"));
+                if (file.size <= 350 * 1024) {
+                    resolve(rawUrl);
+                    return;
+                }
+                const img = new Image();
+                img.onload = () => {
+                    const maxDim = 1400;
+                    let width = img.naturalWidth || img.width;
+                    let height = img.naturalHeight || img.height;
+                    if (width > maxDim || height > maxDim) {
+                        const scale = Math.min(maxDim / width, maxDim / height);
+                        width = Math.round(width * scale);
+                        height = Math.round(height * scale);
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    if (!ctx) {
+                        resolve(rawUrl);
+                        return;
+                    }
+                    ctx.drawImage(img, 0, 0, width, height);
+                    const compressed = canvas.toDataURL("image/jpeg", 0.82);
+                    resolve(compressed.length < rawUrl.length ? compressed : rawUrl);
+                };
+                img.onerror = () => resolve(rawUrl);
+                img.src = rawUrl;
+            };
+            reader.readAsDataURL(file);
+        });
+    };
+
+    // Handle Image Upload (accepts up to 15 MB per file, auto-compressed)
+    const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const files = e.target.files;
         if (!files || files.length === 0) return;
 
@@ -185,22 +241,28 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
         }
 
         const filesToProcess = Array.from(files).slice(0, remainingSlots);
-        filesToProcess.forEach(file => {
-            if (file.size > 2 * 1024 * 1024) {
-                showToast(`File ${file.name} exceeds 2MB limit`);
-                return;
+        const uploadedDataUrls: string[] = [];
+
+        for (const file of filesToProcess) {
+            if (!file.type.startsWith("image/")) {
+                showToast(`Skipped ${file.name}: please upload JPG, PNG or WebP images`);
+                continue;
             }
-            const reader = new FileReader();
-            reader.onload = (uploadEvent) => {
-                if (uploadEvent.target?.result) {
-                    setImages(prev => {
-                        if (prev.length >= 5) return prev;
-                        return [...prev, uploadEvent.target!.result as string];
-                    });
-                }
-            };
-            reader.readAsDataURL(file);
-        });
+            if (file.size > 15 * 1024 * 1024) {
+                showToast(`File ${file.name} exceeds 15 MB limit`);
+                continue;
+            }
+            try {
+                const processed = await compressImageFile(file);
+                uploadedDataUrls.push(processed);
+            } catch {
+                showToast(`Could not process ${file.name}`);
+            }
+        }
+
+        if (uploadedDataUrls.length > 0) {
+            setImages((prev) => [...prev, ...uploadedDataUrls].slice(0, 5));
+        }
 
         if (fileInputRef.current) {
             fileInputRef.current.value = "";
@@ -210,6 +272,13 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
     // Remove Image
     const handleRemoveImage = (indexToRemove: number) => {
         setImages(images.filter((_, idx) => idx !== indexToRemove));
+    };
+
+    // Set Image as Primary Cover Photo
+    const handleSetCoverImage = (indexToPromote: number) => {
+        if (indexToPromote <= 0 || indexToPromote >= images.length) return;
+        const selected = images[indexToPromote];
+        setImages([selected, ...images.filter((_, idx) => idx !== indexToPromote)]);
     };
 
     // Save as draft
@@ -331,6 +400,7 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
                 company: expertName,
                 category: category,
                 cover_photo: images[0] || "",
+                images: images,
                 description: description,
                 expert_email: expertEmail,
                 country: destinationCountry,
@@ -356,12 +426,18 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
                 throw new Error(data.message || "Failed to save ad into database.");
             }
 
+            const savedImages = Array.isArray(data.ad?.images) && data.ad.images.length > 0
+                ? data.ad.images
+                : (images.length > 0 ? images : []);
+            const savedCover = data.ad?.cover_photo || savedImages[0] || newAd.cover_photo;
+
             const savedAd = {
                 ...newAd,
                 id: data.ad?.id ? String(data.ad.id) : (isEditMode ? String(initialData.id) : newAd.id),
                 created_at: data.ad?.created_at || initialData?.created_at || newAd.created_at,
                 expert_email: data.ad?.expert_email || expertEmail,
-                cover_photo: data.ad?.cover_photo || newAd.cover_photo,
+                cover_photo: savedCover,
+                images: savedImages,
                 status: data.ad?.status || "active",
             };
 
@@ -869,7 +945,7 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
                                 4. Add Images / Media
                             </h2>
                             <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-                                Upload high-quality images (JPG, PNG). Max 5 images. Each file up to 2 MB.
+                                Upload high-quality photos (JPG, PNG, WebP). Max 5 photos, up to 15 MB each (auto-optimized). The first image is used as the main cover.
                             </p>
                         </div>
 
@@ -884,11 +960,25 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
 
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
                             {images.map((img, idx) => (
-                                <div key={idx} className="relative aspect-video sm:aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-2xs group">
-                                    <img src={img} alt="Uploaded thumbnail" className="w-full h-full object-cover" />
+                                <div key={idx} className="relative aspect-video sm:aspect-square rounded-xl overflow-hidden border border-slate-200 shadow-2xs group bg-slate-100">
+                                    <img src={img} alt={`Classified media ${idx + 1}`} className="w-full h-full object-cover" />
+                                    {idx === 0 ? (
+                                        <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-teal-600 text-white text-[10px] font-bold shadow-xs">
+                                            Cover Photo
+                                        </span>
+                                    ) : (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSetCoverImage(idx)}
+                                            className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-md bg-slate-900/80 hover:bg-teal-600 text-white text-[10px] font-bold transition-colors cursor-pointer"
+                                        >
+                                            Set Cover
+                                        </button>
+                                    )}
                                     <button
                                         type="button"
                                         onClick={() => handleRemoveImage(idx)}
+                                        title="Remove image"
                                         className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/80 text-white flex items-center justify-center opacity-90 hover:opacity-100 hover:bg-rose-600 transition-all cursor-pointer"
                                     >
                                         <X className="w-3.5 h-3.5" />
@@ -902,7 +992,7 @@ export function PostClassifiedAdForm({ onBack, onAdCreated, initialData, expertE
                                     className="aspect-video sm:aspect-square rounded-xl border-2 border-dashed border-teal-300 hover:border-teal-500 bg-teal-50/20 hover:bg-teal-50/50 transition-all flex flex-col items-center justify-center cursor-pointer text-center p-2 group"
                                 >
                                     <Plus className="w-6 h-6 text-teal-600 group-hover:scale-110 transition-transform mb-1" />
-                                    <span className="text-xs font-bold text-slate-800">Add Images</span>
+                                    <span className="text-xs font-bold text-slate-800">{images.length > 0 ? "Add More" : "Add Images"}</span>
                                     <span className="text-[10px] text-slate-400 font-medium mt-0.5">({5 - images.length} remaining)</span>
                                 </div>
                             )}

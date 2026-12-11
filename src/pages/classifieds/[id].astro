@@ -1,9 +1,10 @@
 ---
 import Layout from '../../layouts/Layout.astro';
+import { formatClassifiedContent } from '../../lib/formatClassified';
 import { 
   Tag, MapPin, User, ShieldCheck, 
   ArrowLeft, MessageSquare, Phone, 
-  X
+  X, CheckCircle2, Calendar
 } from 'lucide-react';
 
 const allClassifieds = [
@@ -176,18 +177,37 @@ if (id && !allClassifieds.some(c => c.id === id)) {
           ? '/images/offers/escorted_tour.jpg'
           : '/images/hero_luxury_relocation.jpg';
         const phone = row.contact_phone || '+91 98765 43210';
+
+        let parsedImages: string[] = [];
+        if (row.images) {
+          try {
+            const p = typeof row.images === 'string' ? JSON.parse(row.images) : row.images;
+            if (Array.isArray(p)) parsedImages = p.map((s: any) => String(s).trim()).filter(Boolean);
+          } catch {}
+        }
+        const cover = row.cover_photo && String(row.cover_photo).trim() ? String(row.cover_photo).trim() : '';
+        if (cover) {
+          parsedImages = [cover, ...parsedImages.filter((s) => s !== cover)];
+        }
+        const primaryImg = parsedImages[0] || fallbackImg;
+
+        const cleanCountry = row.country && !/^(worldwide|international|global)$/i.test(String(row.country).trim())
+          ? String(row.country).trim()
+          : '';
+
         dbClassified = {
           id: String(row.id),
           title: row.title,
-          country: row.country || 'International',
-          flag: '🌍',
+          country: cleanCountry,
+          flag: cleanCountry ? '🌍' : '',
           category: row.category || 'Classified',
           postedBy: row.company || 'Verified Service Provider',
           verified: true,
-          location: row.country || 'Worldwide',
+          location: cleanCountry,
           time: 'Live Listing',
           price: row.price || 'Contact for Price',
-          img: (row.cover_photo && String(row.cover_photo).trim()) ? row.cover_photo : fallbackImg,
+          img: primaryImg,
+          images: parsedImages.length > 0 ? parsedImages : [primaryImg],
           description: row.description || '',
           contactEmail: row.expert_email || 'hello@abroadzen.com',
           contactPhone: phone,
@@ -201,6 +221,16 @@ if (id && !allClassifieds.some(c => c.id === id)) {
 }
 
 const classified = Astro.props?.classified || dbClassified || allClassifieds.find(c => c.id === id) || allClassifieds[0];
+const displayCountry = classified.country && !/^(worldwide|international|global)$/i.test(String(classified.country).trim())
+  ? String(classified.country).trim()
+  : '';
+const displayLocation = classified.location && !/^(worldwide|international|global)$/i.test(String(classified.location).trim())
+  ? String(classified.location).trim()
+  : displayCountry;
+const galleryImages: string[] = Array.isArray((classified as any).images) && (classified as any).images.length > 0
+  ? (classified as any).images
+  : [classified.img];
+const formatted = formatClassifiedContent(classified.description || '', classified.title || '');
 ---
 
 <Layout title={`${classified.title} | Abroad Zen Classifieds`}>
@@ -236,29 +266,50 @@ const classified = Astro.props?.classified || dbClassified || allClassifieds.fin
         {/* Main Grid: Left Image + Right Info */}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2 sm:pt-4">
           
-          {/* Left: Image Container */}
-          <div class="lg:col-span-6 relative min-h-[260px] sm:min-h-[320px] rounded-2xl bg-slate-900 overflow-hidden group shadow-md">
-            <img 
-              src={classified.img} 
-              alt={classified.title}
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-95"
-            />
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/30"></div>
-            
-            <div class="absolute top-4 left-4 z-10">
-              <span class="bg-[#00a896] text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5">
-                <ShieldCheck class="w-3.5 h-3.5" /> Verified Offer
-              </span>
+          {/* Left: Image & Gallery Container */}
+          <div class="lg:col-span-6 space-y-2.5">
+            <div class="relative min-h-[260px] sm:min-h-[340px] rounded-2xl bg-slate-900 overflow-hidden group shadow-md">
+              <img 
+                id="classified-main-img"
+                src={classified.img} 
+                alt={classified.title}
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-95"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-transparent to-black/30 pointer-events-none"></div>
+              
+              <div class="absolute top-4 left-4 z-10">
+                <span class="bg-[#00a896] text-white text-[11px] font-extrabold px-3 py-1 rounded-full shadow-lg flex items-center gap-1.5">
+                  <ShieldCheck class="w-3.5 h-3.5" /> Verified Offer
+                </span>
+              </div>
+
+              <div class="absolute bottom-4 left-4 right-4 text-white z-10 flex items-center justify-between gap-2">
+                {displayLocation ? (
+                  <span class="text-[11px] font-bold text-slate-200 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-xl border border-white/20">
+                    📍 {displayLocation}
+                  </span>
+                ) : (
+                  <span></span>
+                )}
+                <span class="text-[11px] font-semibold text-slate-300 bg-slate-900/70 backdrop-blur-md px-2.5 py-1 rounded-xl border border-white/10">
+                  {classified.time}
+                </span>
+              </div>
             </div>
 
-            <div class="absolute bottom-4 left-4 right-4 text-white z-10 flex items-center justify-between">
-              <span class="text-[11px] font-bold text-slate-200 bg-slate-900/80 backdrop-blur-md px-3 py-1 rounded-xl border border-white/20">
-                📍 {classified.location}
-              </span>
-              <span class="text-[11px] font-semibold text-slate-300">
-                {classified.time}
-              </span>
-            </div>
+            {galleryImages.length > 1 && (
+              <div class="flex items-center gap-2 overflow-x-auto pb-1">
+                {galleryImages.map((thumb, idx) => (
+                  <button
+                    type="button"
+                    data-thumb-src={thumb}
+                    class={`classified-thumb-btn relative w-16 h-12 rounded-xl overflow-hidden border-2 shrink-0 transition-all cursor-pointer ${idx === 0 ? 'border-[#00a896] ring-2 ring-[#00a896]/25' : 'border-slate-200 hover:border-slate-400 opacity-80 hover:opacity-100'}`}
+                  >
+                    <img src={thumb} alt={`${classified.title} photo ${idx + 1}`} class="w-full h-full object-cover" />
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Right: Info & Contact Action Buttons */}
@@ -270,9 +321,11 @@ const classified = Astro.props?.classified || dbClassified || allClassifieds.fin
                   <span class="inline-flex items-center gap-1.5 bg-teal-50 border border-teal-200 text-[#00a896] text-xs font-extrabold px-3 py-1 rounded-full">
                     <Tag class="w-3.5 h-3.5" /> {classified.category}
                   </span>
-                  <span class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-extrabold px-3 py-1 rounded-full">
-                    {classified.flag} {classified.country}
-                  </span>
+                  {displayCountry && (
+                    <span class="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-extrabold px-3 py-1 rounded-full">
+                      {classified.flag} {displayCountry}
+                    </span>
+                  )}
                 </div>
                 <span class="text-xs sm:text-sm font-black text-emerald-700 bg-emerald-50 px-3.5 py-1 rounded-xl border border-emerald-200 shadow-2xs">
                   {classified.price}
@@ -280,7 +333,7 @@ const classified = Astro.props?.classified || dbClassified || allClassifieds.fin
               </div>
 
               <h1 class="text-xl sm:text-2xl font-bold text-slate-900 leading-tight">
-                {classified.title}
+                {formatted.formattedTitle || classified.title}
               </h1>
 
               {/* Poster Info Badge */}
@@ -302,9 +355,61 @@ const classified = Astro.props?.classified || dbClassified || allClassifieds.fin
                 </span>
               </div>
 
-              <p class="text-xs text-slate-600 font-medium leading-relaxed">
-                {classified.description}
-              </p>
+              <div id="classified-formatted-desc" class="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4 space-y-3 text-slate-700">
+                {formatted.lead && (
+                  <p class="text-[13px] sm:text-sm font-semibold text-slate-800 leading-relaxed">
+                    {formatted.lead}
+                  </p>
+                )}
+
+                {formatted.details.length > 0 && (
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {formatted.details.map((item) => (
+                      <div class="bg-white border border-slate-200/80 rounded-xl px-3 py-2">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-[#00a896]">
+                          {item.label}
+                        </div>
+                        <div class="text-xs font-bold text-slate-900 mt-0.5 leading-snug">
+                          {item.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {formatted.highlights.length > 0 && (
+                  <div class="space-y-1.5 pt-0.5">
+                    <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                      <Calendar class="w-3.5 h-3.5 text-[#00a896]" />
+                      <span>{formatted.highlightsHeading}</span>
+                    </p>
+                    <ul class="space-y-1.5">
+                      {formatted.highlights.map((bullet) => (
+                        <li class="flex items-start gap-2 text-xs text-slate-700 font-medium leading-relaxed">
+                          <CheckCircle2 class="w-3.5 h-3.5 text-[#00a896] shrink-0 mt-0.5" />
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {formatted.paragraphs.length > 0 && (
+                  <div class="space-y-2">
+                    {formatted.paragraphs.map((para) => (
+                      <p class="text-xs text-slate-600 font-medium leading-relaxed">
+                        {para}
+                      </p>
+                    ))}
+                  </div>
+                )}
+
+                {!formatted.lead && formatted.details.length === 0 && formatted.highlights.length === 0 && formatted.paragraphs.length === 0 && (
+                  <p class="text-xs text-slate-600 font-medium leading-relaxed whitespace-pre-line">
+                    {classified.description}
+                  </p>
+                )}
+              </div>
             </div>
 
             {/* Quick Action Buttons */}
@@ -355,24 +460,38 @@ const classified = Astro.props?.classified || dbClassified || allClassifieds.fin
     });
   }
 
-  // Hydrate with newly published classified ad details if dynamic id
+  // Switch gallery image when clicking thumbnail
+  const mainImg = document.getElementById('classified-main-img') as HTMLImageElement | null;
+  document.querySelectorAll('.classified-thumb-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextSrc = btn.getAttribute('data-thumb-src');
+      if (mainImg && nextSrc) {
+        mainImg.src = nextSrc;
+        document.querySelectorAll('.classified-thumb-btn').forEach((b) => {
+          b.classList.remove('border-[#00a896]', 'ring-2', 'ring-[#00a896]/25');
+          b.classList.add('border-slate-200', 'opacity-80');
+        });
+        btn.classList.remove('border-slate-200', 'opacity-80');
+        btn.classList.add('border-[#00a896]', 'ring-2', 'ring-[#00a896]/25');
+      }
+    });
+  });
+
+  // Hydrate with newly published classified ad details if dynamic id matches local cache
   try {
     const currentId = window.location.pathname.split('/').filter(Boolean).pop();
     const stored = localStorage.getItem('active_classified_ads');
     if (stored && currentId) {
       const ads = JSON.parse(stored);
-      const match = ads.find((a: any) => a.id === currentId);
+      const match = ads.find((a: any) => String(a.id) === String(currentId));
       if (match) {
         const titleEl = document.querySelector('h1');
         if (titleEl && match.title) titleEl.textContent = match.title;
 
-        const imgEl = document.querySelector('#classified-modal-backdrop img[alt]') as HTMLImageElement;
+        const imgEl = document.getElementById('classified-main-img') as HTMLImageElement | null;
         if (imgEl && (match.cover_photo || (match.images && match.images[0]))) {
           imgEl.src = match.cover_photo || match.images[0];
         }
-
-        const descEl = document.querySelector('.leading-relaxed');
-        if (descEl && match.description) descEl.textContent = match.description;
 
         const posterEl = document.querySelector('h3.text-slate-900');
         if (posterEl && match.company) posterEl.textContent = match.company;

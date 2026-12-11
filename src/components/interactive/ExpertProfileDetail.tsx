@@ -5,13 +5,14 @@ import {
   ChevronDown, ExternalLink, MessageSquare, ArrowRight,
   Share2, Bookmark, Check, Calendar, Headphones,
   Sparkles, FileText, AlertCircle, MessageCircle,
-  Zap, Briefcase, Crown, Quote, BadgeCheck, Images
+  Zap, Briefcase, Crown, Quote, BadgeCheck, Images, ThumbsUp
 } from 'lucide-react';
 import { RequestQuoteModal } from './RequestQuoteModal';
 import { ReviewRatingModal } from './ReviewRatingModal';
 import { DisputeReportModal } from './DisputeReportModal';
 import { PaymentCheckoutModal } from './PaymentCheckoutModal';
 import { getCountryCodeByName } from '../../data/countries';
+import { computeRecommendationPercent, getNumericExpertId } from '../../lib/recommendations';
 
 export interface ExpertProfileDetailProps {
   expert: {
@@ -30,6 +31,8 @@ export interface ExpertProfileDetailProps {
     countries?: string[];
     rating?: number;
     reviews?: number;
+    recommendCount?: number;
+    recommendationPercent?: number;
     reviewsList?: any[];
     clientsCount?: number;
     classifieds?: any[];
@@ -91,11 +94,77 @@ export function ExpertProfileDetail({
     return [];
   });
 
-  const numericExpertId = useMemo(() => {
-    if (typeof expert.id === 'number') return expert.id;
-    const match = String(expert.id).replace(/\D/g, '');
-    return match ? parseInt(match, 10) : 0;
-  }, [expert.id]);
+  const numericExpertId = useMemo(() => getNumericExpertId(expert.id), [expert.id]);
+
+  const [recommendCount, setRecommendCount] = useState<number>(() => Number(expert.recommendCount) || 0);
+  const [recommendationPercent, setRecommendationPercent] = useState<number>(() => {
+    if (typeof expert.recommendationPercent === 'number') return expert.recommendationPercent;
+    return computeRecommendationPercent(Number(expert.recommendCount) || 0, 0);
+  });
+  const [hasRecommended, setHasRecommended] = useState(false);
+  const [recommendLoading, setRecommendLoading] = useState(false);
+
+  const getTravellerIdentityPayload = () => {
+    if (typeof window === 'undefined') return { visitorId: '', travellerEmail: '' };
+    let travellerEmail = '';
+    try {
+      const seekerRaw = localStorage.getItem('seekerUser') || localStorage.getItem('userProfile') || localStorage.getItem('user');
+      if (seekerRaw) {
+        const parsed = JSON.parse(seekerRaw);
+        if (parsed?.email) travellerEmail = String(parsed.email).trim().toLowerCase();
+      }
+    } catch {}
+    let visitorId = localStorage.getItem('az_visitor_id') || '';
+    if (!visitorId) {
+      visitorId = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem('az_visitor_id', visitorId);
+    }
+    return { visitorId, travellerEmail };
+  };
+
+  useEffect(() => {
+    if (!numericExpertId) return;
+    const { visitorId, travellerEmail } = getTravellerIdentityPayload();
+    const qs = new URLSearchParams({ expertId: String(numericExpertId) });
+    if (visitorId) qs.set('visitorId', visitorId);
+    if (travellerEmail) qs.set('email', travellerEmail);
+
+    fetch(`/api/experts/recommend?${qs.toString()}`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.status === 'success') {
+          setRecommendCount(Number(data.recommendCount) || 0);
+          setRecommendationPercent(Number(data.recommendationPercent) || 0);
+          setHasRecommended(Boolean(data.hasRecommended));
+        }
+      })
+      .catch(() => {});
+  }, [numericExpertId]);
+
+  const handleToggleRecommend = async () => {
+    if (!numericExpertId || recommendLoading) return;
+    setRecommendLoading(true);
+    try {
+      const { visitorId, travellerEmail } = getTravellerIdentityPayload();
+      const res = await fetch('/api/experts/recommend', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          expertId: numericExpertId,
+          visitorId,
+          travellerEmail
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data?.status === 'success') {
+        setRecommendCount(Number(data.recommendCount) || 0);
+        setRecommendationPercent(Number(data.recommendationPercent) || 0);
+        setHasRecommended(Boolean(data.hasRecommended));
+      }
+    } finally {
+      setRecommendLoading(false);
+    }
+  };
 
   useEffect(() => {
     if (numericExpertId > 0 && (!reviewsList || reviewsList.length === 0)) {
@@ -458,30 +527,67 @@ export function ExpertProfileDetail({
                 {displayRole}
               </p>
 
-              {/* Star Rating Row */}
-              <div className="flex items-center gap-2 flex-wrap">
-                <div className="flex items-center gap-0.5 text-amber-400">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star
-                      key={s}
-                      className={`w-4 h-4 ${
-                        reviewCount > 0 && s <= Math.round(Number(ratingVal) || 5)
-                          ? 'fill-amber-400 text-amber-400'
-                          : 'text-slate-300'
-                      }`}
-                    />
-                  ))}
+              {/* Star Rating & Traveller Recommend Button Row */}
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <div className="flex items-center gap-0.5 text-amber-400">
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <Star
+                        key={s}
+                        className={`w-4 h-4 ${
+                          reviewCount > 0 && s <= Math.round(Number(ratingVal) || 5)
+                            ? 'fill-amber-400 text-amber-400'
+                            : 'text-slate-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-sm font-black text-[#1b1233]">
+                    {ratingVal}
+                  </span>
+                  <span className="text-xs font-semibold text-[#675f80]">
+                    ({reviewCount} {reviewCount === 1 ? 'Review' : 'Reviews'})
+                  </span>
                 </div>
-                <span className="text-sm font-black text-[#1b1233]">
-                  {ratingVal}
-                </span>
-                <span className="text-xs font-semibold text-[#675f80]">
-                  ({reviewCount} {reviewCount === 1 ? 'Review' : 'Reviews'})
-                </span>
+
+                {numericExpertId > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleToggleRecommend}
+                    disabled={recommendLoading}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer active:scale-95 ${
+                      hasRecommended
+                        ? 'bg-[#00a896] text-white border-[#00a896] shadow-sm'
+                        : 'bg-white/95 text-[#1b1233] border-[#dccaf7] hover:border-[#00a896] hover:text-[#008f80] shadow-2xs'
+                    }`}
+                  >
+                    <ThumbsUp className={`w-3.5 h-3.5 ${hasRecommended ? 'fill-white' : ''}`} />
+                    <span>{hasRecommended ? 'Recommended' : 'Recommend'}</span>
+                    <span className={`px-1.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                      hasRecommended ? 'bg-white/20 text-white' : 'bg-emerald-50 text-emerald-700'
+                    }`}>
+                      {recommendationPercent}%
+                    </span>
+                  </button>
+                )}
               </div>
 
-              {/* 4-Metric Inline Row */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 pt-2 max-w-2xl">
+              {/* 5-Metric Inline Row */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 pt-2 max-w-4xl">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200/90 text-emerald-600 flex items-center justify-center shrink-0">
+                    <ThumbsUp className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-tight">
+                      {recommendationPercent}%
+                    </div>
+                    <div className="text-[11px] font-medium text-[#675f80] truncate">
+                      Recommended ({recommendCount})
+                    </div>
+                  </div>
+                </div>
+
                 <div className="flex items-center gap-2.5">
                   <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
                     <Users className="w-4 h-4" />
@@ -513,19 +619,19 @@ export function ExpertProfileDetail({
                     <Briefcase className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-tight truncate">
+                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-tight">
                       {experienceText}
                     </div>
                     <div className="text-[11px] font-medium text-[#675f80] truncate">Experience</div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex items-center gap-2.5 col-span-2 sm:col-span-1">
                   <div className="w-8 h-8 rounded-xl bg-[#e2f7ee] border border-[#00b070]/30 text-[#008f5a] flex items-center justify-center shrink-0">
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-tight truncate">
+                    <div className="text-xs sm:text-sm font-extrabold text-[#1b1233] leading-snug">
                       {displayLocation}
                     </div>
                     <div className="text-[11px] font-medium text-[#675f80] truncate">Location</div>

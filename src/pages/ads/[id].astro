@@ -1,6 +1,7 @@
 ---
 export const prerender = false;
 import Layout from '../../layouts/Layout.astro';
+import { formatClassifiedContent } from '../../lib/formatClassified';
 import { 
   Sparkles, ShieldCheck, CheckCircle2, Star, ArrowRight, ArrowLeft, 
   MessageSquare, Phone, Mail, Award, Clock, Users, Globe, BookOpen, Check
@@ -183,9 +184,48 @@ const ad = Astro.props?.ad || ads.find(a => a.id === id) || ads[0];
         <div class="lg:col-span-8 space-y-6">
           <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-md space-y-4">
             <h2 class="text-xl font-extrabold text-slate-900">Offer Overview</h2>
-            <p class="text-sm text-slate-700 leading-relaxed font-medium">
-              {ad.description}
-            </p>
+            {(() => {
+              const formattedAd = formatClassifiedContent(ad.description || '', ad.title || '');
+              return (
+                <div class="space-y-3">
+                  {formattedAd.lead && (
+                    <p class="text-sm text-slate-800 leading-relaxed font-semibold">
+                      {formattedAd.lead}
+                    </p>
+                  )}
+                  {formattedAd.details.length > 0 && (
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {formattedAd.details.map((item) => (
+                        <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+                          <div class="text-[11px] font-bold uppercase tracking-wider text-[#00a896]">{item.label}</div>
+                          <div class="text-sm font-bold text-slate-900 mt-0.5">{item.value}</div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {formattedAd.highlights.length > 0 && (
+                    <ul class="space-y-2 pt-1">
+                      {formattedAd.highlights.map((bullet) => (
+                        <li class="flex items-start gap-2.5 text-sm text-slate-700 font-medium leading-relaxed">
+                          <CheckCircle2 class="w-4 h-4 text-[#00a896] shrink-0 mt-0.5" />
+                          <span>{bullet}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {formattedAd.paragraphs.map((para) => (
+                    <p class="text-sm text-slate-700 leading-relaxed font-medium">
+                      {para}
+                    </p>
+                  ))}
+                  {!formattedAd.lead && formattedAd.details.length === 0 && formattedAd.highlights.length === 0 && formattedAd.paragraphs.length === 0 && (
+                    <p class="text-sm text-slate-700 leading-relaxed font-medium">
+                      {ad.description}
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
           </div>
 
           <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-md space-y-4">

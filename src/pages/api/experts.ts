@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { runMigrations, getReadPool } from '../../backend/db';
 import { cacheGet, cacheSet } from '../../backend/redis';
+import { computeRecommendationPercent } from '../../lib/recommendations';
 
 export const prerender = false;
 
@@ -138,9 +139,16 @@ export const GET: APIRoute = async ({ url }) => {
         e.claim_status,
         e.created_at,
         COUNT(r.id)::int AS reviews_count,
-        COALESCE(ROUND(AVG(r.rating)::numeric, 1), 0.0) AS avg_rating
+        COALESCE(ROUND(AVG(r.rating)::numeric, 1), 0.0) AS avg_rating,
+        COUNT(CASE WHEN r.rating <= 2 THEN 1 END)::int AS low_rating_count,
+        COALESCE(MAX(rec.rec_count), 0)::int AS recommend_count
       FROM experts e
       LEFT JOIN reviews r ON r.expert_id = e.id
+      LEFT JOIN (
+        SELECT expert_id, COUNT(*)::int AS rec_count
+        FROM expert_recommendations
+        GROUP BY expert_id
+      ) rec ON rec.expert_id = e.id
       ${where ? where.replace(/\b(advisor_type|expertise_tags|countries_expertise|office_address|city|state|country|email|contact_number|service_category|about_me)\b/g, 'e.$1') : ''}
       GROUP BY e.id
       ORDER BY e.created_at DESC
@@ -212,6 +220,11 @@ export const GET: APIRoute = async ({ url }) => {
         image: (row.profile_photo && !row.profile_photo.includes('unsplash.com')) ? row.profile_photo : '',
         rating: row.reviews_count > 0 ? Number(row.avg_rating) : 0,
         reviews: Number(row.reviews_count) || 0,
+        recommendCount: Number(row.recommend_count) || 0,
+        recommendationPercent: computeRecommendationPercent(
+          Number(row.recommend_count) || 0,
+          Number(row.low_rating_count) || 0
+        ),
         isVerified: row.is_verified === true || row.verification_status === 'active',
         isGoogleVerified: row.is_google_verified === true,
         isClaimed: row.is_claimed === true,

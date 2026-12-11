@@ -15,6 +15,7 @@ export const POST: APIRoute = async ({ request }) => {
       company,
       category,
       cover_photo,
+      images,
       description,
       expert_email,
       country,
@@ -53,11 +54,17 @@ export const POST: APIRoute = async ({ request }) => {
     await runMigrations();
     const pool = getPool();
 
+    const normalizedImages = Array.isArray(images)
+      ? images.map((s: any) => String(s || '').trim()).filter(Boolean).slice(0, 5)
+      : (cover_photo && String(cover_photo).trim() ? [String(cover_photo).trim()] : []);
+    const primaryCover = (cover_photo && String(cover_photo).trim()) || normalizedImages[0] || '';
+
     const params = [
       title,
       company || 'Verified Immigration Agency',
       category,
-      cover_photo || '',
+      primaryCover,
+      JSON.stringify(normalizedImages),
       description,
       country || '',
       price || 'FREE',
@@ -70,17 +77,17 @@ export const POST: APIRoute = async ({ request }) => {
     const result = resolvedEmail
       ? await pool.query(
           `UPDATE ads
-           SET title = $1, company = $2, category = $3, cover_photo = $4, description = $5,
-               country = $6, price = $7, ad_type = $8, contact_phone = $9, hashtags = $10
-           WHERE id = $11 AND (LOWER(expert_email) = LOWER($12) OR expert_email IS NULL OR expert_email = '')
+           SET title = $1, company = $2, category = $3, cover_photo = $4, images = $5, description = $6,
+               country = $7, price = $8, ad_type = $9, contact_phone = $10, hashtags = $11
+           WHERE id = $12 AND (LOWER(expert_email) = LOWER($13) OR expert_email IS NULL OR expert_email = '')
            RETURNING *;`,
           [...params, resolvedEmail]
         )
       : await pool.query(
           `UPDATE ads
-           SET title = $1, company = $2, category = $3, cover_photo = $4, description = $5,
-               country = $6, price = $7, ad_type = $8, contact_phone = $9, hashtags = $10
-           WHERE id = $11
+           SET title = $1, company = $2, category = $3, cover_photo = $4, images = $5, description = $6,
+               country = $7, price = $8, ad_type = $9, contact_phone = $10, hashtags = $11
+           WHERE id = $12
            RETURNING *;`,
           params
         );

@@ -769,6 +769,19 @@ export function ConsultantDashboard() {
                 if (Array.isArray(arr)) parsedTags = arr;
             } catch {}
         }
+        let parsedImages: string[] = [];
+        if (Array.isArray(a?.images)) {
+            parsedImages = a.images.map((s: any) => String(s || "").trim()).filter(Boolean);
+        } else if (typeof a?.images === "string" && a.images.trim()) {
+            try {
+                const arr = JSON.parse(a.images);
+                if (Array.isArray(arr)) parsedImages = arr.map((s: any) => String(s || "").trim()).filter(Boolean);
+            } catch {}
+        }
+        const coverPhoto = String(a?.cover_photo || parsedImages[0] || "").trim();
+        if (coverPhoto && !parsedImages.includes(coverPhoto)) {
+            parsedImages.unshift(coverPhoto);
+        }
         return {
             id: String(a.id),
             title: a.title || "Classified Offer",
@@ -776,7 +789,8 @@ export function ConsultantDashboard() {
             price: a.price || "FREE",
             type: a.ad_type || a.type || "free",
             country: a.country || "",
-            cover_photo: a.cover_photo || (Array.isArray(a.images) ? a.images[0] : "") || "",
+            cover_photo: coverPhoto,
+            images: parsedImages,
             description: a.description || "",
             hashtags: parsedTags,
             contact_phone: a.contact_phone || a.contactPhone || "",

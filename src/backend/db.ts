@@ -473,6 +473,7 @@ export async function runMigrations() {
   await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS ad_type VARCHAR(50) DEFAULT 'free';`);
   await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(100);`);
   await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS hashtags JSONB;`);
+  await p.query(`ALTER TABLE ads ADD COLUMN IF NOT EXISTS images TEXT;`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_ads_category ON ads (category);`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_ads_expert_email ON ads (expert_email);`);
   await p.query(`DELETE FROM ads WHERE title = '7-Day Spanish Fiesta Tour: Madrid & Barcelona (Schengen Visa Included)' AND LOWER(expert_email) = 'contact.accelerate10x@gmail.com';`);
@@ -602,6 +603,19 @@ export async function runMigrations() {
   `);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_reviews_expert_id ON reviews (expert_id);`);
   await p.query(`CREATE INDEX IF NOT EXISTS idx_reviews_seeker_email ON reviews (seeker_email);`);
+
+  // 15b. Traveller Recommendations Table
+  await p.query(`
+    CREATE TABLE IF NOT EXISTS expert_recommendations (
+      id SERIAL PRIMARY KEY,
+      expert_id INTEGER NOT NULL,
+      traveller_identifier VARCHAR(255) NOT NULL,
+      traveller_email VARCHAR(255),
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(expert_id, traveller_identifier)
+    );
+  `);
+  await p.query(`CREATE INDEX IF NOT EXISTS idx_expert_recs_expert_id ON expert_recommendations (expert_id);`);
 
   // 16. Dispute & Fraud Reports Table
   await p.query(`

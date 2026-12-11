@@ -244,6 +244,10 @@ export function FindExpertsPortal() {
     };
 
     const handleExpertCardClick = (expertObj: any) => {
+        if (typeof window !== "undefined" && expertObj?.id) {
+            window.location.href = `/expert/${expertObj.id}`;
+            return;
+        }
         setSelectedProfileExpert(expertObj);
     };
 
@@ -1537,25 +1541,32 @@ export function FindExpertsPortal() {
                                             className="md:w-64 flex flex-col justify-between items-start md:items-end border-t md:border-t-0 md:border-l border-slate-100 pt-4 md:pt-0 md:pl-6 shrink-0"
                                             onClick={(evt) => evt.stopPropagation()}
                                         >
-                                            {/* Rating Pill */}
-                                            <button
-                                                type="button"
-                                                onClick={() => {
-                                                    if (!isUserLoggedIn()) {
-                                                        window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
-                                                        return;
-                                                    }
-                                                    setReviewExpert(e);
-                                                    setReviewModalOpen(true);
-                                                }}
-                                                className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-sm font-bold border border-amber-200 hover:bg-amber-100/70 transition cursor-pointer"
-                                            >
-                                                <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
-                                                <span>{reviewCount > 0 ? ratingVal.toFixed(1) : 'New'}</span>
-                                                <span className="text-xs font-normal text-amber-600">
-                                                    ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
-                                                </span>
-                                            </button>
+                                            {/* Rating & Recommendation Pills */}
+                                            <div className="flex flex-col items-start md:items-end gap-1.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        if (!isUserLoggedIn()) {
+                                                            window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+                                                            return;
+                                                        }
+                                                        setReviewExpert(e);
+                                                        setReviewModalOpen(true);
+                                                    }}
+                                                    className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 px-3 py-1 rounded-full text-sm font-bold border border-amber-200 hover:bg-amber-100/70 transition cursor-pointer"
+                                                >
+                                                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
+                                                    <span>{reviewCount > 0 ? ratingVal.toFixed(1) : 'New'}</span>
+                                                    <span className="text-xs font-normal text-amber-600">
+                                                        ({reviewCount} {reviewCount === 1 ? 'review' : 'reviews'})
+                                                    </span>
+                                                </button>
+                                                {(Number(e.recommendationPercent) > 0 || Number(e.recommendCount) > 0) && (
+                                                    <span className="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-emerald-200">
+                                                        {Number(e.recommendationPercent) || 0}% Recommended
+                                                    </span>
+                                                )}
+                                            </div>
 
                                             {/* Actions */}
                                             <div className="flex flex-col w-full gap-2 mt-4">
