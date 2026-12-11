@@ -1,7 +1,7 @@
 ---
 // src/pages/index.astro
 import { ALL_COUNTRIES } from '../data/countries';
-import { getPool } from '../backend/db';
+import { getPool, runMigrations } from '../backend/db';
 
 const PRIORITY_DEST_COUNTRIES = [
   { name: 'Canada', code: 'ca' },
@@ -119,13 +119,22 @@ try {
 let liveAds: any[] = [];
 try {
   const pool = getPool();
-  const { rows: adRows } = await pool.query(
-    `SELECT id, title, company, category, country, price, cover_photo, images, description
+  const adsSql = `SELECT id, title, company, category, country, price, cover_photo, images, description
      FROM ads
      WHERE status IS NULL OR status != 'deleted'
      ORDER BY id DESC
-     LIMIT 20`
-  );
+     LIMIT 20`;
+  let adRows: any[] = [];
+  try {
+    ({ rows: adRows } = await pool.query(adsSql));
+  } catch (adErr: any) {
+    if (adErr?.code === '42703' || adErr?.code === '42P01') {
+      await runMigrations();
+      ({ rows: adRows } = await pool.query(adsSql));
+    } else {
+      throw adErr;
+    }
+  }
   liveAds = adRows.map((row: any) => {
     const titleLower = `${row.title || ''} ${row.description || ''}`.toLowerCase();
     const catLower = (row.category || '').toLowerCase();

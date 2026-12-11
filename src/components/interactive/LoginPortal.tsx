@@ -215,11 +215,11 @@ function LoginPortalContent() {
     };
 
     return (
-        <div className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-3.5 py-2.5 sm:py-4 az-auth-crisp">
-            <div className="w-full max-w-[420px]">
+        <div className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 py-5 sm:py-8 az-auth-crisp">
+            <div className="w-full max-w-[430px]">
             
                 {/* Top Back & Trust Pill Bar */}
-                <div className="w-full flex items-center justify-between mb-2 px-0.5 gap-2">
+                <div className="w-full flex items-center justify-between mb-3 px-0.5 gap-2">
                     <a 
                         href="/" 
                         className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#1b1233] bg-white hover:bg-[#f7f2fe] transition-colors px-3 py-1.5 rounded-full border border-[#dccaf7] shadow-xs shrink-0"
@@ -238,7 +238,7 @@ function LoginPortalContent() {
                 {/* Main Landing-Style Solid White Card */}
                 <div 
                     style={{ backgroundColor: '#ffffff' }}
-                    className="bg-white rounded-[28px] px-5 py-4 sm:px-6 sm:py-4 w-full shadow-[0_20px_50px_-16px_rgba(67,15,122,0.16),0_4px_12px_rgba(0,0,0,0.03)] border-[1.5px] border-[#430f7a]/15 space-y-2.5 text-[#1b1233] relative"
+                    className="bg-white rounded-[28px] px-6 py-7 sm:px-8 sm:py-9 w-full min-h-[470px] flex flex-col justify-center shadow-[0_20px_50px_-16px_rgba(67,15,122,0.16),0_4px_12px_rgba(0,0,0,0.03)] border-[1.5px] border-[#430f7a]/15 space-y-4 text-[#1b1233] relative"
                 >
                     
                     {/* Google Connecting Overlay */}
@@ -272,13 +272,13 @@ function LoginPortalContent() {
                     {/* Centered Logo */}
                     <div className="flex justify-center">
                         <a href="/" className="inline-block">
-                            <img src="/logo.png?v=24" alt="Abroad Zen Logo" className="h-7 w-auto max-h-[30px] object-contain mx-auto" />
+                            <img src="/logo.png?v=24" alt="Abroad Zen Logo" className="h-8 w-auto max-h-[34px] object-contain mx-auto" />
                         </a>
                     </div>
 
                     {/* Title & Step Bar (Landing Page Typography) */}
-                    <div className="text-center space-y-1">
-                        <h1 className="text-[20px] sm:text-[22px] leading-7 font-extrabold text-[#1b1233]">
+                    <div className="text-center space-y-1.5">
+                        <h1 className="text-[22px] sm:text-[24px] leading-8 font-extrabold text-[#1b1233]">
                             Sign in to <span className="az-serif-accent text-[#581db5]">Abroad Zen</span>
                         </h1>
                         <div className="flex items-center justify-center gap-1.5">
@@ -303,9 +303,9 @@ function LoginPortalContent() {
 
                     {/* Step 0: Email Input */}
                     {loginStep === 0 ? (
-                        <form onSubmit={handleNextStep} className="space-y-2.5">
+                        <form onSubmit={handleNextStep} className="space-y-3.5">
                             <div>
-                                <label className="block text-xs font-bold text-[#1b1233] mb-1">
+                                <label className="block text-xs font-bold text-[#1b1233] mb-1.5">
                                     Email address
                                 </label>
                                 <div className="relative">
@@ -330,14 +330,14 @@ function LoginPortalContent() {
                                             }
                                         }}
                                         placeholder="john@example.com"
-                                        className="w-full h-[38px] py-2 pl-10 pr-3.5 rounded-xl border border-[#dccaf7] bg-white text-[#1b1233] placeholder:text-[#675f80]/70 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#581db5]/15 focus:border-[#581db5] transition-all"
+                                        className="w-full h-[44px] py-2.5 pl-10 pr-3.5 rounded-xl border border-[#dccaf7] bg-white text-[#1b1233] placeholder:text-[#675f80]/70 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#581db5]/15 focus:border-[#581db5] transition-all"
                                     />
                                 </div>
                             </div>
 
                             <button
                                 type="submit"
-                                className="w-full h-[38px] py-2 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#7b2ce0] text-white font-bold rounded-full text-sm transition-all cursor-pointer shadow-[0_8px_20px_-6px_rgba(88,29,181,0.5)] active:scale-[0.99] flex items-center justify-center gap-2 group"
+                                className="w-full h-[44px] py-2.5 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#7b2ce0] text-white font-bold rounded-full text-sm transition-all cursor-pointer shadow-[0_8px_20px_-6px_rgba(88,29,181,0.5)] active:scale-[0.99] flex items-center justify-center gap-2 group"
                             >
                                 <span>Continue</span>
                                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
@@ -347,13 +347,13 @@ function LoginPortalContent() {
                                 <button
                                     type="button"
                                     onClick={() => setShowForgotEmail(true)}
-                                    className="font-bold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                    className="text-xs font-bold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                 >
                                     Forgot Email?
                                 </button>
                                 <a
                                     href={`/forgot-password${email ? `?email=${encodeURIComponent(email)}` : ''}`}
-                                    className="font-bold text-[#430f7a] hover:text-[#6b34b3] hover:underline"
+                                    className="text-xs font-bold text-[#430f7a] hover:text-[#6b34b3] hover:underline"
                                 >
                                     Forgot password?
                                 </a>
@@ -361,9 +361,9 @@ function LoginPortalContent() {
                         </form>
                     ) : (
                         /* Step 1: Password Input */
-                        <form onSubmit={handleEmailLogin} className="space-y-2.5">
+                        <form onSubmit={handleEmailLogin} className="space-y-3.5">
                             <div>
-                                <div className="flex items-center justify-between mb-1">
+                                <div className="flex items-center justify-between mb-1.5">
                                     <label className="block text-xs font-bold text-[#1b1233]">
                                         Password
                                     </label>
@@ -390,7 +390,7 @@ function LoginPortalContent() {
                                             passwordInputRef.current?.classList.remove("input-error");
                                         }}
                                         placeholder="Enter your password"
-                                        className="w-full h-[38px] py-2 pl-10 pr-10 rounded-xl border border-[#dccaf7] bg-white text-[#1b1233] placeholder:text-[#675f80]/70 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#581db5]/15 focus:border-[#581db5] transition-all"
+                                        className="w-full h-[44px] py-2.5 pl-10 pr-10 rounded-xl border border-[#dccaf7] bg-white text-[#1b1233] placeholder:text-[#675f80]/70 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#581db5]/15 focus:border-[#581db5] transition-all"
                                     />
                                     <button
                                         type="button"
@@ -405,13 +405,13 @@ function LoginPortalContent() {
                                     <button
                                         type="button"
                                         onClick={() => setShowForgotEmail(true)}
-                                        className="font-bold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                        className="text-xs font-bold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                     >
                                         Forgot Email?
                                     </button>
                                     <a
                                         href={`/forgot-password?email=${encodeURIComponent(email)}`}
-                                        className="font-bold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
+                                        className="text-xs font-bold text-[#430f7a] hover:text-[#6b34b3] hover:underline cursor-pointer"
                                     >
                                         Forgot password / OTP?
                                     </a>
@@ -421,7 +421,7 @@ function LoginPortalContent() {
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full h-[38px] py-2 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#7b2ce0] disabled:opacity-85 text-white font-bold rounded-full text-sm transition-all cursor-pointer shadow-[0_8px_20px_-6px_rgba(88,29,181,0.5)] active:scale-[0.99] flex items-center justify-center gap-2 group"
+                                className="w-full h-[44px] py-2.5 bg-gradient-to-r from-[#430f7a] via-[#581db5] to-[#6c22c3] hover:from-[#4f118c] hover:to-[#7b2ce0] disabled:opacity-85 text-white font-bold rounded-full text-sm transition-all cursor-pointer shadow-[0_8px_20px_-6px_rgba(88,29,181,0.5)] active:scale-[0.99] flex items-center justify-center gap-2 group"
                             >
                                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                                 <span>{loading ? "Signing in..." : "Sign in"}</span>
@@ -447,7 +447,7 @@ function LoginPortalContent() {
                         onTouchStart={() => import("../../lib/firebase").then(m => m.preloadFirebase?.()).catch(() => {})}
                         onFocus={() => import("../../lib/firebase").then(m => m.preloadFirebase?.()).catch(() => {})}
                         disabled={googleLoading}
-                        className={`w-full h-[38px] py-2 bg-white hover:bg-[#f7f2fe] text-[#1b1233] font-bold px-4 rounded-full border border-[#dccaf7] transition-all flex items-center justify-center gap-2.5 cursor-pointer shadow-2xs active:scale-[0.99] text-sm ${
+                        className={`w-full h-[44px] py-2.5 bg-white hover:bg-[#f7f2fe] text-[#1b1233] font-bold px-4 rounded-full border border-[#dccaf7] transition-all flex items-center justify-center gap-2.5 cursor-pointer shadow-2xs active:scale-[0.99] text-sm ${
                             googleLoading ? "opacity-90 cursor-wait pointer-events-none" : ""
                         }`}
                     >
@@ -467,20 +467,20 @@ function LoginPortalContent() {
                     </button>
 
                     {/* Bottom Registration Links */}
-                    <div className="pt-0.5 text-center space-y-1.5">
+                    <div className="pt-1 text-center space-y-2">
                         <p className="text-[11px] font-semibold text-[#675f80]">
                             Don&apos;t have an account yet?
                         </p>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-2 gap-2.5">
                             <a
                                 href={`/signup/traveller${referralCode ? `?ref=${encodeURIComponent(referralCode)}` : ''}`}
-                                className="h-9 py-1.5 bg-[#00b070] hover:bg-[#008f5a] text-white font-bold px-2 rounded-full text-xs transition-all shadow-xs flex items-center justify-center text-center cursor-pointer"
+                                className="h-10 py-2 bg-[#00b070] hover:bg-[#008f5a] text-white font-bold px-2 rounded-full text-xs transition-all shadow-xs flex items-center justify-center text-center cursor-pointer"
                             >
                                 Register as Traveller
                             </a>
                             <a
                                 href={`/signup/service-provider${referralCode ? `?ref=${encodeURIComponent(referralCode)}` : ''}`}
-                                className="h-9 py-1.5 bg-[#f7f2fe] hover:bg-[#eee3fc] text-[#430f7a] font-bold px-2 rounded-full text-xs border border-[#dccaf7] transition-all shadow-2xs flex items-center justify-center text-center cursor-pointer"
+                                className="h-10 py-2 bg-[#f7f2fe] hover:bg-[#eee3fc] text-[#430f7a] font-bold px-2 rounded-full text-xs border border-[#dccaf7] transition-all shadow-2xs flex items-center justify-center text-center cursor-pointer"
                             >
                                 Service Provider
                             </a>
@@ -490,7 +490,7 @@ function LoginPortalContent() {
                 </div>
 
                 {/* Sub-Card Landing Trust Strip */}
-                <div className="mt-2.5 flex items-center justify-center gap-2 sm:gap-3 text-[11px] font-semibold text-[#675f80] flex-wrap">
+                <div className="mt-3.5 flex items-center justify-center gap-2 sm:gap-3 text-[11px] font-semibold text-[#675f80] flex-wrap">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/85 border border-[#dccaf7]/80 text-[#430f7a]">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#00b070]"></span> 100% Milestone Escrow
                     </span>
