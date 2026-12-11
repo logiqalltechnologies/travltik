@@ -11,60 +11,53 @@ import { LoginPortal } from '../components/interactive/LoginPortal';
   hideFooter={true}
   hideWidgets={true}
 >
-  <!-- Executive Landing Page Background Canvas -->
-  <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none bg-[#fdfcff]" aria-hidden="true">
-    <!-- Ambient Gradients -->
-    <div class="absolute -top-32 -right-32 w-[600px] h-[600px] rounded-full bg-[#eee3fc]/80 blur-[90px]"></div>
-    <div class="absolute top-1/4 -left-40 w-[550px] h-[550px] rounded-full bg-[#e2f7ee]/80 blur-[85px]"></div>
-    <div class="absolute -bottom-24 right-1/4 w-[500px] h-[500px] rounded-full bg-[#dccaf7]/50 blur-[90px]"></div>
+  <!-- Right-edge window scrollbar visibility & crisp auth backdrop styling -->
+  <style is:inline>
+    html {
+      overflow-y: scroll !important;
+      scrollbar-gutter: stable;
+    }
+    html::-webkit-scrollbar {
+      width: 10px !important;
+    }
+    html::-webkit-scrollbar-track {
+      background: #e2e8f0 !important;
+    }
+    html::-webkit-scrollbar-thumb {
+      background: #64748b !important;
+      border-radius: 9999px !important;
+      border: 2px solid #e2e8f0 !important;
+    }
+    html::-webkit-scrollbar-thumb:hover {
+      background: #475569 !important;
+    }
+  </style>
 
-    <!-- Decorative Landing Preview Silhouettes -->
-    <div class="max-w-6xl mx-auto px-6 pt-12 opacity-35">
-      <div class="flex items-center justify-between mb-16">
-        <div class="flex items-center gap-3">
-          <img src="/logo.png?v=24" alt="Abroad Zen" class="h-9 w-auto" />
-        </div>
-        <div class="flex items-center gap-4 text-xs font-semibold text-slate-500">
-          <span class="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/80">● 218 Experts Online</span>
-          <span class="px-3.5 py-1.5 rounded-full bg-purple-50 text-purple-900 border border-purple-200/80">100% Escrow Protected</span>
-        </div>
-      </div>
-
-      <div class="text-center max-w-3xl mx-auto mb-10">
-        <h1 class="text-4xl sm:text-6xl font-black text-slate-900 font-sora tracking-tight leading-tight">
-          Move abroad. <span class="bg-gradient-to-r from-emerald-600 via-teal-600 to-purple-700 bg-clip-text text-transparent">Pay safely.</span>
-        </h1>
-        <p class="text-base text-slate-500 mt-4 max-w-xl mx-auto">
-          The global marketplace for visas, jobs, study and relocation, with licensed experts and escrow-protected payments.
-        </p>
-      </div>
-
-      <!-- Preview Cards Mockup Grid -->
-      <div class="grid grid-cols-3 gap-6 max-w-4xl mx-auto">
-        <div class="p-6 rounded-3xl bg-white/70 border border-slate-200/70 shadow-sm h-36"></div>
-        <div class="p-6 rounded-3xl bg-white/70 border border-slate-200/70 shadow-sm h-36"></div>
-        <div class="p-6 rounded-3xl bg-white/70 border border-slate-200/70 shadow-sm h-36"></div>
-      </div>
-    </div>
+  <!-- Fixed Executive Ambient Background Layer -->
+  <div class="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none bg-[#eef2f7]" aria-hidden="true">
+    <div class="absolute -top-36 -right-32 w-[560px] h-[560px] rounded-full bg-[#e9d8fd]/75 blur-[80px]"></div>
+    <div class="absolute top-1/3 -left-40 w-[520px] h-[520px] rounded-full bg-[#d1fae5]/70 blur-[80px]"></div>
+    <div class="absolute -bottom-24 right-1/4 w-[480px] h-[480px] rounded-full bg-[#ddd6fe]/60 blur-[80px]"></div>
+    <div class="absolute inset-0 bg-slate-900/45"></div>
   </div>
 
   <!-- Instant HTML Boot Loader (Removed by LoginPortal on mount) -->
-  <div id="az-login-boot-loader" class="fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
-    <div class="bg-white rounded-[32px] p-8 max-w-md w-[95vw] sm:w-full shadow-2xl border border-slate-200/90 flex flex-col items-center text-center space-y-5">
-      <img src="/logo.png?v=24" alt="Abroad Zen Logo" class="h-10 w-auto object-contain" />
+  <div id="az-login-boot-loader" class="fixed inset-0 z-40 bg-slate-900/50 flex items-center justify-center p-4 font-sans az-auth-crisp">
+    <div class="bg-white rounded-2xl p-6 max-w-[430px] w-full shadow-2xl border border-slate-200 flex flex-col items-center text-center space-y-4">
+      <img src="/logo.png?v=24" alt="Abroad Zen Logo" class="h-8 w-auto object-contain" />
       <div class="relative flex items-center justify-center">
-        <div class="w-12 h-12 rounded-full border-4 border-[#eee3fc] border-t-[#430f7a] animate-spin"></div>
+        <div class="w-10 h-10 rounded-full border-4 border-[#eee3fc] border-t-[#430f7a] animate-spin"></div>
       </div>
       <div class="space-y-1">
-        <h2 class="text-base font-extrabold text-slate-900 font-sora">Opening Secure Sign In</h2>
-        <p class="text-xs font-medium text-slate-500">Preparing encrypted authentication...</p>
+        <h2 class="text-base font-bold text-slate-950">Opening Secure Sign In</h2>
+        <p class="text-xs font-medium text-slate-600">Preparing encrypted authentication...</p>
       </div>
-      <div class="w-40 h-1.5 bg-[#f4effb] rounded-full overflow-hidden">
+      <div class="w-36 h-1.5 bg-[#f4effb] rounded-full overflow-hidden">
         <div class="h-full w-2/3 bg-gradient-to-r from-[#6b34b3] to-[#00b070] rounded-full animate-pulse"></div>
       </div>
     </div>
   </div>
 
-  <!-- Fixed Modal Card Overlay -->
+  <!-- Flow-Aligned Crisp Login Card -->
   <LoginPortal client:only="react" />
 </Layout>

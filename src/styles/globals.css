@@ -1646,3 +1646,24 @@ h3, h4 {
 .empty-state-fade {
   animation: emptyFadeIn 0.5s ease-out;
 }
+
+/* ── Crisp High-Contrast Auth Typography (ClearType-sharp on Windows & macOS) ── */
+.az-auth-crisp,
+.az-auth-crisp * {
+  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif !important;
+  -webkit-font-smoothing: auto !important;
+  -moz-osx-font-smoothing: auto !important;
+  text-rendering: geometricPrecision !important;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11" !important;
+}
+
+.az-auth-crisp h1,
+.az-auth-crisp h2 {
+  letter-spacing: -0.02em;
+  color: #09090b;
+}
+
+.az-auth-crisp input,
+.az-auth-crisp button {
+  letter-spacing: -0.005em;
+}
