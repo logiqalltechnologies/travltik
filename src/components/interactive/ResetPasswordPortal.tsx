@@ -64,24 +64,24 @@ export function ResetPasswordPortal() {
     };
 
     return (
-        <div className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-4 py-3 sm:py-5 az-auth-crisp">
-            <div className="w-full max-w-[430px]">
+        <div className="relative z-10 min-h-screen w-full flex flex-col items-center justify-center px-3.5 py-2.5 sm:py-4 az-auth-crisp">
+            <div className="w-full max-w-[420px]">
                 {/* Top Back Button & Escrow Pill */}
-                <div className="w-full flex items-center justify-between mb-2.5 px-0.5 gap-2">
-                    <a href="/login" className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 bg-white hover:bg-slate-50 transition-colors px-3.5 py-1.5 rounded-full border border-slate-200 shadow-sm shrink-0">
+                <div className="w-full flex items-center justify-between mb-2 px-0.5 gap-2">
+                    <a href="/login" className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-900 bg-white hover:bg-slate-50 transition-colors px-3 py-1 rounded-full border border-slate-200 shadow-sm shrink-0">
                         <ArrowLeft className="w-3.5 h-3.5 text-[#430f7a]" /> <span>Back to Login</span>
                     </a>
-                    <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-[#430f7a] text-xs font-semibold border border-[#dccaf7] shadow-sm shrink-0">
-                        <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_3px_rgba(0,176,112,0.18)]"></span> Escrow Secured
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white text-[#430f7a] text-[11px] font-semibold border border-[#dccaf7] shadow-sm shrink-0 whitespace-nowrap">
+                        <span className="w-2 h-2 rounded-full bg-[#00b070] shadow-[0_0_0_2px_rgba(0,176,112,0.18)]"></span> Escrow Secured
                     </span>
                 </div>
 
                 {/* Solid Crisp White Card */}
-                <div style={{ backgroundColor: '#ffffff' }} className="w-full bg-white border border-slate-200 rounded-2xl sm:rounded-3xl px-5 py-5 sm:px-7 sm:py-6 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.28)] text-center space-y-4">
+                <div style={{ backgroundColor: '#ffffff' }} className="w-full bg-white border border-slate-200 rounded-2xl sm:rounded-3xl px-5 py-4 sm:px-6 sm:py-5 shadow-[0_24px_60px_-15px_rgba(15,23,42,0.28)] text-center space-y-3">
                     {/* Centered Logo */}
                     <div className="flex justify-center">
                         <a href="/" className="inline-block">
-                            <img src="/logo.png?v=24" alt="Abroad Zen Logo" className="h-8 w-auto max-h-[36px] object-contain mx-auto" />
+                            <img src="/logo.png?v=24" alt="Abroad Zen Logo" className="h-7 w-auto max-h-[30px] object-contain mx-auto" />
                         </a>
                     </div>
 
@@ -134,7 +134,7 @@ export function ResetPasswordPortal() {
                                             placeholder="Enter new password"
                                             value={password}
                                             onChange={(e) => setPassword(e.target.value)}
-                                            className="w-full h-10 pl-10 pr-10 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 font-medium transition-all text-sm text-slate-950 placeholder:text-slate-400"
+                                            className="w-full h-[38px] py-2 pl-10 pr-10 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 font-medium transition-all text-sm text-slate-950 placeholder:text-slate-400"
                                         />
                                         <button
                                             type="button"
@@ -156,7 +156,7 @@ export function ResetPasswordPortal() {
                                             placeholder="Confirm new password"
                                             value={confirmPassword}
                                             onChange={(e) => setConfirmPassword(e.target.value)}
-                                            className="w-full h-10 pl-10 pr-10 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 font-medium transition-all text-sm text-slate-950 placeholder:text-slate-400"
+                                            className="w-full h-[38px] py-2 pl-10 pr-10 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-900 font-medium transition-all text-sm text-slate-950 placeholder:text-slate-400"
                                         />
                                         <button
                                             type="button"
@@ -178,7 +178,7 @@ export function ResetPasswordPortal() {
                             <button
                                 type="submit"
                                 disabled={loading || !!error}
-                                className="w-full h-10 bg-slate-950 hover:bg-slate-800 disabled:bg-slate-800 disabled:text-white text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
+                                className="w-full h-[38px] py-2 bg-slate-950 hover:bg-slate-800 disabled:bg-slate-800 disabled:text-white text-white font-semibold text-sm rounded-xl transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                             >
                                 {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                                 <span>{loading ? "Resetting password..." : "Confirm Password Reset"}</span>
