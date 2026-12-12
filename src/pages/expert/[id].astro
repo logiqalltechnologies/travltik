@@ -220,8 +220,31 @@ if (!expert) {
   };
 }
 
-// Related experts (other dummy/sample experts)
-const related = dummyExperts.filter(e => e.id !== expert.id).slice(0, 4);
+// Related verified providers from database
+let related: any[] = [];
+try {
+  const pool = getReadPool();
+  const relNumericId = String(expert.id || '').replace(/^db_/, '').trim();
+  const relRes = await pool.query(
+    `SELECT id, business_name, full_name, advisor_type, city, country, is_verified, verification_status, profile_photo
+     FROM experts
+     WHERE ($1 = '' OR CAST(id AS TEXT) != $1)
+       AND COALESCE(email, '') NOT ILIKE '%@testdomain.com'
+       AND COALESCE(email, '') NOT ILIKE '%@example.com'
+     ORDER BY is_verified DESC, created_at DESC
+     LIMIT 4`,
+    [/^\d+$/.test(relNumericId) ? relNumericId : '']
+  );
+  related = (relRes.rows || []).map((row: any) => ({
+    id: `db_${row.id}`,
+    name: row.business_name || row.full_name || 'Verified Consultant',
+    role: row.advisor_type || 'Immigration Consultant',
+    city: row.city || '',
+    country: row.country || 'India',
+    isVerified: row.is_verified === true || row.verification_status === 'active',
+    image: (row.profile_photo && !String(row.profile_photo).includes('unsplash.com')) ? row.profile_photo : ''
+  }));
+} catch {}
 ---
 
 <Layout 

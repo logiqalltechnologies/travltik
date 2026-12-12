@@ -164,6 +164,10 @@ const total = embassyFee + platformFee;
           }
         };
 
+        if (typeof window === 'undefined' || typeof window.Razorpay !== 'function') {
+          throw new Error('Secure payment gateway is still loading. Please refresh and try again.');
+        }
+
         const rzp = new window.Razorpay(options);
         rzp.on('payment.failed', function (resp) {
           alert(`Payment Failed: ${resp.error?.description || 'Declined'}`);

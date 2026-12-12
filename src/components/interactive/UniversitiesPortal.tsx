@@ -388,7 +388,7 @@ const initialUniversities: University[] = [
     featured: true,
     urgent: false,
     logo: "https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?w=200&h=200&fit=crop&q=90",
-    heroImg: "/images/univ_imperial_night.png",
+    heroImg: "/images/univ_ucl_night.png",
     tags: ["World Top 10", "UK Graduate Visa Eligible", "Global Tech Network"],
     desc: "Global leader in science, engineering and medicine. Graduates receive automatic 2-year post-study work authorization under the UK Graduate Route.",
     rank: "#6 Global",

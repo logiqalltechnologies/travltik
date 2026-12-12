@@ -466,8 +466,8 @@ export function FindExpertsPortal() {
                 } catch(e) {}
             }
 
-            // 4. Combine & deduplicate full pool: DB experts first, then local-only, then fallback dummies
-            const combinedPool = [...enrichedDbExperts, ...localRegisteredExperts, ...dummyExperts];
+            // 4. Combine & deduplicate full pool: DB experts first, then local-only verified registrations (no dummy seed leaks)
+            const combinedPool = [...enrichedDbExperts, ...localRegisteredExperts];
             const poolSeen = new Set<string>();
             const fullPoolDeduplicated = combinedPool.filter(e => {
                 const identifier = (e.email || String(e.id) || '').toLowerCase().trim();
@@ -534,7 +534,8 @@ export function FindExpertsPortal() {
 
             setExperts(filtered);
         } catch (err: any) {
-            setExperts(dummyExperts);
+            setFetchError("Unable to load experts directory right now. Please refresh to retry.");
+            setExperts([]);
         } finally {
             setLoading(false);
             setSyncingDb(false);

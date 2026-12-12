@@ -237,7 +237,7 @@ export function ExpertProfileDetail({
           desc: 'Review of passport, travel history, qualifications, and eligible visa pathways.',
           price: `${currencySymbol}${baseRate.toLocaleString()}`,
           tag: 'Consultation',
-          image: '/images/passport/visa-stamp.jpg',
+          image: '/images/passport/passport_preview_card.png',
         },
         {
           id: 'pkg-audit',

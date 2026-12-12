@@ -71,7 +71,7 @@ export const POST: APIRoute = async ({ request }) => {
     try {
       await pool.query(
         `UPDATE payment_orders 
-         SET status = 'paid', payment_id = $1, signature = $2, updated_at = NOW() 
+         SET status = 'paid', payment_id = $1, signature = $2
          WHERE order_id = $3`,
         [paymentId, signature || 'verified_live', orderId]
       );
